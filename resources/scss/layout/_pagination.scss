@@ -1,61 +1,108 @@
 @use '../base/variables' as v;
+@use '../base/mixins' as m;
 
+// Paginación (vendor/pagination/custom.blade.php), con el lenguaje de los botones del sitio:
+// Anterior/Siguiente = .button-outline (píldora con borde); números = círculos con el mismo borde;
+// página actual rellena de musgo (como el checkbox marcado y la etiqueta activa del blog).
 .pagination {
-    margin: 2rem 0;
+    margin: 3.2rem 0 0;
 
     &__list {
         display: flex;
         justify-content: center;
         align-items: center;
-        list-style: none;
+        gap: .6rem;
+        margin: 0;
         padding: 0;
-        gap: 0.5rem;
-    }
-
-    &__item {
-        &--disabled {
-            opacity: 0.5;
-            pointer-events: none;
-        }
-
-        &--active {
-            .pagination__link {
-                background-color: v.$lblue;
-                color: v.$blanco;
-                border-color: v.$tblue;
-                padding: 0.5rem 1rem;
-                min-width: 3rem;
-            }
-        }
+        list-style: none;
     }
 
     &__link {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        padding: 0.5rem 1rem;
-        min-width: 3rem;
-        border: .1rem solid #ddd;
-        border-radius: 4px;
-        text-decoration: none;
-        color: v.$grisOscuro;
-        transition: all 0.3s ease;
+        gap: .4rem;
+        min-width: 4.4rem;
+        min-height: 4.4rem;
+        padding: 0;
+        font-size: 1.5rem;
+        font-weight: v.$bold;
+        color: var(--color-text);
+        background-color: transparent;
+        border: 1.5px solid var(--color-border);
+        border-radius: v.$radio-pill;
+        transition:
+            background-color .2s v.$ease-out,
+            border-color .2s v.$ease-out;
 
-        &:hover {
-            background-color: v.$lblue;
-            color: v.$blue;
-            border-color: v.$tblue;
+        .material-symbols-rounded {
+            font-size: 2.2rem;
+        }
+
+        @at-root a#{&}:hover {
+            color: var(--color-text);
+            background-color: var(--color-surface-2);
+        }
+        &:focus-visible {
+            outline: 2px solid var(--color-accent);
+            outline-offset: 2px;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            transition: none;
+        }
+
+        &--current {
+            color: var(--color-surface);
+            background-color: var(--color-active-text);
+            border-color: var(--color-active-text);
+        }
+
+        // Anterior / Siguiente: píldora con texto, como .button-outline
+        &--step {
+            padding: 0 1.4rem 0 1rem;
+
+            &[rel="next"],
+            .pagination__item:last-child & {
+                padding: 0 1rem 0 1.4rem;
+            }
         }
     }
 
-    @media (max-width: 768px) {
-        &__list {
-            flex-wrap: wrap;
-        }
+    &__item--disabled .pagination__link {
+        color: var(--color-text-muted);
+        opacity: .5;
+        cursor: default;
+    }
 
-        &__link {
-            padding: 0.5rem;
-            min-width: 3rem;
+    // "…": sin borde
+    &__item--gap .pagination__link {
+        min-width: 2.4rem;
+        border-color: transparent;
+        color: var(--color-text-muted);
+    }
+
+    // Móvil: Anterior · "Página X de Y" · Siguiente. Escritorio: números
+    &__status {
+        flex: 1;
+        font-size: 1.4rem;
+        text-align: center;
+        color: var(--color-text-muted);
+        white-space: nowrap;
+        @include m.tablet {
+            display: none;
+        }
+    }
+
+    &__item--page {
+        @media (max-width: #{v.$tablet - 1px}) {
+            display: none;
+        }
+    }
+
+    // En móvil la fila ocupa el ancho: los botones a los extremos
+    @media (max-width: #{v.$tablet - 1px}) {
+        &__list {
+            justify-content: space-between;
         }
     }
 }

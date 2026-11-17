@@ -1,24 +1,28 @@
 @extends('layouts.app')
 
+{{-- Los errores se muestran en el formulario, no como toast --}}
+@section('inline-errors', 'true')
+
 @section('content')
 
-<main class="contenedor seccion contenido-centrado">
-    <h1 class="section-title">Confirma Tu Cuenta</h1>
+<x-form-card title="Confirma tu cuenta"
+    lead="¡Gracias por registrarte! Antes de comenzar, verifica tu correo con el enlace que te acabamos de enviar. Si no te llegó, con gusto te enviamos otro."
+    :status="session('status') === 'verification-link-sent' ? 'Te enviamos un nuevo enlace de verificación.' : null">
+    {{-- A qué correo se envió: si está mal escrito, se nota aquí --}}
+    <p class="form-card-lead">Lo enviamos a <strong>{{ auth()->user()->email }}</strong>. Revisa también tu carpeta de spam.</p>
 
-    <div class="us-text">
-        <p>¡Gracias por registrarte! Antes de comenzar, ¿podrías verificar tu dirección de correo electrónico haciendo clic en el enlace que acabamos de enviar? Si no recibiste el correo, con gusto te enviaremos otro.</p>
-        <p>Asegúrate de revisar también tu bandeja de spam.</p>
-    </div>
+    <form method="POST" class="form-card-form" action="{{ route('verification.send') }}">
+        @csrf
+        <button type="submit" class="button-primary form-card-submit">Reenviar correo</button>
+    </form>
 
-    <div class="">
-        <!-- Formulario para reenviar el correo de verificación -->
-        <form method="POST" action="{{ route('verification.send') }}">
+    {{-- Correo mal escrito: no hay cambio de correo; se sale y se vuelve a registrar --}}
+    <x-slot:links>
+        <form method="POST" action="{{ route('logout') }}" class="form-card-inline-form">
             @csrf
-            {{-- <div class="beauty-form"> --}}
-                <input type="submit" value="Reenviar Verificación" class="button blue-button">
-            {{-- </div> --}}
+            <span>¿No es tu correo? <button type="submit" class="link-button">Cierra sesión</button> y regístrate de nuevo.</span>
         </form>
-    </div>
-</main>
+    </x-slot:links>
+</x-form-card>
 
 @endsection

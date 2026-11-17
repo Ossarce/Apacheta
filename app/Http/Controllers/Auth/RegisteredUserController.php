@@ -33,7 +33,13 @@ class RegisteredUserController extends Controller
      */
     public function store(Request $request): RedirectResponse {
         $request->validate([
-            'username' => ['required', 'string', 'max:255', 'unique:users'],
+            // Se muestra como @usuario en perfiles, comentarios y cards: sin espacios ni símbolos, 3–30 caracteres,
+            // y único sin distinguir mayúsculas ("Ossvrc" y "ossvrc" serían la misma persona a la vista)
+            'username' => ['required', 'string', 'min:3', 'max:30', 'alpha_dash:ascii', function ($attribute, $value, $fail) {
+                if (User::whereRaw('lower(username) = ?', [mb_strtolower($value)])->exists()) {
+                    $fail(__('validation.custom.username.unique'));
+                }
+            }],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);

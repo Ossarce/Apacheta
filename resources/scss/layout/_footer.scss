@@ -1,28 +1,90 @@
 @use '../base/variables' as v;
 @use '../base/mixins' as m;
+@use '../base/theme' as t;
 
-.footer {
-    background-color: v.$negro;
-    margin: 2rem 0 0 0;
-    .contenedor-footer {
-        padding: 1rem;
-        @include m.tablet {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .nav-bar {
-            visibility: visible;
-            opacity: 1;
-            a {
-                font-size: 1.4rem;
-            }
-        }
+// Footer público (layouts/app.blade.php): una sola fila delgada (logo · links · ©).
+// Clase propia (.footer-nav): .nav-bar es la navegación del header, colapsada en móvil.
+.site-footer {
+    margin: 0;
+    padding: 2rem 0;
+    background-color: var(--color-surface);
+    border-top: 1px solid var(--color-border);
+
+    // Logo según tema (mismo criterio que el header)
+    .logo-claro {
+        display: none;
     }
-    .copy {
-        color: v.$blanco;
-        text-align: center;
-        font-size: 1.2rem;
-        margin: 0 1rem 0 0;
+    @include t.tema-oscuro {
+        .logo-claro { display: block; }
+        .logo-oscuro { display: none; }
     }
 }
+
+.site-footer-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.2rem;
+    @include m.tablet {
+        flex-direction: row;
+        justify-content: space-between;
+        gap: 2.4rem;
+    }
+}
+
+.footer-brand {
+    flex-shrink: 0;
+    .footer-logo {
+        width: 13rem;
+        height: auto;
+    }
+}
+
+.footer-nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: .2rem;
+    a {
+        padding: .5rem 1.2rem;
+        font-size: 1.4rem;
+        font-weight: v.$bold;
+        color: var(--color-text);
+        border-radius: v.$radio-pill;
+        transition: color .2s v.$ease-out, background-color .2s v.$ease-out;
+        &:hover {
+            color: var(--color-active-text);
+            background-color: var(--color-active-bg);
+        }
+        &:focus-visible {
+            outline: 2px solid var(--color-accent);
+            outline-offset: .2rem;
+        }
+    }
+}
+
+.footer-legal {
+    flex-shrink: 0;
+    margin: 0;
+    font-size: 1.3rem;
+    color: var(--color-text-muted);
+}
+
+// Aviso de seguridad: segunda línea discreta bajo la fila del footer, en todas las páginas
+.footer-note {
+    margin-top: 1.6rem;
+    padding-top: 1.2rem;
+    border-top: 1px solid var(--color-border);
+    font-size: 1.3rem;
+    line-height: 1.5;
+    color: var(--color-text-muted);
+    text-align: center;
+    text-wrap: pretty;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .footer-nav a {
+        transition: none;
+    }
+}
+

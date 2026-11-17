@@ -1,0 +1,338 @@
+@use '../base/variables' as v;
+@use '../base/mixins' as m;
+
+// Bandas de sección de ancho completo (colores vía tokens de base/_theme.scss)
+.home-band {
+    background-color: var(--color-page);
+    padding: 4rem 0;
+    @include m.tablet {
+        padding: 5.6rem 0;
+    }
+    & + & {
+        padding-top: 0;
+    }
+}
+
+.band-title {
+    margin: 0 0 .8rem;
+    font-size: 3rem;
+    font-weight: v.$bold;
+    line-height: 1.2;
+    color: var(--color-text);
+    text-align: center;
+    text-wrap: balance;
+    @include m.tablet {
+        font-size: 3.6rem;
+    }
+}
+
+.band-lead {
+    margin: 0 auto 2.4rem;
+    max-width: 60rem;
+    font-size: 1.6rem;
+    line-height: 1.5;
+    color: var(--color-text-muted);
+    text-align: center;
+    text-wrap: balance;
+}
+
+// Link dentro de una bajada ("Ayúdanos a sumar más"): musgo subrayado, hover ocre
+.band-lead-link {
+    font-weight: v.$bold;
+    color: var(--color-active-text);
+    text-decoration: underline;
+    text-decoration-thickness: .2rem;
+    text-underline-offset: .4rem;
+    &:hover {
+        color: var(--color-active-text);
+        text-decoration-color: var(--color-accent);
+    }
+    &:focus-visible {
+        outline: 2px solid var(--color-accent);
+        outline-offset: .2rem;
+        border-radius: .4rem;
+    }
+}
+
+.home-latest .band-title,
+.home-blog .band-title {
+    margin-bottom: 2.4rem;
+}
+
+// Acciones al pie de una banda (p. ej. "Ver todos los sectores")
+.band-actions {
+    display: flex;
+    justify-content: center;
+    margin-top: 3.2rem;
+}
+
+// Botón + link secundario debajo, centrados (p. ej. "¿Falta un sector? Súmalo")
+.band-actions--stack {
+    flex-direction: column;
+    align-items: center;
+    gap: 1.6rem;
+    .community-cta-link {
+        min-height: 4.4rem; // área táctil
+    }
+}
+
+// Hero de la portada: foto real a todo el ancho, la barra flotando encima (header.inicio) y el
+// mensaje sobre un velo de basalto. Colores fijos claros: el texto siempre va sobre la foto oscura
+// (principio 2 de la guía), en cualquier tema.
+.home-hero {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    min-height: 76svh; // en móvil deja asomar lo que sigue: hay más página abajo
+    padding: 9rem 0 4rem; // arriba: el alto de la barra (una fila en móvil) que flota encima
+    overflow: hidden;
+    color: #fffcfa;
+    background-color: #1a1c18; // mientras carga la foto
+    isolation: isolate;
+    @include m.tablet {
+        align-items: center;
+        min-height: clamp(56rem, 76vh, 78rem);
+        padding: 12rem 0 6.4rem;
+    }
+
+    // Velo: de abajo hacia arriba en móvil (texto abajo), de izquierda a derecha en tablet+ (texto a
+    // la izquierda, sobre el tronco); la cordada queda a la vista
+    &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: linear-gradient(to top, rgba(26, 28, 24, .9) 0%, rgba(26, 28, 24, .6) 38%, rgba(26, 28, 24, 0) 68%);
+        @include m.tablet {
+            background: linear-gradient(to right, rgba(26, 28, 24, .85) 0%, rgba(26, 28, 24, .55) 40%, rgba(26, 28, 24, 0) 68%);
+        }
+    }
+}
+
+.home-hero-photo {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: 60% 30%; // móvil: escalador y cordada arriba, texto abajo
+        @include m.tablet {
+            object-position: 60% 40%;
+        }
+    }
+}
+
+.home-hero-title {
+    max-width: 18ch;
+    margin: 0 0 1.6rem;
+    font-size: clamp(3.4rem, 2.2rem + 3.2vw, 5.6rem);
+    font-weight: v.$bold;
+    line-height: 1.08;
+    letter-spacing: -.01em;
+    color: #fffcfa;
+    text-align: left;
+    text-wrap: balance;
+}
+
+.home-hero-lead {
+    max-width: 44ch;
+    margin: 0 0 2.8rem;
+    font-size: 1.7rem;
+    line-height: 1.55;
+    color: #ece8dc;
+    text-wrap: pretty;
+    @include m.tablet {
+        font-size: 1.9rem;
+    }
+}
+
+.home-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.6rem 2.4rem;
+}
+
+// Acción secundaria sobre foto (hero, banda de colaboración): texto subrayado claro, hover ocre
+.link-on-photo {
+    display: inline-flex;
+    align-items: center;
+    min-height: 4.4rem;
+    font-size: 1.6rem;
+    font-weight: v.$bold;
+    color: #fffcfa;
+    text-decoration: underline;
+    text-decoration-thickness: .2rem;
+    text-underline-offset: .5rem;
+    text-decoration-color: rgba(255, 252, 250, .6);
+    transition: text-decoration-color .2s v.$ease-out;
+    &:hover {
+        color: #fffcfa;
+        text-decoration-color: var(--color-accent);
+    }
+    &:focus-visible {
+        outline: 2px solid var(--color-accent);
+        outline-offset: .3rem;
+        border-radius: .4rem;
+    }
+}
+
+// Tarjeta del mapa, bloqueada hasta un clic (ver lockMapUntilClick en app.js)
+.map-card {
+    position: relative;
+    max-width: 120rem;
+    margin: 0 auto;
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: 1.6rem;
+    box-shadow: var(--shadow-card);
+    isolation: isolate;
+
+    // Móvil: bajo hasta que se explora (no empuja los sectores 1.5 pantallas abajo); al tocar
+    // "explorar" crece (.is-expanded, lockMapUntilClick). Tablet+: alto fijo de siempre.
+    #map {
+        width: 100%;
+        height: 34svh;
+        min-height: 24rem;
+        margin: 0;
+        border-radius: 0;
+        transition: height .35s v.$ease-out;
+        @include m.tablet {
+            // Tope en desktop: con pocos sectores, un mapa enorme y casi vacío pesa más que las cards
+            height: clamp(32rem, 44vh, 48rem);
+            min-height: 0;
+            transition: none;
+        }
+    }
+    &.is-expanded #map {
+        height: 72svh;
+        @include m.tablet {
+            height: clamp(32rem, 44vh, 48rem);
+        }
+    }
+}
+
+.map-unlock {
+    position: absolute;
+    inset: 0;
+    z-index: 1000; // sobre los panes y controles de Leaflet
+    display: flex;
+    align-items: flex-end; // abajo: el centro del mapa queda libre para los marcadores
+    justify-content: center;
+    width: 100%;
+    padding: 1.6rem 1.6rem 2.4rem;
+    border: 0;
+    background-color: rgba(26, 28, 24, .12); // velo leve: el mapa se ve aunque esté bloqueado
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: opacity .25s v.$ease-out, visibility .25s v.$ease-out;
+
+    .map-card:not(.is-locked) & {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+    }
+
+    &:focus-visible {
+        outline: none;
+        .map-unlock-pill {
+            outline: 2px solid var(--color-accent);
+            outline-offset: .3rem;
+        }
+    }
+}
+
+.map-unlock-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: .8rem;
+    padding: 1rem 2rem;
+    font-family: v.$fuente_principal;
+    font-size: 1.5rem;
+    font-weight: v.$bold;
+    color: var(--color-text);
+    background-color: var(--color-surface);
+    border-radius: v.$radio-pill;
+    box-shadow: var(--shadow-card-hover);
+    .material-symbols-rounded {
+        font-size: 2.2rem;
+        color: var(--color-accent);
+    }
+}
+
+// Aviso de tiles que no cargan (sin señal): sobre el mapa, legible en cualquier tema
+.map-error {
+    position: absolute;
+    left: 1.2rem;
+    right: 1.2rem;
+    top: 50%;
+    z-index: 1002;
+    margin: 0;
+    padding: 1.2rem 1.6rem;
+    font-size: 1.4rem;
+    line-height: 1.4;
+    text-align: center;
+    color: var(--color-text);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 1.2rem;
+    box-shadow: var(--shadow-card-hover);
+    transform: translateY(-50%);
+    &[hidden] {
+        display: none;
+    }
+}
+
+// "Reducir mapa": solo en móvil y con el mapa expandido, arriba a la derecha (los controles de zoom van a la izquierda)
+.map-collapse {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    z-index: 1001; // sobre el velo de bloqueo
+    display: none;
+    min-height: 4.4rem;
+    padding: 0 1.6rem;
+    font-family: v.$fuente_principal;
+    font-size: 1.4rem;
+    font-weight: v.$bold;
+    color: var(--color-text);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: v.$radio-pill;
+    box-shadow: var(--shadow-card-hover);
+    cursor: pointer;
+    &:focus-visible {
+        outline: 2px solid var(--color-accent);
+        outline-offset: .2rem;
+    }
+    .map-card.is-expanded & {
+        display: inline-flex;
+        align-items: center;
+        @include m.tablet {
+            display: none;
+        }
+    }
+}
+
+// Texto según dispositivo: clic con mouse, toque en pantallas táctiles
+.map-unlock-touch {
+    display: none;
+}
+@media (hover: none) {
+    .map-unlock-mouse {
+        display: none;
+    }
+    .map-unlock-touch {
+        display: inline;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .link-on-photo,
+    .map-card #map,
+    .map-unlock {
+        transition: none !important;
+    }
+}

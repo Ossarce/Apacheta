@@ -17,7 +17,7 @@ test('users can authenticate using the login screen', function () {
     ]);
 
     $this->assertAuthenticated();
-    $response->assertRedirect(route('dashboard', absolute: false));
+    $response->assertRedirect('/');
 });
 
 test('users can not authenticate with invalid password', function () {
@@ -38,4 +38,42 @@ test('users can logout', function () {
 
     $this->assertGuest();
     $response->assertRedirect('/');
+});
+
+test('cerrar sesión es un formulario POST real en el menú de usuario', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)->get('/')
+        ->assertSee('<form method="POST" action="' . route('logout') . '" class="user-menu-logout">', false)
+        ->assertDontSee('sign-out', false)
+        ->assertSee('alt="Summit Horns, inicio"', false);
+});
+
+// El middleware CSRF no corre en tests: rutas de prueba que lanzan el mismo error que un token vencido
+test('un token vencido al cerrar sesión termina de cerrarla en vez de mostrar 419', function () {
+    Illuminate\Support\Facades\Route::post('/_prueba-logout', fn () => throw new Illuminate\Session\TokenMismatchException)
+        ->middleware('web')->name('logout');
+    $this->actingAs(User::factory()->create());
+
+    $this->post('/_prueba-logout')->assertRedirect(route('public.home'));
+    $this->assertGuest();
+});
+
+test('un token vencido en otro formulario vuelve atrás con lo escrito y un aviso', function () {
+    Illuminate\Support\Facades\Route::post('/_prueba-form', fn () => throw new Illuminate\Session\TokenMismatchException)->middleware('web');
+
+    $this->from('/login')
+        ->post('/_prueba-form', ['email' => 'ana@example.com', 'password' => 'secreto'])
+        ->assertRedirect('/login')
+        ->assertSessionHasInput('email', 'ana@example.com')
+        ->assertSessionMissing('_old_input.password');
+});
+
+test('los campos de contraseña traen el botón para mostrarla', function () {
+    $this->get('/login')
+        ->assertSee('class="field-password-toggle" data-password-toggle aria-controls="password"', false)
+        ->assertSee('aria-label="Mostrar contraseña"', false);
+
+    $html = $this->get('/register')->getContent();
+    expect(substr_count($html, 'data-password-toggle'))->toBe(2);
 });

@@ -2,8 +2,26 @@
 
 namespace App\Providers;
 
+use App\Models\Activity;
+use App\Models\Boulder;
+use App\Models\ClimbingRoute;
+use App\Models\ClimbingType;
+use App\Models\Comment;
+use App\Models\Entry;
+use App\Models\Grade;
+use App\Models\GradeSystem;
+use App\Models\Spot;
+use App\Models\Topo;
+use App\Models\TopoLine;
+use App\Models\Zone;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Mail\Events\MessageSending;
+use Illuminate\Support\Facades\Event;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -21,5 +39,62 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Paginator::defaultView('vendor.pagination.custom');
+
+        // Escrituras de la comunidad (crear/editar sectores, zonas, vías): freno a abusos y vandalismo
+        RateLimiter::for('community', fn (Request $request) => Limit::perHour(30)->by($request->user()?->id ?: $request->ip()));
+
+        // Comentarios y respuestas: límite propio. Al pasarse se vuelve al formulario con el texto y el aviso
+        // (un 429 a pantalla completa haría perder lo escrito)
+        RateLimiter::for('comments', fn (Request $request) => Limit::perHour(20)
+            ->by($request->user()?->id ?: $request->ip())
+            ->response(fn () => back()->withInput()->withErrors(
+                ['content' => 'Llegaste al límite de comentarios por hora. Inténtalo más tarde.'], 'comments')));
+
+        // Registro: pocas cuentas por IP y hora (frena la creación masiva). Al pasarse vuelve al formulario con el aviso
+        RateLimiter::for('register', fn (Request $request) => Limit::perHour(5)
+            ->by($request->ip())
+            ->response(fn () => back()->withInput($request->except('password', 'password_confirmation'))->withErrors(
+                ['auth' => 'Se crearon demasiadas cuentas desde tu conexión. Inténtalo de nuevo en una hora.'])));
+
+        // Formulario de contacto: cada envío es un correo; pocos por IP y hora. Al pasarse vuelve con lo escrito
+        RateLimiter::for('contact', fn (Request $request) => Limit::perHour(5)
+            ->by($request->ip())
+            ->response(fn () => redirect(route('public.us') . '#contacto')->withInput()->withErrors(
+                ['auth' => 'Enviaste varios mensajes seguidos. Espera un rato antes de escribirnos de nuevo.'])));
+
+        // Reportes: límite propio (no comparte cupo con la edición) para frenar el spam de reportes
+        RateLimiter::for('reports', fn (Request $request) => Limit::perHour(10)->by($request->user()?->id ?: $request->ip()));
+
+        // Alias cortos para las relaciones polimórficas: comentarios (commentable_type),
+        // registro de actividad (activity_log.subject_type) y reportes (reports.reportable_type;
+        // un cambio del historial también se puede reportar)
+        Relation::morphMap([
+            'spot' => Spot::class,
+            'entry' => Entry::class,
+            'zone' => Zone::class,
+            'route' => ClimbingRoute::class,
+            'boulder' => Boulder::class,
+            'comment' => Comment::class,
+            'activity' => Activity::class,
+            'grade' => Grade::class,
+            'grade_system' => GradeSystem::class,
+            'climbing_type' => ClimbingType::class,
+            'topo' => Topo::class,
+            'topo_line' => TopoLine::class,
+        ]);
+
+        // Con MAIL_ALWAYS_TO (fuera de producción) todos los correos van a esa cuenta (config/mail.php → always_to).
+        // El asunto lleva el destinatario original para saber a quién le habría llegado.
+        if ($redirectTo = config('mail.always_to')) {
+            Event::listen(MessageSending::class, function (MessageSending $event) use ($redirectTo) {
+                $message = $event->message;
+                $original = collect($message->getTo())->map(fn ($address) => $address->getAddress())->join(', ');
+
+                $message->getHeaders()->remove('Cc');
+                $message->getHeaders()->remove('Bcc');
+                $message->to($redirectTo);
+                $message->subject("[DEV → {$original}] {$message->getSubject()}");
+            });
+        }
     }
 }

@@ -1,23 +1,22 @@
 @extends('layouts.app')
 
+{{-- Los errores se muestran en el formulario, no como toast --}}
+@section('inline-errors', 'true')
+
 @section('content')
 
-<main class="contenedor seccion contenido-centrado">
-    <h1 class="section-title">Olvidaste tu contraseña?</h1>
-    <form method="POST" class="form" action="{{route('password.email')}}">
+<x-form-card title="¿Olvidaste tu contraseña?" lead="Escribe tu correo y te enviaremos un enlace para restablecerla.">
+    <form method="POST" class="form-card-form" action="{{ route('password.email') }}" novalidate>
         @csrf
-        <div class="beauty-form">
-            <label for="email">Correo</label>
-            <x-text-input id="email" type="email" name="email" :value="old('email')" autofocus />
+        <x-field name="email" label="Correo" type="email" required autofocus autocomplete="email" value="{{ request('email') }}" />
 
-            <div class="auth-section auth-flex">
-                <a href="{{route('login')}}">Recordaste tu contraseña? Inicia Sesión</a>
-                <a href="{{route('register')}}">Nuevo? Crea una cuenta</a>
-            </div>
-
-            <input type="submit" value="Recuperar" class="button blue-button">
-        </div>
+        <button type="submit" class="button-primary form-card-submit">Enviar enlace</button>
     </form>
-</main>
+
+    <x-slot:links>
+        <span>¿La recordaste? <a href="{{ route('login') }}">Inicia sesión</a></span>
+        <a href="{{ route('register') }}">Crea una cuenta</a>
+    </x-slot:links>
+</x-form-card>
 
 @endsection

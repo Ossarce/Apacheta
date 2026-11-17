@@ -1,160 +1,271 @@
-@use "sass:color";
 @use '../base/variables' as v;
 @use '../base/mixins' as m;
 
-.blog-entry {
-    border: .1rem solid color.scale($color: v.$gris, $lightness: -10%);
-    border-radius: 1rem;
-    width: 90%;
-    margin: 1rem auto;
-    .imagen .mini-pic {
-        width: 100%;
-    }
+// Cards de entrada (partial public/bloglisting, en portada y /blog).
+// Con scope .entries-grid. El detalle de la entrada (entry.blade.php) usa _detail.scss (.article, .prose).
+.entries-grid {
+    display: grid;
+    gap: 2rem;
     @include m.tablet {
-        display: grid;
-        grid-template-columns: 1fr 2fr;
-        column-gap: 2rem;
-        width: 100%;
-        margin: 1rem;
-        .imagen .mini-pic {
-            width: 100%;
-            height: 100%;
-        }
-    }
-    &:last-of-type{
-        margin-bottom: 0;
-    }
-}
-.entry-text {
-    margin: .5rem;
-    a {
-        color: v.$negro;
-        display: block;
-        margin-top: 1.4rem;
-        @include m.tablet {
-            margin-top: 0;
-            display: flex;
-            justify-content: space-evenly;
-            flex-direction: column;
-        }
-    }
-    h4 {
-        margin: 0;
-        line-height: 1.4;
-        font-weight: v.$regular;
-        font-size: 2.4rem;
-        &::after {
-            content: '';
-            display: block;
-            width: 15rem;
-            height: .5rem;
-            background-color: v.$lblue;
-            margin-top: 1rem;
-        }
-        @include m.tablet {
-            text-align: left;
-        }
+        grid-template-columns: repeat(2, 1fr);
     }
 
-}
-.meta-info {
-    p {
-        margin: .4rem;
-        font-size: 1.7rem;
-    }
-    span {
-        color: v.$amarillo;
-        font-size: 1.7rem;
-        margin: 0 auto;
-        text-transform: uppercase;
-        text-decoration: underline;
-    }
-
-    a {
-        display: inline;
-        span {
-            margin-left: .5rem;
-        }
-    }
-    .date {
-        font-size: 1.6rem;
-        span {
-            font-size: 1.6rem;
-        }
-    }
-    .category {
-        font-size: 1.5rem;
-        text-decoration: underline;
-    }
-}
-// .entry-container {
-//    p {
-//     margin: .5rem;
-//    }
-// }
-
-.imagen img{
-    border-radius: 1rem 1rem 0 0;
-    @include m.tablet {
-        border-radius: 1rem 0 0 1rem;
-    }
-}
-
-.pagination {
-    // border: .1rem solid black;
-    display: flex;
-    justify-content: center;
-    a {
-        color: v.$negro;
-        background-color: color.scale($color: v.$gris, $lightness: -2.5%);
-        border: .1rem solid color.scale($color: v.$gris, $lightness: -10%);
-        border-radius: .5rem;
-        margin: .5rem;
-        padding: .8rem 1.8rem;
-        &:hover {
-            background-color: color.scale($color: v.$gris, $lightness: -10%);
-        }
-        &.active {
-            color: v.$body;
-            background-color: color.scale($color: v.$negro, $lightness: 30%);
-            &:hover {
-                background-color: color.scale($color: v.$negro, $lightness: 10%);
+    // Toda la card es clickeable: el ::after de .entry-link la cubre; el autor queda por encima (z-index)
+    .blog-entry {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        background-color: var(--color-surface);
+        border: 1px solid var(--color-border);
+        border-radius: 1.6rem;
+        box-shadow: var(--shadow-card);
+        transition:
+            border-color .25s v.$ease-out,
+            box-shadow .25s v.$ease-out;
+        // Hover de la card = hover del artículo (salvo que el mouse esté sobre el autor)
+        &:hover:not(:has(.entry-author:hover)),
+        &:focus-within {
+            border-color: var(--color-accent);
+            box-shadow: var(--shadow-card-hover);
+            .entry-link {
+                color: var(--color-active-text);
+            }
+            .entry-cta {
+                text-decoration-color: var(--color-accent);
             }
         }
-        &.disabled {
-            visibility: hidden;
+        // Foco de teclado en el título: se marca la card completa
+        &:has(.entry-link:focus-visible) {
+            outline: 2px solid var(--color-accent);
+            outline-offset: .3rem;
         }
     }
-}
 
-.entry-title {
-    display: flex;
-    flex-direction: column;
-
-    .category {
-        margin: 0 1rem;
-        text-decoration: underline;
-        color: v.$negro;
-        font-size: 1.6rem;
+    // Placeholder mientras carga la foto (o si no carga)
+    .entry-photo {
+        background-color: var(--color-surface-2);
     }
-
-    .section-title {
-        line-height: 5rem;
-        margin: 0 1rem 1rem;
-        text-align: left;
-    }
-}
-
-.entry {
-    padding: 1rem;
-
-    picture img {
+    .entry-photo img {
         width: 100%;
-        border-radius: .5rem;
+        height: 22rem;
+        object-fit: cover;
     }
 
-    .meta-info {
+    .entry-body {
         display: flex;
-        justify-content: space-between;
+        flex-direction: column;
+        align-items: flex-start;
+        flex: 1;
+        padding: 2rem 2.4rem 2.4rem;
     }
+
+    // Etiquetas de la card (máx. 3 + "+N")
+    .entry-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .6rem;
+    }
+
+    .entry-category {
+        padding: .3rem 1.1rem;
+        font-size: 1.2rem;
+        font-weight: v.$bold;
+        letter-spacing: .02em;
+        color: var(--color-active-text);
+        background-color: var(--color-active-bg);
+        border-radius: v.$radio-pill;
+    }
+
+    .entry-heading {
+        margin: 1.2rem 0 .6rem;
+        font-size: 2rem;
+        font-weight: v.$bold;
+        line-height: 1.3;
+        text-align: left;
+        .entry-link {
+            color: var(--color-text);
+            transition: color .2s v.$ease-out;
+            &::after {
+                content: '';
+                position: absolute;
+                inset: 0;
+                z-index: 1;
+            }
+            &:focus-visible {
+                outline: none; // el contorno lo dibuja la card
+            }
+        }
+    }
+
+    .entry-byline {
+        margin: 0;
+        font-size: 1.4rem;
+        color: var(--color-text-muted);
+        .entry-author {
+            position: relative;
+            z-index: 2; // por encima del link estirado del título
+            font-weight: v.$bold;
+            color: var(--color-text-muted);
+            text-decoration: underline;
+            text-decoration-color: transparent;
+            text-underline-offset: .3rem;
+            transition: color .2s v.$ease-out, text-decoration-color .2s v.$ease-out;
+            &:hover {
+                color: var(--color-active-text);
+                text-decoration-color: currentColor;
+            }
+            &:focus-visible {
+                outline: 2px solid var(--color-accent);
+                outline-offset: .2rem;
+                border-radius: .4rem;
+            }
+        }
+    }
+
+    .entry-excerpt {
+        flex: 1;
+        margin: 1.2rem 0 1.6rem;
+        font-size: 1.5rem;
+        line-height: 1.5;
+        color: var(--color-text-muted);
+        overflow-wrap: break-word; // red de seguridad si una descripción trae espacios duros (U+00A0)
+    }
+
+    .entry-cta {
+        align-self: flex-end; // a la derecha, al pie de la card
+        font-size: 1.5rem;
+        font-weight: v.$bold;
+        color: var(--color-active-text);
+        text-decoration: underline;
+        text-decoration-thickness: .2rem;
+        text-underline-offset: .5rem;
+        text-decoration-color: currentColor;
+        transition: text-decoration-color .25s v.$ease-out;
+    }
+
+    // La paginación de /blog va dentro del mismo contenedor
+    + .pagination {
+        margin-top: 3.2rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .entries-grid .blog-entry,
+    .entries-grid .entry-link,
+    .entries-grid .entry-author,
+    .entries-grid .entry-cta {
+        transition: none;
+    }
+}
+
+// Filtro por etiqueta de /blog (una a la vez). Píldoras como los favoritos del perfil;
+// la activa va rellena de musgo, como el checkbox marcado. Las píldoras envuelven en
+// varias filas centradas; en móvil van un poco más compactas para que quepan más por fila.
+.blog-tags {
+    margin: 0 0 2.4rem;
+
+    ul {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: .8rem;
+        margin: 0;
+        padding: .4rem .2rem;
+        list-style: none;
+    }
+}
+
+.blog-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: .8rem;
+    min-height: 3.6rem;
+    padding: .4rem 1.2rem;
+    font-size: 1.3rem;
+    font-weight: v.$bold;
+    white-space: nowrap;
+    color: var(--color-text);
+    background-color: var(--color-surface-2);
+    border-radius: v.$radio-pill;
+    transition:
+        background-color .2s v.$ease-out,
+        color .2s v.$ease-out;
+
+    @include m.tablet {
+        min-height: 4.4rem;
+        padding: .6rem 1.6rem;
+        font-size: 1.4rem;
+    }
+
+    &:hover {
+        color: var(--color-active-text);
+        background-color: var(--color-active-bg);
+    }
+    &:focus-visible {
+        outline: 2px solid var(--color-accent);
+        outline-offset: 2px;
+    }
+
+    &.is-active {
+        color: var(--color-surface);
+        background-color: var(--color-active-text);
+
+        .blog-tag-count {
+            color: var(--color-active-text);
+            background-color: var(--color-surface);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+    }
+}
+
+.blog-tag-count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 2.2rem;
+    height: 2.2rem;
+    padding: 0 .6rem;
+    font-size: 1.2rem;
+    color: var(--color-text-muted);
+    background-color: var(--color-surface);
+    border-radius: v.$radio-pill;
+}
+
+.blog-results-container {
+    // Al paginar se hace scroll hasta aquí: que no quede bajo el header fijo
+    scroll-margin-top: calc(var(--header-offset, 0px) + 1.6rem);
+    transition: opacity .2s v.$ease-out;
+
+    &.is-loading {
+        opacity: .55;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+    }
+}
+
+.blog-results {
+    margin: 0 0 1.6rem;
+    font-size: 1.4rem;
+    text-align: center;
+    color: var(--color-text-muted);
+    // Recibe el foco al paginar: contorno solo si se llegó con teclado
+    &:focus {
+        outline: none;
+    }
+    &:focus-visible {
+        outline: 2px solid var(--color-accent);
+        outline-offset: .4rem;
+        border-radius: .4rem;
+    }
+}
+
+.blog-empty {
+    margin: 4rem 0;
+    font-size: 1.6rem;
+    text-align: center;
+    color: var(--color-text-muted);
 }

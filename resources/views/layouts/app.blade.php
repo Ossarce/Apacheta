@@ -1,11 +1,3 @@
-@if ($errors->any())
-    @foreach ($errors->all() as $error)
-        @php
-            notyf()->error($error);
-        @endphp
-    @endforeach
-@endif
-
 <!DOCTYPE html>
 <html lang="es">
     <head>
@@ -18,191 +10,105 @@
         <link rel="apple-touch-icon" sizes="180x180" href="{{ Storage::disk('s3')->url('images/base/favicon/apple-touch-icon.png') }}">
         <link rel="icon" sizes="192x192" href="{{ Storage::disk('s3')->url('images/base/favicon/android-chrome-192x192.png') }}">
         <link rel="icon" sizes="512x512" href="{{ Storage::disk('s3')->url('images/base/favicon/android-chrome-512x512.png') }}">
-        <link rel="manifest" href="{{ Storage::disk('s3')->url('images/base/favicon/manifest.json') }}">
+        {{-- Tema elegido a mano (light/dark), aplicado antes de pintar para evitar parpadeo.
+             Vale solo mientras el sistema siga en el modo que tenía al elegir (theme-system):
+             si el sistema cambió, se descarta y se sigue al sistema. Misma lógica en app.js. --}}
+        <script>
+            try {
+                const theme = localStorage.getItem('theme');
+                const system = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+                if ((theme === 'light' || theme === 'dark') && localStorage.getItem('theme-system') === system) {
+                    document.documentElement.dataset.theme = theme;
+                } else {
+                    localStorage.removeItem('theme');
+                    localStorage.removeItem('theme-system');
+                }
+            } catch (e) {}
+        </script>
         @vite('resources/scss/app.scss')
-        {{-- Boxicons Icons --}}
-        <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
-        {{-- DataTables JS and CSS --}}
-        <link rel="stylesheet" href="https://cdn.datatables.net/2.1.8/css/dataTables.dataTables.css">
-        <script src="https://code.jquery.com/jquery-3.7.1.js"></script>
-        <script src="https://cdn.datatables.net/2.1.8/js/dataTables.js"></script>
-        {{-- Quill JS  --}}
-        <link href="https://cdn.quilljs.com/1.3.7/quill.snow.css" rel="stylesheet">
-        {{-- Notyf & SweetAlert --}}
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/notyf@3/notyf.min.css">
-        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-        {{-- Leafleet Map --}}
-        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
-        crossorigin=""/>
-        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
-        crossorigin=""></script>
-        {{-- Cluster Maps for Leafleet --}}
-        <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
-        <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
-        <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+        {{-- Material Symbols: solo los íconos usados (icon_names en orden alfabético; agregar aquí al migrar) --}}
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=add,add_photo_alternate,admin_panel_settings,archive,arrow_back,arrow_downward,arrow_upward,article,category,check,check_circle,chevron_left,chevron_right,close,dark_mode,dashboard,delete,delete_sweep,directions,directions_bike,directions_bus,directions_car,edit,edit_note,error,expand_more,favorite,filter_alt_off,fit_screen,flag,forum,group,history,home,inbox,info,landscape,light_mode,link,location_on,lock,logout,menu,merge,person,photo_camera,redo,remove,reply,restart_alt,restore_from_trash,save,schedule,search,sell,shield_person,signal_cellular_alt,straighten,task_alt,touch_app,tune,undo,visibility,visibility_off,warning,zoom_in,zoom_out&display=block">
+        {{-- Sin Boxicons, jQuery, DataTables, Quill ni SweetAlert: el sitio público ya no los usa (siguen en layouts/admin) --}}
+        {{-- Recursos que solo usan algunas páginas: Quill (partials de edición comunitaria) y Leaflet (partials/leaflet-assets) --}}
+        @stack('styles')
     </head>
-    <body>
-        <header class="header sticky {{ request()->is('/') ? 'inicio' : '' }}">
+    {{-- .site: tema (fondo y texto base) solo en el sitio público; el admin aún no está migrado --}}
+    <body class="site">
+        <a class="skip-link" href="#contenido">Saltar al contenido</a>
+        {{-- Portada: arranca flotando sobre el hero (sin .sticky), así no hay un fundido de barra opaca a transparente al cargar --}}
+        <header class="header {{ request()->is('/') ? 'inicio' : 'sticky' }}">
             <div class="contenedor contenido-header sticky-header">
                 <div class="barra">
                     <a href="{{ route('public.home') }}">
-                        <img class="logo-header" src="{{ asset('images/base/logo.svg')}}" alt="Logo Summit Horns">
+                        <img class="logo-header logo-oscuro" src="{{ asset('images/base/logo-dark.svg')}}" alt="Summit Horns, inicio" width="858" height="135">
+                        <img class="logo-header logo-claro" src="{{ asset('images/base/logo.svg')}}" alt="Summit Horns, inicio" width="858" height="135">
                     </a>
+                    <button type="button" class="theme-toggle theme-toggle--mobile" data-theme-toggle aria-label="Cambiar tema">
+                        <span class="material-symbols-rounded" aria-hidden="true">dark_mode</span>
+                    </button>
                     <div class="mobile-menu">
-                        <div class="hamburguer-menu">
-                            <i class='bx bx-menu hamburger'></i>
-                        </div>
+                        <button type="button" class="hamburguer-menu" aria-label="Abrir menú" aria-expanded="false" aria-controls="main-nav">
+                            <span class="material-symbols-rounded hamburger" aria-hidden="true">menu</span>
+                        </button>
                         <div class="auth-menu">
                             @auth
                                 <a href="{{ route('profile.index', ['id' => auth()->user()->id]) }}">
-                                    <i class='bx bxs-user'></i>
+                                    <span class="material-symbols-rounded icon-fill" aria-hidden="true">person</span>
                                     <p>{{ auth()->user()->username }}</p>
                                 </a>
                             @else
-                                <a href="{{ route('login') }}"><i class='bx bx-user'></i></a>
+                                <a href="{{ route('login') }}" aria-label="Iniciar sesión"><span class="material-symbols-rounded" aria-hidden="true">person</span></a>
                             @endauth
                         </div>
                     </div>
-                    <nav class="nav-bar">
-                        <a href="{{ route('public.spots') }}">Spots</a>
-                        <a href="{{ route('public.blog') }}">Blog</a>
-                        <a href="{{ route('public.contact') }}">Contacto</a>
-                        <a href="{{ route('public.us') }}">Nosotros</a>
+                    <nav class="nav-bar" id="main-nav" aria-label="Principal">
+                        <a href="{{ route('public.spots') }}" @class(['is-active' => request()->routeIs('public.spots', 'public.spot', 'public.zone')]) @if (request()->routeIs('public.spots', 'public.spot', 'public.zone')) aria-current="page" @endif>Sectores</a>
+                        <a href="{{ route('public.blog') }}" @class(['is-active' => request()->routeIs('public.blog', 'public.entry')]) @if (request()->routeIs('public.blog', 'public.entry')) aria-current="page" @endif>Blog</a>
+                        <a href="{{ route('public.us') }}" @class(['is-active' => request()->routeIs('public.us')]) @if (request()->routeIs('public.us')) aria-current="page" @endif>Nosotros</a>
                         <div class="auth-container">
                             @auth
-                                <a class="profile-link" href="{{ route('profile.index', ['id' => auth()->user()->id]) }}">
-                                    <img src="{{ asset('images/base/climb-person-people-climber-svgrepo-com-orange.svg')}}" alt="">
-                                    {{ auth()->user()->username }}
-                                </a>
-                                <a class="auth-button sign-out" href="{{ route('logout') }}">Cerrar Sesión</a>
+                                @include('partials.user-menu')
                             @else
-                                <a class="auth-button" href="{{ route('login') }}">Inicia Sesión</a>
+                                <a class="auth-button" href="{{ route('login') }}">Inicia sesión</a>
                                 <a class="auth-button sign-up" href="{{ route('register') }}">Regístrate</a>
                             @endauth
                         </div>
+                        <button type="button" class="theme-toggle theme-toggle--desktop" data-theme-toggle aria-label="Cambiar tema">
+                            <span class="material-symbols-rounded" aria-hidden="true">dark_mode</span>
+                        </button>
                     </nav>
-                </div>
-                <div class="slogan-div">
-                    @if (Request::is('/'))
-                        <h2>Rutas Escaladas, Logros Compartidos</h2>
-                    @endif
                 </div>
             </div>
         </header>
 
-        @yield('content')
+        {{-- Un solo <main> para todo el contenido de la página (las vistas no abren el suyo) --}}
+        <main id="contenido" class="site-main" tabindex="-1">
+            @yield('content')
+        </main>
 
-        <footer class="footer seccion">
-            <div class="contenedor contenedor-footer">
-                <nav class="nav-bar">
-                    <a href="{{ route('public.spots') }}">Spots</a>
+        <footer class="site-footer">
+            <div class="contenedor site-footer-inner">
+                <a class="footer-brand" href="{{ route('public.home') }}">
+                    <img class="footer-logo logo-oscuro" src="{{ asset('images/base/logo-dark.svg') }}" alt="Summit Horns" width="858" height="135" loading="lazy">
+                    <img class="footer-logo logo-claro" src="{{ asset('images/base/logo.svg') }}" alt="Summit Horns" width="858" height="135" loading="lazy">
+                </a>
+                <nav class="footer-nav" aria-label="Pie de página">
+                    <a href="{{ route('public.spots') }}">Sectores</a>
                     <a href="{{ route('public.blog') }}">Blog</a>
-                    <a href="{{ route('public.contact') }}">Contacto</a>
+                    <a href="{{ route('public.us') }}#contacto">Contacto</a>
                     <a href="{{ route('public.us') }}">Nosotros</a>
                 </nav>
-                <p class="copy">OSSVRC &copy;</p>
+                <p class="footer-legal">&copy; {{ date('Y') }} Summit Horns · OSSVRC</p>
             </div>
+            {{-- Compromiso de PRODUCT.md: la información es comunitaria y referencial; escalar es riesgoso --}}
+            <p class="contenedor footer-note">La información de Summit Horns la aporta la comunidad y es referencial. La escalada es una actividad de riesgo: evalúa siempre las condiciones del lugar y usa el equipo adecuado.</p>
         </footer>
 
-        <script src="https://cdn.jsdelivr.net/npm/notyf@3/notyf.min.js"></script>
         <script>
             const isLoggedIn = {{ json_encode(Auth::check()) }};
         </script>
-        <script>
-            $(document).ready(function() {
-                $('body').on('click', '.delete-comment-btn', function(e) {
-                    e.preventDefault();
-                    let commentId = $(this).data('comment-id');
-                    let deleteUrl = $(this).attr('href');
-
-                    Swal.fire({
-                        title: "Estás Seguro?",
-                        text: "No podrás deshacer esta acción.",
-                        icon: "warning",
-                        showCancelButton: true,
-                        confirmButtonColor: "#3085d6",
-                        cancelButtonColor: "#d33",
-                        confirmButtonText: "Sí, borra el comentario",
-                        cancelButtonText: "No, me arrepentí",
-                    }).then((result) => {
-                        if (result.isConfirmed) {
-                            $.ajax({
-                                type: 'DELETE',
-                                url: deleteUrl,
-                                headers: {
-                                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
-                                },
-                                success: function(data) {
-                                    if (data.status === 'success') {
-                                        Swal.fire({
-                                            title: "Comentario Borrado!",
-                                            text: "Comentario borrado con éxito.",
-                                            icon: "success",
-                                        }).then(() => {
-                                            $(`[data-comment-id="${commentId}"]`).closest('.comment').fadeOut();
-                                        });
-                                    }
-                                },
-                                error: function(xhr, status, error) {
-                                    Swal.fire({
-                                        title: "Error",
-                                        text: "Hubo un problema al intentar eliminar el comentario.",
-                                        icon: "error",
-                                    });
-                                },
-                            });
-                        }
-                    });
-                });
-
-                $('body').on('click', '.delete-reply-btn', function(e) {
-                e.preventDefault();
-                let replyId = $(this).data('reply-id');
-                let deleteUrl = $(this).attr('href');
-
-                Swal.fire({
-                    title: "Estás Seguro?",
-                    text: "No podrás deshacer esta acción.",
-                    icon: "warning",
-                    showCancelButton: true,
-                    confirmButtonColor: "#3085d6",
-                    cancelButtonColor: "#d33",
-                    confirmButtonText: "Sí, borra la respuesta",
-                    cancelButtonText: "No, me arrepentí",
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        $.ajax({
-                            type: 'DELETE',
-                            url: deleteUrl,
-                            headers: {
-                                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
-                            },
-                            success: function(data) {
-                                if (data.status === 'success') {
-                                    Swal.fire({
-                                        title: "Respuesta Borrada!",
-                                        text: "Respuesta borrada con éxito.",
-                                        icon: "success",
-                                    }).then(() => {
-                                        $(`[data-reply-id="${replyId}"]`).closest('.reply').fadeOut();
-                                    });
-                                }
-                            },
-                            error: function(xhr, status, error) {
-                                Swal.fire({
-                                    title: "Error",
-                                    text: "Hubo un problema al intentar eliminar la respuesta.",
-                                    icon: "error",
-                                });
-                            },
-                        });
-                    }
-                });
-            });
-            })
-        </script>
+        @include('partials.toasts')
+        @stack('scripts')
         @vite('resources/js/app.js')
     </body>
 </html>
