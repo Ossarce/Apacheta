@@ -1,4 +1,4 @@
-# Manual de Usuario - Summithorns
+# Manual de Usuario - Apacheta
 
 **Basado en:** ISO/IEC/IEEE 26514:2022  
 **Versión:** 1.1.0  
@@ -20,8 +20,8 @@
 
 ## 1. Introducción
 
-### 1.1 ¿Qué es Summithorns?
-Summithorns es una plataforma web para descubrir **sectores** de escalada. En cada sector puedes ver:
+### 1.1 ¿Qué es Apacheta?
+Apacheta es una plataforma web para descubrir **sectores** de escalada. En cada sector puedes ver:
 - cómo llegar;
 - sus zonas;
 - los boulders o vías deportivas de cada zona, con su número de línea y grado.
@@ -321,7 +321,7 @@ Desde **Administración** en el menú de usuario. Cada sección pide su propio p
 
 ### 4.2 Caso de Uso: Sumar un sector que conoces
 
-**Objetivo:** Que un sector que no está en Summithorns aparezca en el mapa.
+**Objetivo:** Que un sector que no está en Apacheta aparezca en el mapa.
 
 **Pasos:**
 1. Regístrate y verifica tu correo.
@@ -357,7 +357,7 @@ R: Revisa spam y espera unos minutos, porque los correos se envían en segundo p
 **P: ¿Cómo cambio mi contraseña?**  
 R: Usa **¿Olvidaste tu contraseña?** en el inicio de sesión. Te llegará un enlace para definir una nueva.
 
-**P: ¿Puedo usar Summithorns en el celular?**  
+**P: ¿Puedo usar Apacheta en el celular?**  
 R: Sí, el sitio es responsive.
 
 ### 5.2 Funcionalidades
@@ -414,7 +414,7 @@ Si es un problema del sitio, escríbenos por **Contacto** e incluye:
 ### 6.3 Recursos Adicionales
 
 - Sección **Nosotros** del sitio.
-- **Blog** de Summithorns.
+- **Blog** de Apacheta.
 
 ---
 
@@ -449,6 +449,6 @@ Si es un problema del sitio, escríbenos por **Contacto** e incluye:
 
 **Sugerencia:** antes de ir a un sector, revisa sus comentarios recientes. Otros escaladores suelen avisar sobre accesos o condiciones.
 
-**Advertencia:** la escalada es una actividad de riesgo. La información de Summithorns la aporta la comunidad y es referencial; evalúa siempre las condiciones del lugar y usa el equipo adecuado.
+**Advertencia:** la escalada es una actividad de riesgo. La información de Apacheta la aporta la comunidad y es referencial; evalúa siempre las condiciones del lugar y usa el equipo adecuado.
 
 **Mejores Prácticas:** respeta los accesos, no dejes basura y cuida la roca. Así los sectores siguen abiertos para todos.

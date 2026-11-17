@@ -18,7 +18,7 @@
 ## Context
 
 ### Problem Statement
-Summithorns empezó como una aplicación PHP con un MVC propio. Mantener a mano el ruteo, la autenticación, las migraciones de BD, el envío de correos y la validación consumía tiempo que no iba a features. Había que elegir una base que resolviera esas piezas sin cambiar el lenguaje.
+Apacheta (antes Summithorns) empezó como una aplicación PHP con un MVC propio. Mantener a mano el ruteo, la autenticación, las migraciones de BD, el envío de correos y la validación consumía tiempo que no iba a features. Había que elegir una base que resolviera esas piezas sin cambiar el lenguaje.
 
 ### Business Context
 Proyecto personal / de portafolio, con un único desarrollador. Lo prioritario es avanzar rápido en funcionalidades visibles: catálogo de spots, mapa, comunidad.

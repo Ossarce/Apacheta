@@ -7,7 +7,7 @@
     {{-- Solo claro: sin esto, algunos clientes en modo oscuro invierten los colores (y el botón ocre) a su manera --}}
     <meta name="color-scheme" content="light">
     <meta name="supported-color-schemes" content="light">
-    <title>@yield('title', 'Summit Horns')</title>
+    <title>@yield('title', 'Apacheta')</title>
 </head>
 {{-- Paleta clara del sitio (base/_theme.scss): piedra cálida, texto carbón, CTA ocre.
      Los clientes de correo solo respetan CSS inline y tablas: nada de @vite ni clases.
@@ -39,7 +39,7 @@
                     <tr>
                         <td style="padding: 20px 8px; font-size: 12px; line-height: 1.6; color: #66675b;">
                             @yield('footer')
-                            <p style="margin: 8px 0 0;">Summit Horns — Guía comunitaria de escalada · <a href="{{ url('/') }}" style="color: #4a6332;">{{ preg_replace('#^https?://#', '', url('/')) }}</a></p>
+                            <p style="margin: 8px 0 0;">Apacheta — Guía comunitaria de escalada · <a href="{{ url('/') }}" style="color: #4a6332;">{{ preg_replace('#^https?://#', '', url('/')) }}</a></p>
                         </td>
                     </tr>
 

@@ -7,4 +7,4 @@ Motivo: {!! $contactData['purpose'] !!}
 {!! $contactData['message'] !!}
 
 --
-Enviado desde el formulario de contacto de Summit Horns. Puedes responder directamente: la respuesta le llega a quien escribió.
+Enviado desde el formulario de contacto de Apacheta. Puedes responder directamente: la respuesta le llega a quien escribió.

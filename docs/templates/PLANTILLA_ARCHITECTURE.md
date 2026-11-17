@@ -1,4 +1,4 @@
-# Documento de Arquitectura - Summithorns
+# Documento de Arquitectura - Apacheta
 
 **Basado en:** ISO/IEC/IEEE 42010:2011 - Architecture description  
 **Versión:** 1.1.0  
@@ -26,7 +26,7 @@
 ## 1. Introducción
 
 ### 1.1 Propósito
-Este documento describe la arquitectura de **Summithorns**, una plataforma web para descubrir y documentar sectores de escalada, sus zonas, boulders y vías deportivas. El catálogo lo mantiene la comunidad, con historial de cambios y moderación. Se complementa con un blog y funciones sociales (favoritos, comentarios, reportes). Sirve como referencia para entender cómo está organizado el sistema, por qué, y dónde extenderlo.
+Este documento describe la arquitectura de **Apacheta**, una plataforma web para descubrir y documentar sectores de escalada, sus zonas, boulders y vías deportivas. El catálogo lo mantiene la comunidad, con historial de cambios y moderación. Se complementa con un blog y funciones sociales (favoritos, comentarios, reportes). Sirve como referencia para entender cómo está organizado el sistema, por qué, y dónde extenderlo.
 
 ### 1.2 Alcance
 Cubre la aplicación web completa de este repositorio:
@@ -62,7 +62,7 @@ No cubre servicios externos más allá de su punto de integración (Cloudflare R
 - ADRs del proyecto en [`docs/adr/`](../adr/)
 
 ### 1.5 Resumen
-Summithorns es un **monolito Laravel 12** (PHP ^8.2) con renderizado del lado del servidor mediante **Blade**.
+Apacheta es un **monolito Laravel 12** (PHP ^8.2) con renderizado del lado del servidor mediante **Blade**.
 - **Front:** se compila con **Vite** (SCSS + JS vanilla). Leaflet, markercluster y Quill se cargan por CDN solo en las vistas que los usan.
 - **Datos:** viven en **MySQL**. Sesiones, caché y cola usan el driver `database`.
 - **Acceso:** se controla con **roles y permisos** (`config/permissions.php` + tabla `permission_role`) y con **policies** por modelo.
@@ -189,7 +189,7 @@ flowchart LR
     Mo([Moderador])
     A([Administrador])
 
-    subgraph Summithorns
+    subgraph Apacheta
         UC1[Explorar sectores, mapa y filtros]
         UC2[Ver zonas, líneas e historial]
         UC3[Leer blog]

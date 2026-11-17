@@ -30,7 +30,7 @@ class ContactMailable extends Mailable
         // Reply-To: responder al correo le escribe a quien envió el formulario (lo promete el pie del correo)
         return new Envelope(
             replyTo: [new Address($this->contactData['email'], $this->contactData['name'])],
-            subject: 'Summit Horns · Contacto: ' . $this->contactData['purpose'],
+            subject: 'Apacheta · Contacto: ' . $this->contactData['purpose'],
         );
     }
 

@@ -24,7 +24,7 @@ test('el mensaje llega al buzón de contacto y se responde a quien escribió', f
     Mail::assertSent(ContactMailable::class, function (ContactMailable $mail) {
         return $mail->hasTo(config('mail.contact_to'))
             && $mail->hasReplyTo('ana@example.com', 'Ana')
-            && $mail->envelope()->subject === 'Summit Horns · Contacto: Consulta General';
+            && $mail->envelope()->subject === 'Apacheta · Contacto: Consulta General';
     });
     expect(config('mail.contact_to'))->not->toContain('noresponder');
 });

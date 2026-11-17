@@ -6,12 +6,15 @@
 @section('content')
 <div class="home-band us-page">
     <div class="contenedor us-layout">
-        <img class="us-photo" src="{{ asset('images/base/nosotros.webp') }}" alt="Dos escaladores en una pared de granito, vistos entre los árboles">
+        <img class="us-photo" src="{{ asset('images/base/apacheta.webp') }}" width="970" height="500"
+            alt="Una apacheta de piedras apiladas frente a cerros nevados de la cordillera">
 
         <div class="us-body">
-            <h1 class="band-title">Por qué existe Summit Horns</h1>
+            <h1 class="band-title">Por qué existe Apacheta</h1>
 
-            <p>Summit Horns nace de un grupo de amigos con ganas de documentar todos los sectores de escalada que podamos, de una forma que nos guste tanto por cómo se ve como por lo útil que es en la roca.</p>
+            <p>Una apacheta es el montículo de piedras que se levanta en los pasos de la cordillera: cada persona que pasa suma una piedra, y así el camino queda marcado para quien viene detrás. Eso queremos ser para la escalada.</p>
+
+            <p>El proyecto nace de un grupo de amigos con ganas de documentar todos los sectores de escalada que podamos, de una forma que nos guste tanto por cómo se ve como por lo útil que es en la roca.</p>
 
             <blockquote class="us-quote">
                 <p>Documentamos la escalada para mejorar cada salida a la roca y fortalecer la comunidad.</p>
@@ -21,7 +24,7 @@
 
             {{-- Colaborar es editar la guía (cuenta verificada), no escribir un correo: cada visitante ve su siguiente
                  paso real, como la invitación de la portada. El formulario queda para todo lo demás. --}}
-            <p>Si conoces un sector que no está en la guía, súmalo tú: con tu cuenta verificada puedes agregar sectores y corregir los que ya están. Para todo lo demás, escríbenos. Entre todos podemos hacer de Summit Horns una guía útil para cualquier escalador.</p>
+            <p>Si conoces un sector que no está en la guía, súmalo tú: con tu cuenta verificada puedes agregar sectores y corregir los que ya están. Para todo lo demás, escríbenos. Entre todos podemos hacer de Apacheta una guía útil para cualquier escalador.</p>
 
             <div class="us-actions">
                 @can('create', App\Models\Spot::class)

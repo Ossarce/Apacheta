@@ -35,9 +35,9 @@
             <h1 class="detail-title">{{ $user ? 'Aportes de ' . $user->username : ($spot ? 'Historial de ' . $spot->name : 'Actividad reciente') }}</h1>
             <p class="history-lead">
                 @if ($user)
-                    Sectores, zonas y vías que {{ $user->username }} ha sumado o mejorado en Summit Horns.
+                    Sectores, zonas y vías que {{ $user->username }} ha sumado o mejorado en Apacheta.
                 @else
-                    Summit Horns lo mantiene la comunidad: cada cambio queda registrado con quién lo hizo y cuándo.
+                    Apacheta lo mantiene la comunidad: cada cambio queda registrado con quién lo hizo y cuándo.
                 @endif
                 @if ($spot && $spot->trashed())
                     <strong>Este sector está en la papelera.</strong>

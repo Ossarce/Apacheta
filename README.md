@@ -1,4 +1,4 @@
-# Summithorns
+# Apacheta
 
 Plataforma web para descubrir lugares de escalada: sectores, zonas, boulders y vías deportivas con su grado, más un blog sobre escalada. Monolito **Laravel 12** con vistas Blade, SCSS compilado con Vite y MySQL.
 
@@ -47,13 +47,13 @@ php artisan key:generate
 Revisa en `.env`:
 
 ```env
-APP_NAME=Summithorns
+APP_NAME=Apacheta
 APP_URL=http://localhost:8000
 
 DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
 DB_PORT=3306
-DB_DATABASE=summithorns
+DB_DATABASE=apacheta
 DB_USERNAME=root
 DB_PASSWORD=
 
@@ -81,7 +81,7 @@ Sin las credenciales de R2 el sitio funciona, pero falla la subida de imágenes 
 
 ```bash
 # Crear la base de datos
-mysql -u root -p -e "CREATE DATABASE summithorns CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+mysql -u root -p -e "CREATE DATABASE apacheta CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
 
 # Migrar y poblar
 php artisan migrate --seed
@@ -92,7 +92,7 @@ Los seeders crean:
 - Los roles `superusuario` (id 1), `moderador` (id 2) y `usuario` (id 3).
 - Los sistemas de graduación base y sus grados: V-scale y Fontainebleau para boulder, YDS y Francés para vías.
 - Un superusuario de prueba, con la cuenta ya verificada:
-  - **Correo:** `summithorns@example.com`
+  - **Correo:** `apacheta@example.com`
   - **Contraseña:** `password`
 
 ---

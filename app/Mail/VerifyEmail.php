@@ -35,7 +35,7 @@ class VerifyEmail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Verifica tu cuenta en Summit Horns',
+            subject: 'Verifica tu cuenta en Apacheta',
         );
     }
 

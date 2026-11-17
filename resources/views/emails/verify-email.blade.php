@@ -6,7 +6,7 @@
 @section('content')
     <h1 style="margin: 0 0 16px; font-size: 24px; font-weight: 900; color: #262721;">Verifica tu cuenta</h1>
 
-    <p style="margin: 0 0 8px; font-size: 15px; line-height: 1.6;">Gracias por registrarte en Summit Horns. Confirma tu correo para poder sumar y corregir sectores.</p>
+    <p style="margin: 0 0 8px; font-size: 15px; line-height: 1.6;">Gracias por registrarte en Apacheta. Confirma tu correo para poder sumar y corregir sectores.</p>
 
     @include('emails.partials.button', ['url' => $verificationUrl, 'label' => 'Verificar cuenta'])
 
