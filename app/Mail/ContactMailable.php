@@ -5,6 +5,7 @@ namespace App\Mail;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Address;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
@@ -26,8 +27,10 @@ class ContactMailable extends Mailable
      */
     public function envelope(): Envelope
     {
+        // Reply-To: responder al correo le escribe a quien envió el formulario (lo promete el pie del correo)
         return new Envelope(
-            subject: 'Nuevo Mensaje desde Contacto',
+            replyTo: [new Address($this->contactData['email'], $this->contactData['name'])],
+            subject: 'Summit Horns · Contacto: ' . $this->contactData['purpose'],
         );
     }
 
@@ -38,6 +41,7 @@ class ContactMailable extends Mailable
     {
         return new Content(
             view: 'emails.contact',
+            text: 'emails.text.contact',
         );
     }
 

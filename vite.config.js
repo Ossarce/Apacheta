@@ -8,6 +8,7 @@ export default defineConfig({
             input: [
                 'resources/scss/app.scss',
                 'resources/js/app.js',
+                'resources/js/topo/editor.js',
             ],
             refresh: true,
         }),

@@ -113,4 +113,35 @@ return [
         'name' => env('MAIL_FROM_NAME', 'Example'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Redirección de correos (solo en desarrollo, y solo si se pide)
+    |--------------------------------------------------------------------------
+    |
+    | Si MAIL_ALWAYS_TO tiene una dirección, TODOS los correos se redirigen a
+    | ella (útil para probar con SMTP real sin escribirle a usuarios reales).
+    | Vacía o sin definir: no se redirige nada. Con APP_ENV=production (o
+    | "prod") se ignora siempre. Se decide aquí (y no en el código) para que
+    | funcione igual con `php artisan config:cache`.
+    |
+    */
+
+    'always_to' => in_array(env('APP_ENV'), ['production', 'prod'], true)
+        ? null
+        // ?: y no default de env(): con "MAIL_ALWAYS_TO=" vacío env() devuelve ""
+        : (env('MAIL_ALWAYS_TO') ?: null),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Destinatario del formulario de contacto (Nosotros)
+    |--------------------------------------------------------------------------
+    |
+    | Un buzón que alguien lea (antes iba a una dirección no-reply). Por ahora,
+    | el de Osvaldo; MAIL_CONTACT_TO lo cambia sin tocar el código. Responder al
+    | correo le escribe a quien envió el formulario (Reply-To, ContactMailable).
+    |
+    */
+
+    'contact_to' => env('MAIL_CONTACT_TO') ?: 'osvaldo.arceguzman@gmail.com',
+
 ];

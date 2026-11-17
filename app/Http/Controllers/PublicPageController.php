@@ -2,44 +2,56 @@
 
 namespace App\Http\Controllers;
 
-use App\DataTables\BouldersDataTable;
-use App\DataTables\ClimbingRoutesDataTable;
-use App\DataTables\ZoneDataTable;
-use App\DataTables\ZonesTableDataTable;
 use App\Jobs\SendMail;
 use App\Mail\ContactMailable;
+use App\Models\Activity;
+use App\Models\Boulder;
+use App\Models\ClimbingRoute;
+use App\Models\ClimbingType;
 use App\Models\Entry;
+use App\Models\EntryCategory;
 use App\Models\Favorite;
 use App\Models\Spot;
 use App\Models\User;
 use App\Models\Zone;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 
 class PublicPageController extends Controller
 {
+    // Motivos del formulario de contacto: value del <select> (llega tal cual al asunto del correo) => etiqueta
+    public const CONTACT_PURPOSES = [
+        'Ser Colaborador' => 'Quiero colaborar',
+        'Consulta General' => 'Consulta general',
+        'Error en un sector' => 'Encontré un error en un sector',
+        'Otra' => 'Otra',
+    ];
+
     public function home() {
-        $spots = Spot::latest()->take(3)->get();
-        foreach($spots as $spot) {
-            $spot->short_description = Str::limit($spot->description, 150, '...');
-        }
+        // Mismas relaciones que /spots: la card (spotslisting) usa el tipo, las zonas y los conteos
+        $withCounts = [
+            'climbingType',
+            'zones' => fn($q) => $q->withCount(['climbingRoutes', 'boulders']),
+        ];
 
-        $clusterSpots = Spot::with('climbingType', 'zones.climbingRoutes', 'zones.boulders')
+        $spots = Spot::with([...$withCounts, 'user'])->latest()->take(3)->get();
+
+        // Mapa: solo lo que usa el popup (nombre, tipo, conteo). Antes se cargaban y serializaban
+        // todas las vías y boulders de cada zona solo para contarlos
+        $clusterSpots = Spot::with($withCounts)
             ->select('id', 'name', 'climbing_type_id', 'latitude', 'longitude')
-            ->get();
-
-        foreach($clusterSpots as $clusterSpot) {
-            $clusterSpot->url = route('public.spot', $clusterSpot->id);
-            $clusterSpot->climbingTypeName = $clusterSpot->climbingType?->name;
-            $clusterSpot->routesCount = $clusterSpot->countRoutes();
-            $clusterSpot->bouldersCount = $clusterSpot->countBoulders();
-        }
-        // $clusterSpots = Spot::select('id', 'name', 'climbing_type_id', 'latitude', 'longitude')->get();
-        // foreach($clusterSpots as $clusterSpot) {
-        //     $clusterSpot->url = route('public.spot', $clusterSpot->id);
-        // }
+            ->get()
+            ->map(fn(Spot $spot) => [
+                'name' => $spot->name,
+                'latitude' => (float) $spot->latitude,
+                'longitude' => (float) $spot->longitude,
+                'url' => route('public.spot', $spot->id),
+                'climbingTypeName' => $spot->climbingType?->name,
+                'region' => $spot->shortRegion(),
+                'lines' => $spot->linesSummary(), // mismo texto que las cards (también Mixta y Tradicional)
+            ]);
 
         $userId = Auth::id();
         $userFavorites = [];
@@ -48,16 +60,52 @@ class PublicPageController extends Controller
             $userFavorites = $user->favorites->pluck('spot_id')->toArray();
         }
 
-        $entries = Entry::with(['user', 'entryCategory'])->latest()->take(2)->get();
-        foreach($entries as $entry) {
-            $entry->short_description = Str::limit($entry->description, 150, '...');
-        }
+        $entries = Entry::with(['user', 'tags'])->latest()->take(2)->get();
 
-        return view('public.home', compact('spots', 'entries', 'userFavorites', 'clusterSpots'));
+        // Rango de grados de cada card, en el sistema preferido del usuario si eligió uno
+        $gradeRanges = Spot::gradeRangesFor($spots, Auth::user());
+        // Quién lo actualizó y cuándo: lo comunitario se ve, no solo se dice
+        $lastEdits = Spot::lastEditsFor($spots);
+
+        return view('public.home', compact('spots', 'entries', 'userFavorites', 'clusterSpots', 'gradeRanges', 'lastEdits'));
     }
 
-    public function spots() {
-        $spots = Spot::with(['zones', 'climbingType'])->latest()->paginate(6);
+    public function spots(Request $request) {
+        $query = Spot::with([
+            'climbingType',
+            'user', // "Agregado por" en las cards de sectores anteriores al historial
+            'zones' => fn($q) => $q->withCount(['climbingRoutes', 'boulders']),
+        ]);
+
+        $search = trim((string) $request->query('q', ''));
+        if($search !== '') {
+            $like = "%{$search}%";
+            $query->where(fn($q) => $q
+                ->where('name', 'like', $like)
+                ->orWhere('region', 'like', $like)
+                ->orWhere('description', 'like', $like));
+        }
+
+        $types = array_filter((array) $request->query('types', []), 'is_numeric');
+        if($types) {
+            $query->whereIn('climbing_type_id', $types);
+        }
+
+        $access = array_intersect((array) $request->query('access', []), ['bus', 'car', 'bike']);
+        if($access) {
+            $query->where(function($q) use ($access) {
+                foreach($access as $column) {
+                    $q->orWhere($column, '1');
+                }
+            });
+        }
+
+        $regions = array_filter((array) $request->query('regions', []));
+        if($regions) {
+            $query->whereIn('region', $regions);
+        }
+
+        $spots = $query->latest()->paginate(6)->withQueryString();
 
         $userId = Auth::id();
         $userFavorites = [];
@@ -66,81 +114,200 @@ class PublicPageController extends Controller
             $userFavorites = $user->favorites->pluck('spot_id')->toArray();
         }
 
-        foreach($spots as $spot) {
-            $spot->short_description = Str::limit($spot->description, 150, '...');
+        $gradeRanges = Spot::gradeRangesFor($spots, Auth::user());
+        $lastEdits = Spot::lastEditsFor($spots);
+
+        if($request->ajax()) {
+            return response()->json([
+                'html' => view('public.spotsresults', compact('spots', 'userFavorites', 'gradeRanges', 'lastEdits'))->render(),
+                'total' => $spots->total(),
+            ]);
         }
 
-        return view('public.spots', compact('spots', 'userFavorites'));
+        $regions = Spot::query()->whereNotNull('region')->where('region', '!=', '')->distinct()->orderBy('region')->pluck('region');
+        $climbingTypes = ClimbingType::whereHas('spots')->orderBy('name')->get();
+        // Total general (el lead no debe cambiar con los filtros de la URL)
+        $totalSpots = Spot::count();
+
+        return view('public.spots', compact('spots', 'userFavorites', 'regions', 'climbingTypes', 'totalSpots', 'gradeRanges', 'lastEdits'));
     }
 
     public function spot(string $id) {
-        $spot = Spot::with('zones', 'climbingType', 'comments.user')->findOrFail($id);
-        $zones = Zone::find($spot->id);
+        $spot = Spot::with([
+            'climbingType',
+            'user', // "Agregado por" del pie cuando el sector es anterior al historial
+            'zones' => fn($q) => $q->withCount(['climbingRoutes', 'boulders'])->orderBy('name'),
+            'zones.coverTopo', // portada de cada zona: la primera foto de su topo
+        ])->findOrFail($id);
 
-        $comments = $spot->comments()->whereNull('parent_id')->with(['user.profile', 'replies.user.profile'])->get();
-        // dd($comments->toArray());
+        // Comentarios raíz (los más nuevos primero) con sus respuestas
+        $comments = $spot->comments()->whereNull('parent_id')->latest()
+            ->with(['user.profile', 'replies.user.profile'])->get();
 
-        $totalRoutes = $spot->zones->sum(fn($zone) => $zone->climbingRoutes()->count());
-        $totalBoulders = $spot->zones->sum(fn($zone) => $zone->boulders()->count());
+        $totalRoutes = $spot->zones->sum('climbing_routes_count');
+        $totalBoulders = $spot->zones->sum('boulders_count');
 
         $userId = Auth::id();
         $isFavorite = $userId ? Favorite::where('user_id', $userId)->where('spot_id', $spot->id)->exists() : false;
 
-        $dataTable = new ZoneDataTable($spot->id);
+        $title = $spot->name;
 
-        return $dataTable->render('public.spot', compact('spot', 'isFavorite', 'zones', 'totalRoutes', 'totalBoulders', 'comments'));
+        // Rango de grados por disciplina (['route' => '5.8–5.9', 'boulder' => …]), como en las cards
+        $gradeRanges = Spot::gradeRangesFor([$spot], Auth::user())[$spot->id] ?? [];
+
+        // Pie "Última edición por …" (edición comunitaria)
+        $lastActivity = Activity::public()->where('spot_id', $spot->id)->with('user')->latest('id')->first();
+
+        return view('public.spot', compact('spot', 'isFavorite', 'totalRoutes', 'totalBoulders', 'comments', 'title', 'lastActivity', 'gradeRanges'));
     }
 
+    // La ruta usa scopeBindings: la zona siempre pertenece al sector
     public function zone(Spot $spot, Zone $zone) {
-        if($spot->climbingType->name === 'Deportiva') {
-            $dataTable = new ClimbingRoutesDataTable($zone->id);
-            return $dataTable->render('public.zone', compact('spot', 'zone'));
-        }
+        $spot->load('climbingType');
+        $isBoulder = $spot->climbingType?->name === 'Boulder';
 
-        if($spot->climbingType->name === 'Boulder') {
-            $dataTable = new  BouldersDataTable($zone->id);
-            return $dataTable->render('public.zone', compact('spot', 'zone'));
-        }
+        // Vías o boulders según el tipo del sector, por número de línea (sin línea al final) y nombre
+        $climbs = ($isBoulder ? $zone->boulders() : $zone->climbingRoutes())
+            ->with(['grade.system', 'setter'])
+            ->orderByRaw('line IS NULL, line')
+            ->orderBy('name')
+            ->get();
+
+        // Filtros de grado (initClimbList en app.js): distribución por banda y grados presentes para el rango
+        $discipline = $isBoulder ? 'boulder' : 'route';
+        $gradeBands = $this->gradeBands($climbs, $discipline);
+        $gradeSteps = $climbs->pluck('grade')->filter()
+            ->groupBy('difficulty')->sortKeys()
+            ->map(fn ($grades) => $grades->map(fn ($grade) => $grade->displayFor(Auth::user())['label'])->unique()->implode(' / '));
+
+        $otherZones = $spot->zones()->whereKeyNot($zone->id)->orderBy('name')->get(['id', 'spot_id', 'name']);
+
+        // Topo: fotos de la zona con las líneas de sus vías/boulders. Las de vías en la papelera no se dibujan:
+        // climbable() es withTrashed (historial) y whereHasMorph hereda esa condición, así que se excluyen aquí
+        $climbClass = $isBoulder ? Boulder::class : ClimbingRoute::class;
+        $topos = $zone->topos()
+            ->with(['lines' => fn ($q) => $q
+                ->whereHasMorph('climbable', [$climbClass], fn ($climb) => $climb->withoutTrashed())
+                ->with('climbable.grade')
+                ->orderBy('id')])
+            ->get();
+
+        // Con topo, cada vía se edita en el editor: en la foto donde tiene su línea o, si no tiene, en la primera
+        $climbTopo = $topos->flatMap(fn ($topo) => $topo->lines->map(fn ($line) => [$line->climbable_id, $topo->id]))
+            ->reverse()->mapWithKeys(fn ($pair) => [$pair[0] => $pair[1]]); // la primera foto gana si está en varias
+
+        $title = "{$zone->name} · {$spot->name}";
+
+        $lastActivity = Activity::public()->where('spot_id', $spot->id)->with('user')->latest('id')->first();
+
+        return view('public.zone', compact('spot', 'zone', 'climbs', 'isBoulder', 'otherZones', 'title', 'lastActivity', 'gradeBands', 'gradeSteps', 'topos', 'climbTopo'));
     }
 
-    public function blog() {
-        $entries = Entry::with(['user', 'entryCategory'])->latest()->paginate(2);
-        // $entries = Entry::latest()->get();
-        foreach($entries as $entry) {
-            $entry->short_description = Str::limit($entry->description, 150, '...');
+    /**
+     * Cuántas vías/boulders hay en cada banda de dificultad (config/grades.php), más "sin grado".
+     * Cada banda lleva su rango [desde, hasta) de dificultad para filtrar en el cliente.
+     */
+    private function gradeBands($climbs, string $discipline): array
+    {
+        $starts = ['easy' => 0] + config("grades.bands.{$discipline}", []);
+        $keys = array_keys($starts);
+        $bands = [];
+        foreach ($keys as $i => $key) {
+            $bands[$key] = [
+                'label' => config("grades.band_labels.{$key}"),
+                'from' => $starts[$key],
+                'to' => isset($keys[$i + 1]) ? $starts[$keys[$i + 1]] : null,
+                'count' => $climbs->filter(fn ($climb) => $climb->grade?->band() === $key)->count(),
+            ];
+        }
+        $bands['none'] = ['label' => 'Sin grado', 'from' => null, 'to' => null, 'count' => $climbs->whereNull('grade_id')->count()];
+
+        return $bands;
+    }
+
+    public function blog(Request $request) {
+        // Etiquetas con artículos, para el filtro (una a la vez: ?etiqueta={id})
+        $tags = EntryCategory::whereHas('entries')->withCount('entries')->orderBy('category_name')->get();
+        $activeTag = $tags->firstWhere('id', (int) $request->query('etiqueta')); // valores inválidos → todas
+
+        $entries = Entry::with(['user', 'tags'])
+            ->when($activeTag, fn($q) => $q->whereHas('tags', fn($t) => $t->whereKey($activeTag->id)))
+            ->latest()
+            ->paginate(6)
+            ->withQueryString();
+
+        // Filtro sin recargar (initBlogTags en app.js)
+        if($request->ajax()) {
+            return response()->json([
+                'html' => view('public.blogresults', compact('entries', 'activeTag'))->render(),
+                'total' => $entries->total(),
+                'status' => $this->blogStatus($entries->total(), $activeTag),
+            ]);
         }
 
-        return view('public.blog', compact('entries'));
+        $status = $this->blogStatus($entries->total(), $activeTag);
+
+        return view('public.blog', compact('entries', 'tags', 'activeTag', 'status'));
+    }
+
+    // "6 artículos" / "1 artículo con la etiqueta Nudos"
+    private function blogStatus(int $total, ?EntryCategory $tag): string {
+        $text = $total === 1 ? '1 artículo' : "{$total} artículos";
+
+        return $tag ? "{$text} con la etiqueta {$tag->category_name}" : $text;
     }
 
     public function entry(string $id) {
-        $entry = Entry::findOrFail($id);
+        $entry = Entry::with(['user.profile', 'tags'])->findOrFail($id);
 
-        return view('public.entry', compact('entry'));
+        // "Sigue leyendo": hasta 2 entradas que compartan etiqueta; si no hay, las más recientes
+        $tagIds = $entry->tags->pluck('id');
+        $related = Entry::with(['user', 'tags'])->whereKeyNot($entry->id)
+            ->whereHas('tags', fn($q) => $q->whereIn('entry_categories.id', $tagIds))
+            ->latest()->take(2)->get();
+        if($related->count() < 2) {
+            $related = $related->concat(
+                Entry::with(['user', 'tags'])->whereKeyNot($entry->id)
+                    ->whereNotIn('id', $related->pluck('id'))
+                    ->latest()->take(2 - $related->count())->get()
+            );
+        }
+
+        // Minutos de lectura (~200 palabras por minuto)
+        // \s no incluye el espacio duro (U+00A0) de Quill: sin él, un texto pegado contaba como pocas palabras
+        $readingMinutes = max(1, (int) ceil(count(preg_split('/[\s\x{00A0}]+/u', trim(strip_tags($entry->description)), -1, PREG_SPLIT_NO_EMPTY)) / 200));
+
+        $title = $entry->title;
+
+        return view('public.entry', compact('entry', 'related', 'readingMinutes', 'title'));
     }
 
     public function contact() {
 
-        return view('public.contact');
+        // El formulario vive en Nosotros; se mantiene la URL vieja funcionando
+        return redirect(route('public.us') . '#contacto');
     }
 
     public function submit(Request $request) {
+        $thanks = '¡Gracias por escribirnos! Te responderemos a la brevedad.';
+
+        // Trampa para bots: un campo oculto que una persona no ve ni llena. Si viene lleno, se finge el envío
+        if ($request->filled('contact.website')) {
+            return redirect(route('public.us') . '#contacto')->with('status', $thanks);
+        }
+
         $request->validate([
-            'contact.name' => 'required|string',
-            'contact.email' => 'required|email',
-            'contact.purpose' => 'required|string',
-            'contact.message' => 'required|string'
+            'contact.name' => 'required|string|max:100',
+            'contact.email' => 'required|email|max:255',
+            'contact.purpose' => ['required', Rule::in(array_keys(self::CONTACT_PURPOSES))],
+            'contact.message' => 'required|string|max:3000',
         ]);
 
-        $contactData = $request->input('contact');
-        $mailable = new ContactMailable($contactData);
-        $recipient = 'noresponder@summithorns.helioho.st';
+        $contactData = $request->only('contact.name', 'contact.email', 'contact.purpose', 'contact.message')['contact'];
+        SendMail::dispatch(new ContactMailable($contactData), config('mail.contact_to'));
 
-        SendMail::dispatch($mailable, $recipient);
-
-        notyf('Nos pondremos en contacto a la brevedad!');
-
-        return redirect()->route('public.contact');
+        // Aviso dentro del formulario (<x-form-card> lee session('status'))
+        return redirect(route('public.us') . '#contacto')->with('status', $thanks);
     }
 
     public function us() {

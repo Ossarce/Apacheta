@@ -1,8 +1,6 @@
 @use "sass:color";
 @import url('https://fonts.googleapis.com/css?family=Lato:300,400,700,900');
 
-// URL Para S3
-$s3-url: "https://pub-2c3b03e3b12a466c9d0d7c4c29493cab.r2.dev";
 // Fuentes
 $fuente_principal: 'Lato', sans-serif;
 
@@ -28,11 +26,15 @@ $grisOscuro: color.scale($gris, $lightness: 20%);
 $blue: #1875c2;
 $lblue: rgba(24, 117, 194, 0.7);
 $tblue: rgba(24, 117, 194, 0.3);
-$body: #e0e1dd;
+$body: #e9e5dc; // piedra cálida (= --color-page en claro)
 $error: rgba(217, 4, 41, .7);
 $success: rgba(76, 175, 80, .7);
 
 $separacion: 5rem;
+
+// Navbar moderno (colores de tema en base/_theme.scss)
+$radio-pill: 99.9rem;
+$ease-out: ease-out;
 
 // Fuentes
 $delgada: 300;

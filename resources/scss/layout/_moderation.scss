@@ -1,0 +1,408 @@
+@use '../base/variables' as v;
+@use '../base/mixins' as m;
+
+// Área de moderación (community/moderation/*): pestañas Reportes / Papelera, filtros en píldora
+// (reutiliza .blog-tags/.blog-tag) y una tarjeta por contenido reportado o eliminado.
+.moderation-page {
+    max-width: 96rem;
+}
+
+// Título y bajada alineados a la izquierda (los h1 globales vienen centrados)
+.moderation-header .detail-title {
+    text-align: left;
+}
+
+.moderation-header .history-lead a {
+    color: var(--color-active-text);
+    text-decoration: underline;
+    text-underline-offset: .3rem;
+}
+
+// Pestañas de sección: subrayado ocre en la activa
+.moderation-tabs {
+    display: flex;
+    gap: .4rem;
+    margin: 0 0 2rem;
+    border-bottom: 1px solid var(--color-border);
+
+    a {
+        display: inline-flex;
+        align-items: center;
+        gap: .6rem;
+        min-height: 4.8rem;
+        padding: .8rem 1.6rem;
+        margin-bottom: -1px;
+        font-size: 1.6rem;
+        font-weight: v.$bold;
+        color: var(--color-text-muted);
+        border-bottom: 3px solid transparent;
+        transition: color .2s v.$ease-out, border-color .2s v.$ease-out;
+
+        .material-symbols-rounded {
+            font-size: 2rem;
+        }
+        &:hover {
+            color: var(--color-text);
+        }
+        &:focus-visible {
+            outline: 2px solid var(--color-accent);
+            outline-offset: -2px;
+        }
+        &.is-active {
+            color: var(--color-text);
+            border-bottom-color: var(--color-accent);
+        }
+        @media (prefers-reduced-motion: reduce) {
+            transition: none;
+        }
+    }
+}
+
+.moderation-tab-count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 2.2rem;
+    height: 2.2rem;
+    padding: 0 .6rem;
+    font-size: 1.2rem;
+    color: #fff;
+    background-color: var(--color-danger);
+    border-radius: v.$radio-pill;
+}
+
+// Filtros alineados a la izquierda (en el blog van centrados)
+.moderation-filters ul {
+    @include m.tablet {
+        justify-content: flex-start;
+    }
+}
+
+.moderation-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.6rem;
+    margin: 0 0 2.4rem;
+    padding: 0;
+    list-style: none;
+}
+
+.moderation-card {
+    display: flex;
+    flex-direction: column;
+    gap: 1.4rem;
+    padding: 2rem;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 1.6rem;
+    box-shadow: var(--shadow-card);
+
+    @include m.tablet {
+        padding: 2.4rem;
+    }
+}
+
+.moderation-card-head {
+    display: flex;
+    flex-direction: column;
+    gap: .4rem;
+}
+
+.moderation-type {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: v.$bold;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+}
+
+.moderation-card-title {
+    margin: 0;
+    font-size: 1.9rem;
+    font-weight: v.$bold;
+    line-height: 1.3;
+    text-align: left; // los h2 globales vienen centrados
+    color: var(--color-text);
+    overflow-wrap: anywhere;
+
+    a {
+        color: inherit;
+        text-decoration: underline;
+        text-decoration-color: var(--color-border);
+        text-underline-offset: .3rem;
+        &:hover {
+            text-decoration-color: var(--color-accent);
+        }
+    }
+}
+
+.moderation-card-meta {
+    margin: 0;
+    font-size: 1.4rem;
+    line-height: 1.5;
+    color: var(--color-text-muted);
+
+    a {
+        color: var(--color-active-text);
+        text-decoration: underline;
+        text-underline-offset: .3rem;
+    }
+}
+
+.moderation-flag {
+    font-weight: v.$bold;
+    color: var(--color-danger-text);
+}
+
+// Comentario reportado, citado
+.moderation-quote {
+    margin: 0;
+    padding: 1.2rem 1.6rem;
+    font-size: 1.5rem;
+    line-height: 1.5;
+    color: var(--color-text);
+    background-color: var(--color-surface-2);
+    border-left: 4px solid var(--color-border);
+    border-radius: .8rem;
+
+    p {
+        margin: 0;
+        white-space: pre-line; // el <p> va en una línea en el Blade, si no la indentación se vería
+        overflow-wrap: anywhere;
+    }
+}
+
+// Cambio del historial reportado: antes (tachado) → después
+.moderation-changes {
+    display: grid;
+    gap: .6rem;
+    margin: 0;
+    padding: 1.2rem 1.6rem;
+    font-size: 1.4rem;
+    background-color: var(--color-surface-2);
+    border-radius: .8rem;
+
+    div {
+        display: grid;
+        gap: .2rem;
+        @include m.tablet {
+            grid-template-columns: 16rem 1fr;
+            gap: 1.2rem;
+        }
+    }
+    dt {
+        font-weight: v.$bold;
+        color: var(--color-text-muted);
+    }
+    dd {
+        margin: 0;
+        overflow-wrap: anywhere;
+    }
+    del {
+        color: var(--color-danger-text);
+    }
+    ins {
+        text-decoration: none;
+        color: var(--color-active-text);
+    }
+}
+
+// Motivos con su conteo (×2)
+.moderation-reasons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .6rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+        display: inline-flex;
+        align-items: center;
+        gap: .4rem;
+        padding: .4rem 1.2rem;
+        font-size: 1.3rem;
+        font-weight: v.$bold;
+        color: var(--color-danger-text);
+        background-color: var(--color-danger-bg);
+        border-radius: v.$radio-pill;
+    }
+    span {
+        font-weight: 400;
+    }
+}
+
+.moderation-reporters {
+    font-size: 1.4rem;
+
+    summary {
+        width: fit-content;
+        font-weight: v.$bold;
+        color: var(--color-active-text);
+        cursor: pointer;
+        &:focus-visible {
+            outline: 2px solid var(--color-accent);
+            outline-offset: 2px;
+        }
+    }
+    ol {
+        display: flex;
+        flex-direction: column;
+        gap: 1.2rem;
+        margin: 1.2rem 0 0;
+        padding: 0 0 0 1.4rem;
+        list-style: none;
+        border-left: 2px solid var(--color-border);
+    }
+}
+
+.moderation-reporter {
+    margin: 0;
+    color: var(--color-text-muted);
+    a {
+        font-weight: v.$bold;
+        color: var(--color-text);
+    }
+}
+
+.moderation-details,
+.moderation-note {
+    margin: .4rem 0 0;
+    font-size: 1.5rem;
+    line-height: 1.5;
+    white-space: pre-line;
+    color: var(--color-text);
+    overflow-wrap: anywhere;
+}
+
+.moderation-note {
+    padding: 1rem 1.4rem;
+    background-color: var(--color-surface-2);
+    border-radius: .8rem;
+}
+
+.moderation-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .8rem;
+
+    form {
+        display: contents;
+    }
+    &:empty {
+        display: none;
+    }
+}
+
+// "Cerrar reportes": se despliega la nota + Descartar / Marcar como resuelto
+.moderation-close {
+    padding-top: 1.4rem;
+    border-top: 1px solid var(--color-border);
+
+    > summary {
+        width: fit-content;
+        list-style: none;
+        cursor: pointer;
+        &::-webkit-details-marker {
+            display: none;
+        }
+    }
+    &[open] > summary {
+        color: var(--color-active-text);
+        background-color: var(--color-active-bg);
+        border-color: transparent;
+    }
+}
+
+.moderation-close-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+    margin-top: 1.4rem;
+
+    textarea {
+        min-height: 8rem;
+    }
+}
+
+.moderation-close-actions {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: .8rem;
+
+    button {
+        min-height: 4.4rem;
+        font-family: v.$fuente_principal;
+        cursor: pointer;
+    }
+    @include m.tablet {
+        flex-direction: row;
+        justify-content: flex-end;
+    }
+}
+
+// Pestañas Resueltos / Descartados
+.moderation-resolution {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .6rem;
+    margin: 0;
+    font-size: 1.4rem;
+    color: var(--color-text-muted);
+}
+
+.moderation-status {
+    padding: .3rem 1rem;
+    font-size: 1.2rem;
+    font-weight: v.$bold;
+    color: var(--color-active-text);
+    background-color: var(--color-active-bg);
+    border-radius: v.$radio-pill;
+
+    &.is-dismissed {
+        color: var(--color-text-muted);
+        background-color: var(--color-surface-2);
+    }
+}
+
+// Papelera: datos a la izquierda, "Restaurar" a la derecha desde tablet
+.moderation-card--trash {
+    @include m.tablet {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    form {
+        flex-shrink: 0;
+    }
+}
+
+.moderation-trash-body {
+    display: flex;
+    flex-direction: column;
+    gap: .4rem;
+    min-width: 0;
+}
+
+.moderation-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .8rem;
+    padding: 4.8rem 2rem;
+    text-align: center;
+    color: var(--color-text-muted);
+    background-color: var(--color-surface);
+    border: 1px dashed var(--color-border);
+    border-radius: 1.6rem;
+
+    .material-symbols-rounded {
+        font-size: 4rem;
+    }
+    p {
+        margin: 0;
+        font-size: 1.6rem;
+    }
+}

@@ -41,7 +41,45 @@ expect()->extend('toBeOne', function () {
 |
 */
 
-function something()
+// Catálogos mínimos para crear sectores y vías
+function seedClimbingCatalog(): void
 {
-    // ..
+    Illuminate\Support\Facades\DB::table('climbing_types')->insert([
+        ['id' => 1, 'name' => 'Deportiva'],
+        ['id' => 2, 'name' => 'Boulder'],
+    ]);
+    // Los grados (V-scale, Fontainebleau, YDS, Francés) los siembra la migración unify_grades
+}
+
+// Id de un grado sembrado: gradeId('YDS', '5.10a')
+function gradeId(string $system, string $name): int
+{
+    return App\Models\Grade::withTrashed()
+        ->whereHas('system', fn ($q) => $q->withTrashed()->where('name', $system))
+        ->where('name', $name)
+        ->value('id');
+}
+
+function makeSpot(array $attributes = []): App\Models\Spot
+{
+    return App\Models\Spot::create(array_merge([
+        'user_id' => null,
+        'name' => 'Sector de prueba',
+        'climbing_type_id' => 1,
+        'image' => 'foto.jpg',
+        'description' => '<p>Un sector de prueba con roca buena y sombra en la tarde.</p>',
+        'region' => 'Valparaíso',
+        'latitude' => -33.1,
+        'longitude' => -71.5,
+    ], $attributes));
+}
+
+function makeZone(App\Models\Spot $spot, array $attributes = []): App\Models\Zone
+{
+    return App\Models\Zone::create(array_merge(['spot_id' => $spot->id, 'name' => 'Muro norte', 'image' => 'z.jpg'], $attributes));
+}
+
+function makeRoute(App\Models\Zone $zone, array $attributes = []): App\Models\ClimbingRoute
+{
+    return App\Models\ClimbingRoute::create(array_merge(['zone_id' => $zone->id, 'name' => 'La fisura', 'grade_id' => gradeId('YDS', '5.9'), 'line' => 1], $attributes));
 }

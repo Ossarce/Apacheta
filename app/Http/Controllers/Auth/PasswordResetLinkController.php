@@ -9,7 +9,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Password;
 use Illuminate\View\View;
-use Illuminate\Support\Facades\Log;
 
 class PasswordResetLinkController extends Controller
 {
@@ -34,15 +33,14 @@ class PasswordResetLinkController extends Controller
 
         $user = Password::getUser(['email' => $request->email]);
 
-        if ($user) {
+        // createToken() se salta el límite del broker (passwords.users.throttle): sin este chequeo
+        // se podrían pedir correos de restablecimiento sin pausa para la misma cuenta
+        if ($user && ! Password::getRepository()->recentlyCreatedToken($user)) {
             $token = Password::createToken($user);
-
-            // Log the token to verify if it's created correctly
-            // Log::info('Token generado para restablecimiento de contraseña: ' . $token);
 
             if (!$token) {
                 // Log::error('Error: El token de restablecimiento de contraseña no se generó.');
-                return back()->withErrors(['email' => 'Error generando el token de restablecimiento']);
+                return back()->withErrors(['auth' => 'No pudimos generar el enlace. Inténtalo de nuevo en unos minutos.']);
             }
 
             // Crear el Mailable y enviar el Job
@@ -50,7 +48,6 @@ class PasswordResetLinkController extends Controller
             SendMail::dispatch($mailable, $request->email);
         }
 
-        notyf()->ripple(false)->success('Si la cuenta existe, recibirás un correo con instrucciones.');
-        return redirect()->route('login');
+        return redirect()->route('login')->with('status', 'Si la cuenta existe, te enviamos un correo con instrucciones para restablecer tu contraseña.');
     }
 }

@@ -1,44 +1,86 @@
 @use '../base/variables' as v;
 @use '../base/mixins' as m;
 
-.yellow-button-block {
-    @include m.button(v.$amarillo, v.$blackbtn, block)
-}
-.yellow-button {
-    @include m.button(v.$amarillo, v.$blackbtn, inline-block)
-}
-.yellow-button-block-spot {
-    @include m.button(v.$amarillo, v.$blackbtn, block)
-}
-
-.blue-button {
-    @include m.button(v.$blue, v.$blanco !important, inline-block);
-}
-.btn {
-    width: 100%;
-    margin: auto;
-    font-size: 2rem;
-    @include m.tablet {
-        width: 70%;
+// Botón primario de la guía (ocre con texto oscuro). Hover = solo color.
+.button-primary {
+    display: inline-block;
+    padding: 1rem 2.4rem;
+    font-size: 1.5rem;
+    font-weight: v.$bold;
+    color: var(--color-accent-ink);
+    background-color: var(--color-accent);
+    border: 0;
+    border-radius: v.$radio-pill;
+    transition: background-color .2s v.$ease-out;
+    &:hover {
+        color: var(--color-accent-ink);
+        background-color: var(--color-accent-hover);
+    }
+    &:focus-visible {
+        outline: 2px solid var(--color-accent);
+        outline-offset: .3rem;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
     }
 }
-.contact-btn {
-    width: 100%;
-    margin: .5rem auto;
-}
-.red-button-block {
-    @include m.button(v.$error, v.$blanco, block);
-    width: 90%
-}
-.green-button-block {
-    @include m.button(v.$success, v.$blanco, block);
-    width: 90%;
+
+// Botón secundario de la guía (outline). Hover = solo color.
+.button-outline {
+    display: inline-block;
+    padding: .9rem 2.2rem;
+    font-size: 1.5rem;
+    font-weight: v.$bold;
+    color: var(--color-text);
+    background-color: transparent;
+    border: 1.5px solid var(--color-border);
+    border-radius: v.$radio-pill;
+    transition: background-color .2s v.$ease-out;
+    &:hover {
+        color: var(--color-text);
+        background-color: var(--color-surface-2);
+    }
+    &:focus-visible {
+        outline: 2px solid var(--color-accent);
+        outline-offset: .3rem;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+    }
 }
 
-.detail-btn {
-    @include m.button(v.$verde, v.$blanco, block);
-    width: 90%;
-    font-size: 1.2rem;
-    margin: 1rem auto 0 auto;
-    padding: .5rem 2rem;
+// Desactivado o enviando (data-submit-once, editor del topo): apagado y sin hover, para que no parezca que pide
+// una acción que no va a hacer nada. Gris sobre la superficie en vez de opacidad: el texto mantiene 4.5:1.
+:is(.button-primary, .button-outline, .button-danger):is(:disabled, [aria-busy="true"]) {
+    color: var(--color-text-muted);
+    background-color: var(--color-surface-2);
+    border-color: var(--color-border);
+    filter: none;
+    cursor: not-allowed;
+}
+
+// Botón de peligro relleno (confirmar un borrado). Blanco sobre óxido: 5.7:1 claro / 4.6:1 oscuro.
+.button-danger {
+    display: inline-block;
+    padding: 1rem 2.4rem;
+    font-family: v.$fuente_principal;
+    font-size: 1.5rem;
+    font-weight: v.$bold;
+    color: #fff;
+    background-color: var(--color-danger);
+    border: 0;
+    border-radius: v.$radio-pill;
+    cursor: pointer;
+    transition: filter .2s v.$ease-out;
+    &:hover {
+        color: #fff;
+        filter: brightness(1.08);
+    }
+    &:focus-visible {
+        outline: 2px solid var(--color-accent);
+        outline-offset: .3rem;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+    }
 }
