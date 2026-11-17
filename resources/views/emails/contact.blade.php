@@ -27,5 +27,5 @@
 @endsection
 
 @section('footer')
-    <p style="margin: 0;">Enviado desde el formulario de contacto de Summit Horns. Puedes responder directamente al correo del remitente.</p>
+    <p style="margin: 0;">Enviado desde el formulario de contacto de Apacheta. Puedes responder directamente al correo del remitente.</p>
 @endsection

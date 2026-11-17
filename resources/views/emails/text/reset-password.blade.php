@@ -1,4 +1,4 @@
-Restablece tu contraseña de Summit Horns
+Restablece tu contraseña de Apacheta
 
 Recibimos una solicitud para cambiar la contraseña de tu cuenta. Abre este enlace para elegir una nueva:
 
@@ -9,5 +9,5 @@ El enlace vence en {{ $expiresMinutes }} minutos y sirve una sola vez. Si venci�
 Si no solicitaste un cambio de contraseña, ignora este correo; tu contraseña actual sigue siendo válida.
 
 --
-Summit Horns · Guía comunitaria de escalada
+Apacheta · Guía comunitaria de escalada
 {!! url('/') !!}

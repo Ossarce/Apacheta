@@ -46,7 +46,7 @@ test('cerrar sesión es un formulario POST real en el menú de usuario', functio
     $this->actingAs($user)->get('/')
         ->assertSee('<form method="POST" action="' . route('logout') . '" class="user-menu-logout">', false)
         ->assertDontSee('sign-out', false)
-        ->assertSee('alt="Summit Horns, inicio"', false);
+        ->assertSee('alt="Apacheta, inicio"', false);
 });
 
 // El middleware CSRF no corre en tests: rutas de prueba que lanzan el mismo error que un token vencido

@@ -12,7 +12,7 @@
                     <p>Verifica tu correo y podrás agregar sectores y corregir los que ya están.</p>
                     <a href="{{ route('verification.notice') }}" class="button-primary">Verificar mi correo</a>
                 @else
-                    <p>Summit Horns lo armamos entre escaladores: crea tu cuenta, verifica tu correo y suma o corrige sectores.</p>
+                    <p>Apacheta lo armamos entre escaladores: crea tu cuenta, verifica tu correo y suma o corrige sectores.</p>
                     <div class="cta-band-actions">
                         <a href="{{ route('register') }}" class="button-primary">Crear cuenta</a>
                         <a href="{{ route('login') }}" class="link-on-photo">Ya tengo cuenta</a>

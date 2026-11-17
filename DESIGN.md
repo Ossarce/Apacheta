@@ -1,5 +1,5 @@
 ---
-name: Summit Horns
+name: Apacheta
 description: Guía de sectores de escalada hecha por escaladores; piedra cálida, musgo y ocre.
 colors:
   rope-ochre: "#c98a2b"
@@ -167,13 +167,13 @@ components:
     typography: "{typography.hero}"
 ---
 
-# Design System: Summit Horns
+# Design System: Apacheta
 
 ## Overview
 
 **Creative North Star: "The Field Guide"**
 
-Summit Horns se ve como una guía de campo bien usada que arman los escaladores de una zona: piedra cálida, datos claros, nada que sobre. La interfaz sirve antes que decorar. Lo que importa es el número de línea, el grado, el acceso y la foto real de la roca, y todo lo demás se pone al servicio de eso. La identidad está en los materiales (granito, musgo, ocre), no en los adornos.
+Apacheta se ve como una guía de campo bien usada que arman los escaladores de una zona: piedra cálida, datos claros, nada que sobre. La interfaz sirve antes que decorar. Lo que importa es el número de línea, el grado, el acceso y la foto real de la roca, y todo lo demás se pone al servicio de eso. La identidad está en los materiales (granito, musgo, ocre), no en los adornos.
 
 El sistema es **sereno y firme**. Las superficies son opacas y con contraste: el texto nunca flota sobre vidrio ni sobre fondos translúcidos, salvo sobre fotos, con un velo de basalto. Los botones son píldoras sólidas, y las tarjetas solo cambian borde y sombra cuando se pasa el mouse. Nada se mueve en hover. La animación queda para abrir y cerrar cosas (menú móvil, mapa). La densidad es media, porque se lee en un teléfono al aire libre, y las áreas táctiles nunca bajan de 4.4rem.
 

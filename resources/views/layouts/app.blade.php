@@ -4,12 +4,13 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <meta name="csrf-token" content="{{ csrf_token() }}">
-        <title>{{isset($title) ? "$title | Summit Horns" : "Summit Horns"}}</title>
-        <link rel="icon" type="image/png" sizes="32x32" href="{{ Storage::disk('s3')->url('images/base/favicon/favicon-32x32.png') }}">
-        <link rel="icon" type="image/png" sizes="16x16" href="{{ Storage::disk('s3')->url('images/base/favicon/favicon-16x16.png') }}">
-        <link rel="apple-touch-icon" sizes="180x180" href="{{ Storage::disk('s3')->url('images/base/favicon/apple-touch-icon.png') }}">
-        <link rel="icon" sizes="192x192" href="{{ Storage::disk('s3')->url('images/base/favicon/android-chrome-192x192.png') }}">
-        <link rel="icon" sizes="512x512" href="{{ Storage::disk('s3')->url('images/base/favicon/android-chrome-512x512.png') }}">
+        <title>{{isset($title) ? "$title | Apacheta" : "Apacheta"}}</title>
+        <link rel="icon" type="image/svg+xml" href="{{ asset('images/base/favicon/favicon.svg') }}">
+        <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('images/base/favicon/favicon-32x32.png') }}">
+        <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('images/base/favicon/favicon-16x16.png') }}">
+        <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('images/base/favicon/apple-touch-icon.png') }}">
+        <link rel="icon" sizes="192x192" href="{{ asset('images/base/favicon/android-chrome-192x192.png') }}">
+        <link rel="icon" sizes="512x512" href="{{ asset('images/base/favicon/android-chrome-512x512.png') }}">
         {{-- Tema elegido a mano (light/dark), aplicado antes de pintar para evitar parpadeo.
              Vale solo mientras el sistema siga en el modo que tenía al elegir (theme-system):
              si el sistema cambió, se descarta y se sigue al sistema. Misma lógica en app.js. --}}
@@ -40,8 +41,8 @@
             <div class="contenedor contenido-header sticky-header">
                 <div class="barra">
                     <a href="{{ route('public.home') }}">
-                        <img class="logo-header logo-oscuro" src="{{ asset('images/base/logo-dark.svg')}}" alt="Summit Horns, inicio" width="858" height="135">
-                        <img class="logo-header logo-claro" src="{{ asset('images/base/logo.svg')}}" alt="Summit Horns, inicio" width="858" height="135">
+                        <img class="logo-header logo-oscuro" src="{{ asset('images/base/logo-dark.svg')}}" alt="Apacheta, inicio" width="715" height="135">
+                        <img class="logo-header logo-claro" src="{{ asset('images/base/logo.svg')}}" alt="Apacheta, inicio" width="715" height="135">
                     </a>
                     <button type="button" class="theme-toggle theme-toggle--mobile" data-theme-toggle aria-label="Cambiar tema">
                         <span class="material-symbols-rounded" aria-hidden="true">dark_mode</span>
@@ -89,8 +90,8 @@
         <footer class="site-footer">
             <div class="contenedor site-footer-inner">
                 <a class="footer-brand" href="{{ route('public.home') }}">
-                    <img class="footer-logo logo-oscuro" src="{{ asset('images/base/logo-dark.svg') }}" alt="Summit Horns" width="858" height="135" loading="lazy">
-                    <img class="footer-logo logo-claro" src="{{ asset('images/base/logo.svg') }}" alt="Summit Horns" width="858" height="135" loading="lazy">
+                    <img class="footer-logo logo-oscuro" src="{{ asset('images/base/logo-dark.svg') }}" alt="Apacheta" width="715" height="135" loading="lazy">
+                    <img class="footer-logo logo-claro" src="{{ asset('images/base/logo.svg') }}" alt="Apacheta" width="715" height="135" loading="lazy">
                 </a>
                 <nav class="footer-nav" aria-label="Pie de página">
                     <a href="{{ route('public.spots') }}">Sectores</a>
@@ -98,10 +99,10 @@
                     <a href="{{ route('public.us') }}#contacto">Contacto</a>
                     <a href="{{ route('public.us') }}">Nosotros</a>
                 </nav>
-                <p class="footer-legal">&copy; {{ date('Y') }} Summit Horns · OSSVRC</p>
+                <p class="footer-legal">&copy; {{ date('Y') }} Apacheta · OSSVRC</p>
             </div>
             {{-- Compromiso de PRODUCT.md: la información es comunitaria y referencial; escalar es riesgoso --}}
-            <p class="contenedor footer-note">La información de Summit Horns la aporta la comunidad y es referencial. La escalada es una actividad de riesgo: evalúa siempre las condiciones del lugar y usa el equipo adecuado.</p>
+            <p class="contenedor footer-note">La información de Apacheta la aporta la comunidad y es referencial. La escalada es una actividad de riesgo: evalúa siempre las condiciones del lugar y usa el equipo adecuado.</p>
         </footer>
 
         <script>

@@ -18,7 +18,7 @@ Secondary audiences with their own tasks:
 
 ## Product Purpose
 
-Summit Horns documents climbing sectors so that each trip to the rock goes better and the climbing community grows stronger. Climbers are meant to be contributors, not just readers: they add sectors, share beta and write about what they've learned. Success means a growing, accurate and trustworthy catalogue of local sectors, kept up to date by the climbers who visit them.
+Apacheta documents climbing sectors so that each trip to the rock goes better and the climbing community grows stronger. Climbers are meant to be contributors, not just readers: they add sectors, share beta and write about what they've learned. Success means a growing, accurate and trustworthy catalogue of local sectors, kept up to date by the climbers who visit them.
 
 ## Positioning
 
@@ -52,7 +52,7 @@ Summit Horns documents climbing sectors so that each trip to the rock goes bette
 
 ## Brand Commitments
 
-- **Name:** "Summit Horns" (two words) in the interface.
+- **Name:** "Apacheta" (formerly Summit Horns): an Andean cairn, where each traveller adds a stone to mark the way. That is the product: each climber adds a sector, a line or a correction.
 - **Voice:** talk like a climber, not like an app: sectores, beta, abridor, línea, proyecto. All copy is in Spanish. See `docs/GUIA_ESTILOS.md` §3.1.
 - **Safety disclaimer:** climbing is risky. The information is supplied by the community and is for reference only, and the copy must say so where it matters.
 

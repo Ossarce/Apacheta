@@ -1,4 +1,4 @@
-# Guía de estilos — Summit Horns
+# Guía de estilos — Apacheta
 
 **Estado:** Vigente (v1, derivada del rediseño del navbar)
 **Fecha:** 2026-10-06
@@ -121,13 +121,13 @@ El copy es parte del estilo: hablamos como escaladores, no como una app.
 |---|---|---|
 | **Sectores** | Spots | Solo texto visible. Rutas (`/spots`, `public.spots`), modelos y tablas **no cambian**. |
 | **Beta y consejos** | Consejos varios | "Beta": la info para encadenar una vía. Enlace al blog: "Leer la beta". |
-| **¿Conoces un sector que no está en el mapa?** | Prepárate para la aventura | Banner de la portada. Texto: "Summit Horns lo armamos entre escaladores. Comparte tu beta, tus fotos o un sector nuevo." Botón: "Colabora con el proyecto" (→ Contacto). |
+| **¿Conoces un sector que no está en el mapa?** | Prepárate para la aventura | Banner de la portada. Texto: "Apacheta lo armamos entre escaladores. Comparte tu beta, tus fotos o un sector nuevo." Botón: "Colabora con el proyecto" (→ Contacto). |
 | Leer artículo | (título como único link) | CTA de las cards del blog. |
 | Más allá de las cumbres | Más Allá de las Cumbres | Sin mayúsculas de título. |
 | Sectores favoritos | Spots favoritos | Perfil. |
 | Etiquetas | Categorías | Blog y admin. Tabla y modelo (`entry_categories`, `EntryCategory`) no cambian. |
 
-Ya aplicado en navbar, footer, portada, `/spots`, Nosotros ("Por qué existe Summit Horns"), Contacto ("Hablemos"), botón de `spot.blade.php` y perfil. Pendiente revisar el resto de vistas públicas y el admin a medida que se migren.
+Ya aplicado en navbar, footer, portada, `/spots`, Nosotros ("Por qué existe Apacheta"), Contacto ("Hablemos"), botón de `spot.blade.php` y perfil. Pendiente revisar el resto de vistas públicas y el admin a medida que se migren.
 
 ## 4. Tipografía
 
@@ -263,7 +263,7 @@ Partial `resources/views/public/bloglisting.blade.php`, compartido por la portad
 - Padding 6.4rem → 8rem en desktop. No es una `.home-band`: corta el ritmo de las bandas a propósito.
 
 ### Footer (`.site-footer`)
-- **Una sola fila delgada** en tablet+: logo (13rem) · links · `© {año} Summit Horns · OSSVRC`, padding 2rem. En móvil, tres líneas compactas centradas. Sin bajada ni segunda fila: la versión de dos filas con frase quedaba demasiado pesada.
+- **Una sola fila delgada** en tablet+: logo (10.9rem) · links · `© {año} Apacheta · OSSVRC`, padding 2rem. En móvil, tres líneas compactas centradas. Sin bajada ni segunda fila: la versión de dos filas con frase quedaba demasiado pesada.
 - Clase propia en `layouts/app.blade.php`. La `.footer` + `.nav-bar` vieja queda solo para el admin; la `.nav-bar` colapsaba los links en móvil, que antes no se veían.
 - Fondo `--color-surface` con borde superior. Logo con el intercambio claro/oscuro (`t.tema-oscuro`).
 - `.footer-nav`: links 1.4rem en píldora con `flex-wrap`; hover = activo (musgo). `.footer-legal` 1.3rem `--color-text-muted`.

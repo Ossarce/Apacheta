@@ -5,7 +5,7 @@
 
 @section('content')
 
-<x-form-card title="Únete a Summit Horns" lead="Suma y corrige sectores, guarda tus favoritos y comparte tu beta con otros escaladores.">
+<x-form-card title="Únete a Apacheta" lead="Suma y corrige sectores, guarda tus favoritos y comparte tu beta con otros escaladores.">
     <form method="POST" class="form-card-form" action="{{ route('register') }}" novalidate>
         @csrf
         <x-field name="username" label="Nombre de usuario" required autofocus autocomplete="username" maxlength="30"

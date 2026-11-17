@@ -36,7 +36,7 @@ class PasswordResetMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Restablece tu contraseña de Summit Horns',
+            subject: 'Restablece tu contraseña de Apacheta',
         );
     }
 

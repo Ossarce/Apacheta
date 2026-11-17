@@ -1,4 +1,4 @@
-# Guía de Desarrollador - Summithorns
+# Guía de Desarrollador - Apacheta
 
 **Basado en:** ISO/IEC/IEEE 26515:2018 - Systems and software engineering  
 **Versión:** 1.1.0  
@@ -24,7 +24,7 @@
 ## 1. Introducción
 
 ### 1.1 Propósito
-Esta guía reúne lo necesario para configurar, desarrollar, probar y desplegar **Summithorns**, un monolito Laravel 12 con vistas Blade para catalogar sectores de escalada. Para el panorama de arquitectura, ver [PLANTILLA_ARCHITECTURE.md](PLANTILLA_ARCHITECTURE.md). Para el estilo visual, ver la [Guía de estilos](../GUIA_ESTILOS.md).
+Esta guía reúne lo necesario para configurar, desarrollar, probar y desplegar **Apacheta**, un monolito Laravel 12 con vistas Blade para catalogar sectores de escalada. Para el panorama de arquitectura, ver [PLANTILLA_ARCHITECTURE.md](PLANTILLA_ARCHITECTURE.md). Para el estilo visual, ver la [Guía de estilos](../GUIA_ESTILOS.md).
 
 ### 1.2 Audiencia
 - Desarrolladores full-stack PHP/Laravel que trabajen en el proyecto.
@@ -76,7 +76,7 @@ sudo dnf install mysql-server
 sudo systemctl enable --now mysqld
 
 # Crear la base de datos local
-mysql -u root -p -e "CREATE DATABASE summithorns CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+mysql -u root -p -e "CREATE DATABASE apacheta CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
 ```
 
 #### Paso 3: Node.js
@@ -111,7 +111,7 @@ php artisan key:generate
 Variables relevantes de `.env`:
 
 ```env
-APP_NAME=Summithorns
+APP_NAME=Apacheta
 APP_URL=http://localhost:8000
 APP_LOCALE=es
 
@@ -119,7 +119,7 @@ APP_LOCALE=es
 DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
 DB_PORT=3306
-DB_DATABASE=summithorns
+DB_DATABASE=apacheta
 DB_USERNAME=root
 DB_PASSWORD=
 
@@ -154,7 +154,7 @@ php artisan migrate --seed
 ```
 `DatabaseSeeder` llama a:
 - **`RoleSeeder`:** roles con ids fijos `superusuario` (1), `moderador` (2) y `usuario` (3, valor por defecto de `users.role_id`). Son las constantes `User::ROLE_SUPERUSER`, `ROLE_MODERATOR` y `ROLE_USER`.
-- **`UserSeeder`:** un superusuario de prueba, **`summithorns@example.com` / `password`**, con la cuenta ya verificada.
+- **`UserSeeder`:** un superusuario de prueba, **`apacheta@example.com` / `password`**, con la cuenta ya verificada.
 - **`GradeSeeder`:** sistemas de graduación base con sus grados (V-scale y Fontainebleau para boulder; YDS y Francés para vías). Es idempotente: solo agrega lo que falte.
 
 Los permisos de cada rol no se siembran: se asignan desde **Administración → Roles** (`/admin/roles`). El superusuario tiene todos los permisos sin necesidad de asignarlos.
@@ -691,7 +691,7 @@ VS Code, extensiones recomendadas:
 ### C. Checklist de Onboarding
 - [ ] PHP 8.2+, Composer, Node y MySQL instalados.
 - [ ] `.env` configurado (incluidas credenciales de R2, `AWS_URL` y `MAPTILE_API_KEY`).
-- [ ] `php artisan migrate --seed` ejecutado; login con `summithorns@example.com` funciona.
+- [ ] `php artisan migrate --seed` ejecutado; login con `apacheta@example.com` funciona.
 - [ ] `php artisan serve`, `npm run dev` y `queue:work` corriendo.
 - [ ] `php artisan test` ejecutado (usa SQLite en memoria).
 - [ ] Leída la [Guía de estilos](../GUIA_ESTILOS.md).

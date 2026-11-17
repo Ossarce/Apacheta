@@ -1,11 +1,11 @@
-# Referencia de Rutas HTTP - Summithorns
+# Referencia de Rutas HTTP - Apacheta
 
 **Basado en:** OpenAPI 3.0 Specification (adaptado a una aplicación web con rutas Blade)  
 **Versión:** 1.1.0  
 **Fecha:** 16/11/2026  
 **Audiencia:** Desarrolladores del proyecto
 
-> Summithorns **no expone una API REST pública**. Esta referencia documenta las rutas HTTP de la aplicación web: páginas Blade, formularios, endpoints AJAX/JSON, el área de moderación y el panel de administración. Las rutas se definen en `routes/web.php` y `routes/auth.php`. Para obtener el listado vivo, ejecuta `php artisan route:list --except-vendor`.
+> Apacheta **no expone una API REST pública**. Esta referencia documenta las rutas HTTP de la aplicación web: páginas Blade, formularios, endpoints AJAX/JSON, el área de moderación y el panel de administración. Las rutas se definen en `routes/web.php` y `routes/auth.php`. Para obtener el listado vivo, ejecuta `php artisan route:list --except-vendor`.
 
 ---
 
@@ -91,7 +91,7 @@ Además, cada acción sobre un modelo pasa por su **policy** (`app/Policies`): p
 ### 2.4 Roles y permisos
 - Los roles base son `superusuario` (1), `moderador` (2) y `usuario` (3). El superusuario tiene todos los permisos.
 - El catálogo de permisos está en `config/permissions.php`; los permisos de cada rol, en la tabla `permission_role`. Se asignan en `/admin/roles`.
-- El seeder crea `summithorns@example.com` / `password` (superusuario, verificado) para desarrollo.
+- El seeder crea `apacheta@example.com` / `password` (superusuario, verificado) para desarrollo.
 
 ### 2.5 Manejo de Errores de Autenticación
 
@@ -524,7 +524,7 @@ curl -c cookies.txt -s http://localhost:8000/login | grep -o 'name="_token" valu
 
 # 2. Iniciar sesión
 curl -b cookies.txt -c cookies.txt -X POST http://localhost:8000/login \
-  -d "_token=<TOKEN>&email=summithorns@example.com&password=password"
+  -d "_token=<TOKEN>&email=apacheta@example.com&password=password"
 
 # 3. Dar like
 curl -b cookies.txt -X POST http://localhost:8000/spots/1/like \

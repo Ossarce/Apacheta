@@ -1,4 +1,4 @@
-Verifica tu cuenta en Summit Horns
+Verifica tu cuenta en Apacheta
 
 Gracias por registrarte. Confirma tu correo para poder sumar y corregir sectores:
 
@@ -9,5 +9,5 @@ El enlace vence en {{ $expiresMinutes }} minutos. Si venció, inicia sesión y p
 Si no creaste esta cuenta, puedes ignorar este mensaje.
 
 --
-Summit Horns · Guía comunitaria de escalada
+Apacheta · Guía comunitaria de escalada
 {!! url('/') !!}

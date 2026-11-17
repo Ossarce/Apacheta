@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-11-16T17:12:32+00:00",
-  "title": "Design System: Summit Horns",
+  "title": "Design System: Apacheta",
   "extensions": {
     "colorMeta": {
       "rope-ochre": {
@@ -631,7 +631,7 @@
   ],
   "narrative": {
     "northStar": "The Field Guide",
-    "overview": "Summit Horns se ve como una guía de campo bien usada que arman los escaladores de una zona: piedra cálida, datos claros, nada que sobre. La interfaz sirve antes que decorar. Lo que importa es el número de línea, el grado, el acceso y la foto real de la roca, y todo lo demás se pone al servicio de eso. La identidad está en los materiales (granito, musgo, ocre), no en los adornos.\n\nEl sistema es **sereno y firme**. Las superficies son opacas y con contraste: el texto nunca flota sobre vidrio ni sobre fondos translúcidos, salvo sobre fotos, con un velo de basalto. Los botones son píldoras sólidas, y las tarjetas solo cambian borde y sombra cuando se pasa el mouse. Nada se mueve en hover. La animación queda para abrir y cerrar cosas (menú móvil, mapa). La densidad es media, porque se lee en un teléfono al aire libre, y las áreas táctiles nunca bajan de 4.4rem.\n\nEl tema claro es piedra al sol y el oscuro, basalto con un matiz verdoso. Ambos usan los mismos tokens y se cambian solo redefiniendo las variables. Se rechazan de forma explícita el \"look de plantilla generada\" (pizarra azul + ámbar, íconos dentro de círculos, flechas circulares en tarjetas, lift y zoom en hover, entradas en cascada) y el glassmorphism sobre contenido.",
+    "overview": "Apacheta se ve como una guía de campo bien usada que arman los escaladores de una zona: piedra cálida, datos claros, nada que sobre. La interfaz sirve antes que decorar. Lo que importa es el número de línea, el grado, el acceso y la foto real de la roca, y todo lo demás se pone al servicio de eso. La identidad está en los materiales (granito, musgo, ocre), no en los adornos.\n\nEl sistema es **sereno y firme**. Las superficies son opacas y con contraste: el texto nunca flota sobre vidrio ni sobre fondos translúcidos, salvo sobre fotos, con un velo de basalto. Los botones son píldoras sólidas, y las tarjetas solo cambian borde y sombra cuando se pasa el mouse. Nada se mueve en hover. La animación queda para abrir y cerrar cosas (menú móvil, mapa). La densidad es media, porque se lee en un teléfono al aire libre, y las áreas táctiles nunca bajan de 4.4rem.\n\nEl tema claro es piedra al sol y el oscuro, basalto con un matiz verdoso. Ambos usan los mismos tokens y se cambian solo redefiniendo las variables. Se rechazan de forma explícita el \"look de plantilla generada\" (pizarra azul + ámbar, íconos dentro de círculos, flechas circulares en tarjetas, lift y zoom en hover, entradas en cascada) y el glassmorphism sobre contenido.",
     "keyCharacteristics": [
       "Paleta mineral: granito cálido, musgo de liquen y ocre de cuerda; óxido solo para lo destructivo.",
       "Lato en tres pesos: 400 para el texto, 700 para títulos, navegación y botones.",

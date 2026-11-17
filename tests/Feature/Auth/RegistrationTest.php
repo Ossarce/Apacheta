@@ -28,7 +28,7 @@ test('el nombre de usuario no admite espacios ni largos excesivos', function (st
     ])->assertSessionHasErrors('username');
 
     $this->assertGuest();
-})->with(['con espacio' => 'Summit Horns', 'corto' => 'ab', 'largo' => str_repeat('a', 31), 'emoji' => 'roca🧗']);
+})->with(['con espacio' => 'Gran Apacheta', 'corto' => 'ab', 'largo' => str_repeat('a', 31), 'emoji' => 'roca🧗']);
 
 test('el nombre de usuario es único sin distinguir mayúsculas', function () {
     App\Models\User::factory()->create(['username' => 'Ossvrc']);
