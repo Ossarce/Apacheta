@@ -1,0 +1,12 @@
+# Diagramas de Arquitectura
+
+Coloca aquí los diagramas de arquitectura del sistema (C4 Model).
+
+## Archivos esperados:
+- `01-system-context.drawio` - Vista general del sistema
+- `02-container-diagram.drawio` - Frontend, Backend, BD
+- `03-component-frontend.drawio` - Componentes Angular
+- `04-component-backend.drawio` - Componentes Django
+- `05-deployment-diagram.drawio` - Infraestructura
+
+Exporta también en PNG para la documentación.
