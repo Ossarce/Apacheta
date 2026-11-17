@@ -1,66 +1,159 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Summithorns
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Plataforma web para descubrir lugares de escalada: sectores, zonas, boulders y vías deportivas con su grado, más un blog sobre escalada. Monolito **Laravel 12** con vistas Blade, SCSS compilado con Vite y MySQL.
 
-## About Laravel
+Esta guía explica cómo levantar el proyecto en local. Para estructura, convenciones, testing y deploy, ver la [Guía de Desarrollador](docs/templates/PLANTILLA_DEVELOPER_GUIDE.md).
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## 1. Requisitos
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+| Herramienta | Versión | Notas |
+|-------------|---------|-------|
+| PHP | 8.2 o superior | Extensiones `gd`, `pdo_mysql`, `mbstring`, `xml`, `curl`, `fileinfo`, `zip` |
+| Composer | 2.x | |
+| Node.js + npm | 18 o superior | Lo exige Vite 5 |
+| MySQL | 8.x (o MariaDB compatible) | |
+| Git | 2.x | |
 
-## Learning Laravel
+Ejemplo en Fedora:
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+```bash
+sudo dnf install php php-cli php-gd php-mysqlnd php-mbstring php-xml php-zip composer nodejs npm mysql-server
+sudo systemctl enable --now mysqld
+```
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+---
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## 2. Instalación
 
-## Laravel Sponsors
+### 2.1 Clonar e instalar dependencias
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+```bash
+git clone https://github.com/Ossarce/Summithorns_Laravel.git
+cd Summithorns_Laravel
 
-### Premium Partners
+composer install
+npm install
+```
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+### 2.2 Variables de entorno
 
-## Contributing
+```bash
+cp .env.example .env
+php artisan key:generate
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Revisa en `.env`:
 
-## Code of Conduct
+```env
+APP_NAME=Summithorns
+APP_URL=http://localhost:8000
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=summithorns
+DB_USERNAME=root
+DB_PASSWORD=
 
-## Security Vulnerabilities
+# En local los correos se escriben en storage/logs/laravel.log
+MAIL_MAILER=log
+# Opcional: redirige TODOS los correos a esta dirección (para probar con SMTP real). Vacía: no redirige
+MAIL_ALWAYS_TO=
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+# Cloudflare R2 (S3-compatible): las imágenes siempre se guardan en el disco 's3'
+AWS_ACCESS_KEY_ID=
+AWS_SECRET_ACCESS_KEY=
+AWS_DEFAULT_REGION=auto
+AWS_BUCKET=
+AWS_ENDPOINT=https://<account_id>.r2.cloudflarestorage.com
+AWS_URL=https://pub-<hash>.r2.dev   # URL pública del bucket: sin ella las imágenes salen rotas
+AWS_USE_PATH_STYLE_ENDPOINT=false
 
-## License
+# MapTiler: completa la región del sector a partir del punto elegido en el mapa (admin)
+MAPTILE_API_KEY=
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Sin las credenciales de R2 el sitio funciona, pero falla la subida de imágenes desde el panel. Sin `MAPTILE_API_KEY` no se completa la región al crear o editar un sector.
+
+### 2.3 Base de datos
+
+```bash
+# Crear la base de datos
+mysql -u root -p -e "CREATE DATABASE summithorns CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+
+# Migrar y poblar
+php artisan migrate --seed
+```
+
+Los seeders crean:
+
+- Los roles `superusuario` (id 1), `moderador` (id 2) y `usuario` (id 3).
+- Los sistemas de graduación base y sus grados: V-scale y Fontainebleau para boulder, YDS y Francés para vías.
+- Un superusuario de prueba, con la cuenta ya verificada:
+  - **Correo:** `summithorns@example.com`
+  - **Contraseña:** `password`
+
+---
+
+## 3. Ejecutar el proyecto
+
+Cada comando va en una terminal distinta:
+
+```bash
+php artisan serve        # http://localhost:8000
+npm run dev              # Vite: compila SCSS/JS con recarga en caliente
+php artisan queue:work   # procesa la cola de correos (verificación, recuperación, contacto)
+```
+
+O todo en una sola terminal:
+
+```bash
+npx concurrently "php artisan serve" "npm run dev" "php artisan queue:work"
+```
+
+Abre <http://localhost:8000> e inicia sesión con el usuario de prueba para entrar al panel en `/admin`.
+
+> Asegúrate de que MySQL esté corriendo (`sudo systemctl start mysqld`).
+
+### Verificar la instalación
+
+```bash
+php artisan about            # entorno, drivers y versiones
+php artisan migrate:status   # todas las migraciones en "Ran"
+npm run build                # debe generar public/build sin errores
+```
+
+---
+
+## 4. Tests y formato
+
+```bash
+php artisan test             # Pest
+./vendor/bin/pint            # formatea el código PHP
+./vendor/bin/pint --test     # solo verifica
+```
+
+`phpunit.xml` fuerza SQLite en memoria, así que los tests **no tocan** tu base de datos MySQL. No quites esa configuración: los Feature tests usan `RefreshDatabase` y, contra MySQL, borrarían la base de desarrollo.
+
+---
+
+## 5. Problemas comunes
+
+| Síntoma | Causa | Solución |
+|---------|-------|----------|
+| Las imágenes no se suben o se ven rotas | Faltan credenciales de R2 o `AWS_URL` | Completar las variables `AWS_*` y ejecutar `php artisan config:clear` |
+| No llegan los correos | No hay worker de cola, o `MAIL_MAILER=log` | Ejecutar `php artisan queue:work`. En local, revisar `storage/logs/laravel.log` |
+| Los estilos no cargan / `Vite manifest not found` | Vite no está corriendo y no hay build | Ejecutar `npm run dev` o `npm run build` |
+| 419 Page Expired | Token CSRF expirado | Recargar la página. Los formularios deben incluir `@csrf` |
+| Quiero empezar con la base limpia | — | `php artisan migrate:fresh --seed` (**borra todos los datos**) |
+
+---
+
+## 6. Documentación
+
+- [Guía de Desarrollador](docs/templates/PLANTILLA_DEVELOPER_GUIDE.md): estructura, convenciones, flujo de trabajo y deploy.
+- [Manual de Usuario](docs/templates/PLANTILLA_USER_GUIDE.md): cómo se usa el sitio.
+- [Arquitectura](docs/templates/PLANTILLA_ARCHITECTURE.md) y [decisiones (ADR)](docs/adr/).
+- [Guía de estilos](docs/GUIA_ESTILOS.md): tokens, tema claro/oscuro y reglas del rediseño.

@@ -1,0 +1,12 @@
+# Archivos Fuente
+
+Coloca aquí los archivos fuente editables de los diagramas.
+
+## Estructura:
+- `*.drawio` - Archivos de draw.io
+- `*.fig` - Archivos de Figma
+- `*.puml` - Archivos de PlantUML
+- `*.mmd` - Archivos de Mermaid
+- `*.dbml` - Archivos de dbdiagram.io
+
+Estos archivos son los originales editables. Las exportaciones en PNG van en sus carpetas respectivas.

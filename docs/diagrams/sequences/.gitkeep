@@ -1,0 +1,28 @@
+# Diagramas de Secuencia
+
+Coloca aquí los diagramas de secuencia (mejor usar Mermaid o PlantUML).
+
+## Ejemplo de diagrama Mermaid
+
+Puedes crear diagramas de secuencia directamente en Markdown:
+
+```mermaid
+sequenceDiagram
+    participant User
+    participant Frontend
+    participant Backend
+    participant Database
+    
+    User->>Frontend: Click "Crear Cuartel"
+    Frontend->>Backend: POST /api/cuarteles
+    Backend->>Database: INSERT INTO cuarteles
+    Database-->>Backend: ID del nuevo cuartel
+    Backend-->>Frontend: 201 Created
+    Frontend-->>User: Mostrar confirmación
+```
+
+## Herramientas
+- Mermaid Live Editor: https://mermaid.live/
+- PlantUML: https://plantuml.com/
+
+Exporta en PNG para la documentación.
