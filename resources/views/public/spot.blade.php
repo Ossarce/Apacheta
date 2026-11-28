@@ -67,7 +67,7 @@
         {{-- WebP 1600 px con versión liviana de 800 px (ImageUploader::storeCover); las fotos antiguas, una sola --}}
         @php $cover = App\Support\ImageUploader::cover(App\Support\ImageUploader::SPOTS, $spot->image); @endphp
         <img class="detail-photo detail-hero-photo" src="{{ $cover['src'] }}" srcset="{{ $cover['srcset'] }}"
-            sizes="(max-width: 1024px) 95vw, 800px" width="1600" height="1200"
+            sizes="(max-width: 1240px) 95vw, 1200px" width="1600" height="1200"
             alt="Vista del sector {{ $spot->name }}" fetchpriority="high">
 
         <div class="detail-layout">
