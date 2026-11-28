@@ -20,9 +20,7 @@
 
 <section class="panel-card panel-user" aria-labelledby="user-title">
     <img class="panel-user-avatar" alt=""
-        src="{{ $profile?->avatar
-            ? Storage::disk('s3')->url('summithorns/summithorns/images/profiles/avatars/' . $profile->avatar)
-            : asset('images/base/avatar-default.png') }}">
+        src="{{ App\Support\ImageUploader::avatarUrl($profile?->avatar) }}">
     <div class="panel-user-body">
         <h1 class="panel-title" id="user-title">{{ $user->username }}</h1>
         @if ($fullName !== '')

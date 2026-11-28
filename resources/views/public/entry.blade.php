@@ -3,9 +3,7 @@
 @section('content')
 @php
     $author = $entry->user;
-    $avatar = $author?->profile?->avatar
-        ? Storage::disk('s3')->url('summithorns/summithorns/images/profiles/avatars/' . $author->profile->avatar)
-        : asset('images/base/avatar-default.png');
+    $avatar = App\Support\ImageUploader::avatarUrl($author?->profile?->avatar);
 @endphp
 
 <div class="home-band detail-page">

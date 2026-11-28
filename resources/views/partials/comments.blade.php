@@ -3,9 +3,7 @@
      Clases y data-* que usa el JS: .reply-btn, .show-replies, .reply-form, .reply-container, .show (app.js)
      y .delete-comment-btn, .delete-reply-btn, data-comment-id, data-reply-id, .comment, .reply (initCommentDelete en app.js). --}}
 @php
-    $avatarUrl = fn ($user) => $user?->profile?->avatar
-        ? Storage::disk('s3')->url('summithorns/summithorns/images/profiles/avatars/' . $user->profile->avatar)
-        : asset('images/base/avatar-default.png');
+    $avatarUrl = fn ($user) => App\Support\ImageUploader::avatarUrl($user?->profile?->avatar);
     $loginUrl = route('login') . '?redirect=' . urlencode(url()->full());
     $total = $comments->count() + $comments->sum(fn ($comment) => $comment->replies->count());
     // Borrar: el autor o moderación (policy Comment). Al resto le aparece "Reportar" (solo con sesión)

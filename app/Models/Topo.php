@@ -80,7 +80,7 @@ class Topo extends Model
 
     private static function urlFor(string $name): string
     {
-        return Storage::disk('s3')->url('summithorns/summithorns/'.ImageUploader::TOPOS.$name);
+        return ImageUploader::url(ImageUploader::TOPOS, $name);
     }
 
     // *** Relationships ***
