@@ -6,11 +6,42 @@ Esta guía explica cómo levantar el proyecto en local. Para estructura, convenc
 
 ---
 
+## Con Docker (recomendado)
+
+El proyecto trae un entorno de [Laravel Sail](https://laravel.com/docs/sail) (`compose.yaml`) con **PHP 8.4 y MySQL 8.0**, las mismas versiones que producción. Así el proyecto no depende de las versiones que tenga tu sistema. Solo necesitas Docker con Compose.
+
+```bash
+cp .env.example .env               # ya trae DB_HOST=mysql y los puertos de Sail
+docker run --rm -u "$(id -u):$(id -g)" -v "$(pwd):/var/www/html:z" -w /var/www/html \
+    laravelsail/php84-composer:latest composer install --ignore-platform-reqs   # solo la primera vez, si no tienes PHP
+alias sail='sh $([ -f sail ] && echo sail || echo vendor/bin/sail)'
+
+sail up -d                         # levanta la app (http://localhost:8080) y MySQL (puerto 3307 en el host)
+sail artisan key:generate
+sail artisan migrate --seed
+sail npm install
+```
+
+Para trabajar, cada comando en una terminal:
+
+```bash
+sail npm run dev                   # Vite con recarga en caliente (puerto 5174)
+sail artisan queue:work            # cola de correos
+```
+
+Todo comando de PHP, Composer o npm va con `sail` delante: `sail artisan ...`, `sail composer ...`, `sail npm ...`, `sail test`. Para apagar: `sail down` (los datos de MySQL se guardan en el volumen `sail-mysql`).
+
+Para conectarte a la base desde el host (DBeaver, por ejemplo): `127.0.0.1:3307`, usuario `sail`, contraseña `password`.
+
+Las secciones siguientes explican cómo instalarlo **sin Docker**.
+
+---
+
 ## 1. Requisitos
 
 | Herramienta | Versión | Notas |
 |-------------|---------|-------|
-| PHP | 8.2 o superior | Extensiones `gd`, `pdo_mysql`, `mbstring`, `xml`, `curl`, `fileinfo`, `zip` |
+| PHP | 8.4 o superior | Extensiones `gd`, `pdo_mysql`, `mbstring`, `xml`, `curl`, `fileinfo`, `zip` |
 | Composer | 2.x | |
 | Node.js + npm | 18 o superior | Lo exige Vite 5 |
 | MySQL | 8.x (o MariaDB compatible) | |
