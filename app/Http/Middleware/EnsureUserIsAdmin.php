@@ -16,10 +16,11 @@ class EnsureUserIsAdmin
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if(Auth::check() && Auth::user()->role_id === 1) {
+        // Panel /admin: cualquier rol con permisos de panel (el superusuario los tiene todos)
+        if(Auth::check() && Auth::user()->hasPanelAccess()) {
             return $next($request);
         }
-        notyf()->ripple(false)->error('Ruta no autorizada.');
+        toast('No tienes acceso a esta sección.', 'error');
         return redirect()->route('public.home');
     }
 }

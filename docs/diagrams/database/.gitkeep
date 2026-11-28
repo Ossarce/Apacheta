@@ -1,0 +1,10 @@
+# Modelos de Base de Datos
+
+Coloca aquí los diagramas ER (Entidad-Relación).
+
+## Archivos esperados:
+- `er-diagram-complete.drawio` - Modelo completo
+- `er-cuarteles-module.drawio` - Módulo específico
+- `er-fundos-module.drawio` - Módulo específico
+
+Exporta también en PNG para la documentación.

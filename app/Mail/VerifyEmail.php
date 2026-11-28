@@ -17,12 +17,16 @@ class VerifyEmail extends Mailable
 
     public $verificationUrl;
 
+    // Minutos de vigencia del enlace firmado (el correo lo dice; antes vencía sin aviso)
+    public const EXPIRES_MINUTES = 60;
+    public int $expiresMinutes = self::EXPIRES_MINUTES;
+
     /**
      * Create a new message instance.
      */
     public function __construct($user)
     {
-        $this->verificationUrl = URL::temporarySignedRoute('verification.verify', now()->addMinutes(60), ['id' => $user->id, 'hash' => sha1($user->email)]);
+        $this->verificationUrl = URL::temporarySignedRoute('verification.verify', now()->addMinutes(self::EXPIRES_MINUTES), ['id' => $user->id, 'hash' => sha1($user->email)]);
     }
 
     /**
@@ -31,7 +35,7 @@ class VerifyEmail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Verifica tu cuenta',
+            subject: 'Verifica tu cuenta en Apacheta',
         );
     }
 
@@ -42,6 +46,7 @@ class VerifyEmail extends Mailable
     {
         return new Content(
             view: 'emails.verify-email',
+            text: 'emails.text.verify-email', // texto plano: clientes sin HTML y mejor puntaje antispam
         );
     }
 

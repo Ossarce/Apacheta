@@ -35,4 +35,9 @@ return [
         ],
     ],
 
+    // Geocodificación inversa (región del sector a partir del punto en el mapa)
+    'maptiler' => [
+        'key' => env('MAPTILE_API_KEY'),
+    ],
+
 ];

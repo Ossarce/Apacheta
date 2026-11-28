@@ -1,33 +1,153 @@
 @use '../base/variables' as v;
 @use '../base/mixins' as m;
 
-.beauty-form {
-    display: flex;
-    flex-direction: column;
-    padding: 1rem;
-    border: .1rem v.$grisOscuro solid;
-    border-radius: .5rem;
-    background-color: rgba(241, 241, 241, 0.8);
+// Mensaje dentro de un formulario (<x-form-alert>): error o aviso, opaco y junto a los campos
+.form-alert {
+    --form-alert-text: var(--color-active-text);
+    --form-alert-bg: var(--color-active-bg);
 
-    label {
-        color: v.$negro;
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1.2rem 1.4rem;
+    color: var(--form-alert-text);
+    background-color: var(--form-alert-bg);
+    border-left: 4px solid var(--form-alert-text);
+    border-radius: 1rem;
+
+    // display: flex pisa al atributo hidden (la alerta se muestra/oculta desde JS)
+    &[hidden] {
+        display: none;
     }
 
-    input,
-    select,
-    textarea {
-        border-radius: .5rem;
-        border: .1rem v.$tnegro solid;
-        padding: 1rem 2rem;
+    p {
+        margin: 0;
+        font-size: 1.4rem;
+        line-height: 1.45;
+        font-weight: v.$bold;
+        color: var(--form-alert-text);
+    }
 
-        &:focus, &:active {
-            border: .2rem v.$blue solid;
-            outline: none;
+    &--error {
+        --form-alert-text: var(--color-danger-text);
+        --form-alert-bg: var(--color-danger-bg);
+    }
+}
+
+.form-alert-icon {
+    flex-shrink: 0;
+    font-size: 2rem;
+    font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+}
+
+// Checkbox personalizado (.check): fila label > input + span, de 4.4rem con hover = activo.
+// Lo usan los filtros de /spots y las etiquetas del formulario de entradas (admin).
+.check {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-height: 4.4rem;
+    padding: .6rem .8rem;
+    border-radius: 1rem;
+    cursor: pointer;
+    transition: background-color .2s v.$ease-out;
+
+    &:hover {
+        background-color: var(--color-active-bg);
+
+        input[type="checkbox"]:not(:checked) {
+            border-color: var(--color-active-text);
+        }
+    }
+    // Solo con teclado (con :focus-within el contorno aparecía también al hacer clic)
+    &:has(input:focus-visible) {
+        outline: 2px solid var(--color-accent);
+        outline-offset: 1px;
+    }
+
+    // Checkbox propio: caja redondeada; marcado = relleno musgo con check en el color de la superficie.
+    // El borde usa el muted: --color-border no llega al 3:1 que pide un control.
+    input[type="checkbox"] {
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        width: 2.2rem;
+        height: 2.2rem;
+        margin: 0;
+        padding: 0;
+        background-color: var(--color-surface);
+        border: 1.5px solid var(--color-text-muted);
+        border-radius: .6rem;
+        appearance: none;
+        cursor: pointer;
+        transition:
+            background-color .15s v.$ease-out,
+            border-color .15s v.$ease-out;
+
+        // Check dibujado con dos bordes rotados
+        &::before {
+            content: '';
+            width: .6rem;
+            height: 1.1rem;
+            margin-top: -.2rem;
+            border: solid var(--color-surface);
+            border-width: 0 .25rem .25rem 0;
+            transform: rotate(45deg) scale(0);
+            transition: transform .15s v.$ease-out;
+        }
+
+        &:checked {
+            background-color: var(--color-active-text);
+            border-color: var(--color-active-text);
+
+            &::before {
+                transform: rotate(45deg) scale(1);
+            }
+        }
+
+        &:focus {
+            outline: none; // el foco se marca en toda la fila
+        }
+
+        // Alto contraste del sistema: mejor el control nativo
+        @media (forced-colors: active) {
+            appearance: auto;
+            &::before {
+                content: none;
+            }
         }
     }
 
-    textarea {
-        margin-bottom: .5rem;
+    span {
+        font-size: 1.5rem;
+        color: var(--color-text);
+    }
+
+    &:has(input:checked) span {
+        font-weight: v.$bold;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        &,
+        input[type="checkbox"],
+        input[type="checkbox"]::before {
+            transition: none;
+        }
+    }
+}
+
+// Grupo de .check en fila (p. ej. etiquetas de una entrada)
+.check-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem 1.2rem;
+    margin: 0 0 1rem;
+    padding: 0;
+    border: none;
+
+    legend {
+        margin-bottom: .6rem;
+        padding: 0;
     }
 }
 
@@ -38,20 +158,4 @@
 .ql-container.ql-snow {
     background-color: v.$blanco;
     border-radius: 0 0 1rem 1rem;
-}
-
-.arriving-container {
-    @include m.d-flex(column, center);
-    justify-content: space-around;
-    @include m.tablet {
-        @include m.d-flex(row, flex-end)
-    }
-
-    .img-checker {
-        display: flex;
-        label img {
-            width: 8rem;
-            cursor: pointer;
-        }
-    }
 }

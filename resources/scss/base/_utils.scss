@@ -1,10 +1,6 @@
 @use 'variables' as v;
 @use 'mixins' as m;
 
-.seccion {
-    margin-top: calc(v.$separacion / 2);
-    margin-bottom: calc(v.$separacion / 2);
-}
 .contenido-centrado {
     max-width: 90rem;
 }
@@ -12,8 +8,43 @@
     display: flex;
     justify-content: flex-end;
 }
-.w-100 {
-    width: 100%;
+// El atributo hidden siempre oculta: sin !important, cualquier clase con display (botones, flex) le ganaba
+[hidden] {
+    display: none !important;
+}
+
+// Texto solo para lectores de pantalla (p. ej. el significado de un ícono)
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+// "Saltar al contenido": fuera de la vista hasta que recibe foco con el teclado
+.skip-link {
+    position: fixed;
+    top: 1.2rem;
+    left: 1.2rem;
+    z-index: 1100; // sobre el header fijo y el mapa
+    padding: 1rem 2.4rem;
+    font-size: 1.5rem;
+    font-weight: v.$bold;
+    color: var(--color-accent-ink);
+    background-color: var(--color-accent);
+    border-radius: v.$radio-pill;
+    box-shadow: var(--shadow-card-hover);
+    transform: translateY(-200%);
+    &:focus-visible {
+        transform: none;
+        outline: 2px solid var(--color-text);
+        outline-offset: .3rem;
+    }
 }
 
 .section-title {
@@ -31,6 +62,3 @@
 
 
 //SweetAlert Config
-.swal2-popup {
-    font-size: 1.6rem !important;
-}

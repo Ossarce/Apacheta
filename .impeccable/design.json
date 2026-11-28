@@ -1,0 +1,700 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-16T17:12:32+00:00",
+  "title": "Design System: Apacheta",
+  "extensions": {
+    "colorMeta": {
+      "rope-ochre": {
+        "role": "primary",
+        "displayName": "Rope Ochre",
+        "canonical": "#c98a2b",
+        "tonalRamp": [
+          "#140800",
+          "#321c00",
+          "#543200",
+          "#784900",
+          "#a66c03",
+          "#c39559",
+          "#dfbe95",
+          "#feebd5"
+        ]
+      },
+      "rope-ochre-hover": {
+        "role": "primary",
+        "displayName": "Rope Ochre Hover",
+        "canonical": "#d69a3e",
+        "tonalRamp": [
+          "#140800",
+          "#321c00",
+          "#533300",
+          "#774b00",
+          "#a46e06",
+          "#c1965a",
+          "#debf95",
+          "#fdecd5"
+        ]
+      },
+      "lichen-moss": {
+        "role": "secondary",
+        "displayName": "Lichen Moss",
+        "canonical": "#4a6332",
+        "tonalRamp": [
+          "#080d04",
+          "#1b2513",
+          "#314024",
+          "#485d36",
+          "#6b8454",
+          "#92a681",
+          "#bbcaaf",
+          "#e9f2e3"
+        ]
+      },
+      "moss-wash": {
+        "role": "secondary",
+        "displayName": "Moss Wash",
+        "canonical": "#e4e9d6",
+        "tonalRamp": [
+          "#0b0c08",
+          "#21221c",
+          "#393c32",
+          "#54574a",
+          "#787d6d",
+          "#9da093",
+          "#c3c5bc",
+          "#eeefea"
+        ]
+      },
+      "iron-rust": {
+        "role": "tertiary",
+        "displayName": "Iron Rust",
+        "canonical": "#b3412e",
+        "tonalRamp": [
+          "#190402",
+          "#3c120a",
+          "#632217",
+          "#8d3425",
+          "#c05441",
+          "#da8473",
+          "#f2b2a5",
+          "#ffe5dd"
+        ]
+      },
+      "rust-wash": {
+        "role": "tertiary",
+        "displayName": "Rust Wash",
+        "canonical": "#f6e4df",
+        "tonalRamp": [
+          "#0d0a09",
+          "#26201e",
+          "#413836",
+          "#5e524f",
+          "#857672",
+          "#a89b98",
+          "#cbc2bf",
+          "#f2edec"
+        ]
+      },
+      "sunlit-granite": {
+        "role": "neutral",
+        "displayName": "Sunlit Granite",
+        "canonical": "#e9e5dc",
+        "tonalRamp": [
+          "#0c0b09",
+          "#23211e",
+          "#3c3a36",
+          "#58554f",
+          "#7d7a72",
+          "#a19e98",
+          "#c6c4bf",
+          "#efeeec"
+        ]
+      },
+      "bone": {
+        "role": "neutral",
+        "displayName": "Bone",
+        "canonical": "#faf8f3",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#222220",
+          "#3b3a38",
+          "#565552",
+          "#7c7a76",
+          "#a09e9b",
+          "#c5c4c1",
+          "#efeeed"
+        ]
+      },
+      "weathered-stone": {
+        "role": "neutral",
+        "displayName": "Weathered Stone",
+        "canonical": "#f0ece2",
+        "tonalRamp": [
+          "#0c0b09",
+          "#23211e",
+          "#3c3a35",
+          "#58554e",
+          "#7d7a72",
+          "#a19e97",
+          "#c6c4bf",
+          "#efeeec"
+        ]
+      },
+      "charcoal": {
+        "role": "neutral",
+        "displayName": "Charcoal",
+        "canonical": "#262721",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#21221f",
+          "#3a3b37",
+          "#555650",
+          "#7a7b74",
+          "#9e9f99",
+          "#c4c4c0",
+          "#eeefec"
+        ]
+      },
+      "trail-dust": {
+        "role": "neutral",
+        "displayName": "Trail Dust",
+        "canonical": "#66675b",
+        "tonalRamp": [
+          "#0b0b09",
+          "#22221d",
+          "#3b3b34",
+          "#55564d",
+          "#7a7b70",
+          "#9e9f96",
+          "#c4c5be",
+          "#eeefeb"
+        ]
+      },
+      "dust-line": {
+        "role": "neutral",
+        "displayName": "Dust Line",
+        "canonical": "#dcd6c8",
+        "tonalRamp": [
+          "#0c0b09",
+          "#23211d",
+          "#3d3a33",
+          "#59554b",
+          "#7f7a6e",
+          "#a29e94",
+          "#c7c4bd",
+          "#f0eeea"
+        ]
+      },
+      "night-basalt": {
+        "role": "neutral",
+        "displayName": "Night Basalt",
+        "canonical": "#1a1c18",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#212220",
+          "#3a3b38",
+          "#545652",
+          "#797b76",
+          "#9d9f9b",
+          "#c3c5c2",
+          "#eeefed"
+        ]
+      },
+      "basalt-surface": {
+        "role": "neutral",
+        "displayName": "Basalt Surface",
+        "canonical": "#24271f",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#21221f",
+          "#393b36",
+          "#54574f",
+          "#787c73",
+          "#9da098",
+          "#c3c5c0",
+          "#eeefec"
+        ]
+      },
+      "basalt-raised": {
+        "role": "neutral",
+        "displayName": "Basalt Raised",
+        "canonical": "#3d4133",
+        "tonalRamp": [
+          "#0b0c09",
+          "#21221d",
+          "#393c33",
+          "#54574b",
+          "#787d6e",
+          "#9da094",
+          "#c3c5bd",
+          "#eeefea"
+        ]
+      },
+      "ash": {
+        "role": "neutral",
+        "displayName": "Ash",
+        "canonical": "#ece8dc",
+        "tonalRamp": [
+          "#0c0b09",
+          "#23221e",
+          "#3c3a34",
+          "#58554d",
+          "#7e7a70",
+          "#a19e96",
+          "#c6c4be",
+          "#efeeeb"
+        ]
+      },
+      "ash-muted": {
+        "role": "neutral",
+        "displayName": "Ash Muted",
+        "canonical": "#a8a898",
+        "tonalRamp": [
+          "#0b0b08",
+          "#22221c",
+          "#3b3b33",
+          "#56564a",
+          "#7b7b6d",
+          "#9f9f94",
+          "#c5c5bc",
+          "#efefea"
+        ]
+      },
+      "basalt-line": {
+        "role": "neutral",
+        "displayName": "Basalt Line",
+        "canonical": "#3b4035",
+        "tonalRamp": [
+          "#0a0c09",
+          "#20221e",
+          "#393c35",
+          "#53574e",
+          "#777d71",
+          "#9ca097",
+          "#c2c5bf",
+          "#edefeb"
+        ]
+      },
+      "moss-night": {
+        "role": "secondary",
+        "displayName": "Moss Night",
+        "canonical": "#465431",
+        "tonalRamp": [
+          "#090c06",
+          "#1e2416",
+          "#363e29",
+          "#4e5a3e",
+          "#72815e",
+          "#98a488",
+          "#bfc8b4",
+          "#ecf1e5"
+        ]
+      },
+      "moss-glow": {
+        "role": "secondary",
+        "displayName": "Moss Glow",
+        "canonical": "#b3c98c",
+        "tonalRamp": [
+          "#090d03",
+          "#1e250f",
+          "#343f1f",
+          "#4d5c2f",
+          "#70834c",
+          "#96a57b",
+          "#bec9ab",
+          "#ebf1e1"
+        ]
+      },
+      "rust-ember": {
+        "role": "tertiary",
+        "displayName": "Rust Ember",
+        "canonical": "#c4513c",
+        "tonalRamp": [
+          "#190402",
+          "#3c120a",
+          "#632217",
+          "#8d3424",
+          "#c05440",
+          "#da8472",
+          "#f2b2a5",
+          "#ffe5dd"
+        ]
+      },
+      "rust-ember-text": {
+        "role": "tertiary",
+        "displayName": "Rust Ember Text",
+        "canonical": "#e07a64",
+        "tonalRamp": [
+          "#180503",
+          "#39150d",
+          "#5e271c",
+          "#873b2b",
+          "#b85b48",
+          "#d38877",
+          "#ecb5a8",
+          "#ffe6df"
+        ]
+      },
+      "grade-easy": {
+        "role": "grade",
+        "displayName": "Grade Easy",
+        "canonical": "#e4e9d6",
+        "tonalRamp": [
+          "#0b0c08",
+          "#21221c",
+          "#393c32",
+          "#54574a",
+          "#787d6d",
+          "#9da093",
+          "#c3c5bc",
+          "#eeefea"
+        ]
+      },
+      "grade-easy-ink": {
+        "role": "grade",
+        "displayName": "Grade Easy Ink",
+        "canonical": "#3f5529",
+        "tonalRamp": [
+          "#080d05",
+          "#1c2514",
+          "#324026",
+          "#4a5c39",
+          "#6c8358",
+          "#93a683",
+          "#bcc9b1",
+          "#eaf1e4"
+        ]
+      },
+      "grade-medium": {
+        "role": "grade",
+        "displayName": "Grade Medium",
+        "canonical": "#c5d3a2",
+        "tonalRamp": [
+          "#0a0c05",
+          "#1f2413",
+          "#373e24",
+          "#515a37",
+          "#758055",
+          "#9aa382",
+          "#c1c8b0",
+          "#ecf1e3"
+        ]
+      },
+      "grade-medium-ink": {
+        "role": "grade",
+        "displayName": "Grade Medium Ink",
+        "canonical": "#2c3d1c",
+        "tonalRamp": [
+          "#090d06",
+          "#1d2417",
+          "#343f2a",
+          "#4c5b3f",
+          "#6f815f",
+          "#95a489",
+          "#bdc8b5",
+          "#ebf1e6"
+        ]
+      },
+      "grade-hard": {
+        "role": "grade",
+        "displayName": "Grade Hard",
+        "canonical": "#86a05c",
+        "tonalRamp": [
+          "#080d03",
+          "#1c250c",
+          "#32401a",
+          "#4a5d29",
+          "#6d8445",
+          "#93a776",
+          "#bccaa8",
+          "#eaf2df"
+        ]
+      },
+      "grade-hard-ink": {
+        "role": "grade",
+        "displayName": "Grade Hard Ink",
+        "canonical": "#141c0b",
+        "tonalRamp": [
+          "#0a0c08",
+          "#1f231c",
+          "#373d31",
+          "#505849",
+          "#747e6b",
+          "#9aa292",
+          "#c1c6bb",
+          "#ecf0e9"
+        ]
+      },
+      "grade-elite": {
+        "role": "grade",
+        "displayName": "Grade Elite",
+        "canonical": "#4a6332",
+        "tonalRamp": [
+          "#080d04",
+          "#1b2513",
+          "#314024",
+          "#485d36",
+          "#6b8454",
+          "#92a681",
+          "#bbcaaf",
+          "#e9f2e3"
+        ]
+      },
+      "grade-elite-ink": {
+        "role": "grade",
+        "displayName": "Grade Elite Ink",
+        "canonical": "#faf8f3",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#222220",
+          "#3b3a38",
+          "#565552",
+          "#7c7a76",
+          "#a09e9b",
+          "#c5c4c1",
+          "#efeeed"
+        ]
+      },
+      "photo-ink": {
+        "role": "neutral",
+        "displayName": "Photo Ink",
+        "canonical": "#fffcfa",
+        "tonalRamp": [
+          "#14130f",
+          "#2a2925",
+          "#45443f",
+          "#615f5a",
+          "#8a8883",
+          "#b0aea9",
+          "#d6d4cf",
+          "#fffcfa"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "hero": {
+        "displayName": "Hero",
+        "purpose": "Solo el h1 del hero de la portada, sobre foto."
+      },
+      "display": {
+        "displayName": "Display",
+        "purpose": "Título de páginas de detalle."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Títulos de banda."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Nombres de tarjetas y cabeceras de panel."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Texto de interfaz y bajadas."
+      },
+      "prose": {
+        "displayName": "Prose",
+        "purpose": "Texto de Quill, máx. 72ch."
+      },
+      "button": {
+        "displayName": "Button",
+        "purpose": "Texto de botones y links-CTA."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Labels de campo, región en tarjetas, links de comunidad."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Metadatos, footer legal, aviso de seguridad."
+      },
+      "nav": {
+        "displayName": "Nav",
+        "purpose": "Links de navegación."
+      },
+      "icon": {
+        "displayName": "Icon",
+        "purpose": "Material Symbols Rounded (ligaduras de íconos, no texto)."
+      }
+    },
+    "shadows": [
+      {
+        "name": "bar",
+        "value": "0 1px 0 var(--color-border), 0 .8rem 2.4rem rgba(38,39,33,.08)",
+        "purpose": "Navbar sticky, paneles y menú móvil."
+      },
+      {
+        "name": "card",
+        "value": "0 .2rem .6rem rgba(38,39,33,.06)",
+        "purpose": "Tarjetas en reposo."
+      },
+      {
+        "name": "card-hover",
+        "value": "0 1.2rem 2.4rem rgba(38,39,33,.12)",
+        "purpose": "Tarjetas en hover/foco y píldoras flotantes."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "ease-out",
+        "purpose": "Transiciones de color, borde y sombra (0.2s). Sin movimiento en hover; animación solo para abrir/cerrar."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "tablet",
+        "value": "768px"
+      },
+      {
+        "name": "desktop",
+        "value": "1024px"
+      },
+      {
+        "name": "wide-desktop",
+        "value": "1440px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Acción principal (Agregar sector, Cómo llegar, enviar). Una por grupo.",
+      "html": "<button class=\"ds-btn-primary\">Agregar sector</button>",
+      "css": ".ds-btn-primary { display:inline-block; padding:10px 24px; font:700 15px/1.3 Lato, sans-serif; color:var(--color-accent-ink, #262721); background:var(--color-accent, #c98a2b); border:0; border-radius:999px; white-space:nowrap; cursor:pointer; transition:background-color .2s ease-out; } .ds-btn-primary:hover { background:var(--color-accent-hover, #d69a3e); } .ds-btn-primary:focus-visible { outline: 2px solid var(--color-accent, #c98a2b); outline-offset: 3px; }"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Acción secundaria (Ver todos los sectores, Cancelar, Inicia sesión).",
+      "html": "<button class=\"ds-btn-outline\">Ver todos los sectores</button>",
+      "css": ".ds-btn-outline { display:inline-block; padding:9px 22px; font:700 15px/1.3 Lato, sans-serif; color:var(--color-text, #262721); background:transparent; border:1.5px solid var(--color-border, #dcd6c8); border-radius:999px; white-space:nowrap; cursor:pointer; transition:background-color .2s ease-out; } .ds-btn-outline:hover { background:var(--color-surface-2, #f0ece2); } .ds-btn-outline:focus-visible { outline: 2px solid var(--color-accent, #c98a2b); outline-offset: 3px; }"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Confirmar un borrado en el diálogo.",
+      "html": "<button class=\"ds-btn-danger\">Eliminar comentario</button>",
+      "css": ".ds-btn-danger { display:inline-block; padding:10px 24px; font:700 15px/1.3 Lato, sans-serif; color:#fff; background:var(--color-danger, #b3412e); border:0; border-radius:999px; cursor:pointer; transition:filter .2s ease-out; } .ds-btn-danger:hover { filter:brightness(1.08); } .ds-btn-danger:focus-visible { outline: 2px solid var(--color-accent, #c98a2b); outline-offset: 3px; }"
+    },
+    {
+      "name": "Navigation",
+      "kind": "nav",
+      "refersTo": "nav-link",
+      "description": "Links en píldora; hover = activo en musgo.",
+      "html": "<nav class=\"ds-nav\"><a href=\"#\" class=\"ds-nav-link is-active\" aria-current=\"page\">Sectores</a><a href=\"#\" class=\"ds-nav-link\">Blog</a><a href=\"#\" class=\"ds-nav-link\">Nosotros</a></nav>",
+      "css": ".ds-nav { display:flex; gap:4px; padding:8px; background:var(--color-surface, #faf8f3); border-radius:999px; box-shadow:var(--shadow-bar, 0 1px 0 #dcd6c8, 0 8px 24px rgba(38,39,33,.08)); } .ds-nav-link { padding:7px 15px; font:700 16px/1.3 Lato, sans-serif; letter-spacing:.02em; color:var(--color-text, #262721); text-decoration:none; border-radius:999px; transition:background-color .2s ease-out, color .2s ease-out; } .ds-nav-link:hover, .ds-nav-link.is-active { background:var(--color-active-bg, #e4e9d6); color:var(--color-active-text, #4a6332); } .ds-nav-link:focus-visible { outline: 2px solid var(--color-accent, #c98a2b); outline-offset: 3px; }"
+    },
+    {
+      "name": "Field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "Campo de formulario con label arriba; error bajo el campo.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-field-label\">Nombre del sector</span><input class=\"ds-field-input\" placeholder=\"Las Chilcas\"></label>",
+      "css": ".ds-field { display:grid; gap:6px; font-family:Lato, sans-serif; } .ds-field-label { font-size:14px; font-weight:700; color:var(--color-text, #262721); } .ds-field-input { height:46px; padding:0 14px; font:400 16px Lato, sans-serif; color:var(--color-text, #262721); background:var(--color-page, #e9e5dc); border:1.5px solid var(--color-border, #dcd6c8); border-radius:10px; } .ds-field-input:hover { border-color:var(--color-text-muted, #66675b); } .ds-field-input:focus-visible { border-color:var(--color-accent, #c98a2b); outline: 2px solid var(--color-accent, #c98a2b); outline-offset: 3px; } .ds-field-input[aria-invalid=\"true\"] { border-color:var(--color-danger-text, #b3412e); }"
+    },
+    {
+      "name": "Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Píldora musgo para tipo de escalada, región y etiquetas.",
+      "html": "<span class=\"ds-chip\">Boulder</span> <span class=\"ds-chip\">Valparaíso</span>",
+      "css": ".ds-chip { display:inline-block; padding:4px 12px; font:700 13px/1.4 Lato, sans-serif; color:var(--color-active-text, #4a6332); background:var(--color-active-bg, #e4e9d6); border-radius:999px; }"
+    },
+    {
+      "name": "Sector Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Tarjeta con foto real; hover cambia borde y sombra, sin movimiento.",
+      "html": "<article class=\"ds-card\"><div class=\"ds-card-photo\"></div><div class=\"ds-card-body\"><h3 class=\"ds-card-title\">Las Chilcas</h3><p class=\"ds-card-meta\">4 zonas · 62 boulders</p><a href=\"#\" class=\"ds-card-link\">Explorar sector</a></div></article>",
+      "css": ".ds-card { max-width:320px; overflow:hidden; font-family:Lato, sans-serif; background:var(--color-surface, #faf8f3); border:1px solid var(--color-border, #dcd6c8); border-radius:16px; box-shadow:var(--shadow-card, 0 2px 6px rgba(38,39,33,.06)); transition:border-color .2s ease-out, box-shadow .2s ease-out; } .ds-card:hover, .ds-card:focus-within { border-color:var(--color-accent, #c98a2b); box-shadow:var(--shadow-card-hover, 0 12px 24px rgba(38,39,33,.12)); } .ds-card-photo { height:160px; background:linear-gradient(160deg,#8a8f7a,#4b4f40); } .ds-card-body { padding:20px; } .ds-card-title { margin:0 0 4px; font-size:20px; font-weight:700; color:var(--color-text, #262721); } .ds-card-meta { margin:0 0 12px; font-size:14px; color:var(--color-text-muted, #66675b); } .ds-card-link { font-weight:700; color:var(--color-active-text, #4a6332); text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:5px; } .ds-card-link:hover { text-decoration-color:var(--color-accent, #c98a2b); } .ds-card-link:focus-visible { outline: 2px solid var(--color-accent, #c98a2b); outline-offset: 3px; }"
+    },
+    {
+      "name": "Grade Pill",
+      "kind": "custom",
+      "refersTo": "chip",
+      "description": "Grado de una línea en la rampa de musgo por dificultad, junto al número de línea.",
+      "html": "<div class=\"ds-grades\"><span class=\"ds-line\">1</span><span class=\"ds-grade ds-grade--easy\">V1</span><span class=\"ds-line\">2</span><span class=\"ds-grade ds-grade--medium\">V4</span><span class=\"ds-line\">3</span><span class=\"ds-grade ds-grade--hard\">V7</span><span class=\"ds-line\">4</span><span class=\"ds-grade ds-grade--elite\">V11</span></div>",
+      "css": ".ds-grades { display:flex; flex-wrap:wrap; align-items:center; gap:8px; font-family:Lato, sans-serif; } .ds-line { display:grid; place-items:center; width:32px; height:32px; font-size:14px; font-weight:700; color:var(--color-text, #262721); border:1.5px solid var(--color-border, #dcd6c8); border-radius:50%; } .ds-grade { padding:3px 12px; font-size:14px; font-weight:700; border-radius:999px; } .ds-grade--easy { background:var(--grade-easy-bg, #e4e9d6); color:var(--grade-easy-ink, #3f5529); } .ds-grade--medium { background:var(--grade-medium-bg, #c5d3a2); color:var(--grade-medium-ink, #2c3d1c); } .ds-grade--hard { background:var(--grade-hard-bg, #86a05c); color:var(--grade-hard-ink, #141c0b); } .ds-grade--elite { background:var(--grade-elite-bg, #4a6332); color:var(--grade-elite-ink, #faf8f3); }"
+    },
+    {
+      "name": "Hero",
+      "kind": "custom",
+      "refersTo": "hero",
+      "description": "Hero de la portada: foto real, velo de basalto, h1, bajada, acción primaria y link sobre foto.",
+      "html": "<section class=\"ds-hero\"><div class=\"ds-hero-inner\"><h1 class=\"ds-hero-title\">Sectores de escalada, documentados por quienes los escalan</h1><p class=\"ds-hero-lead\">Accesos, zonas, líneas y grados de sectores en Chile, mantenidos por la comunidad. Gratis y en español.</p><div class=\"ds-hero-actions\"><a href=\"#\" class=\"ds-hero-cta\">Explorar sectores</a><a href=\"#\" class=\"ds-photo-link\">Lee beta y consejos en el blog</a></div></div></section>",
+      "css": ".ds-hero { position:relative; padding:56px 32px; font-family:Lato, sans-serif; color:#fffcfa; background:linear-gradient(to right, rgba(26,28,24,.88), rgba(26,28,24,.4)), linear-gradient(135deg,#4b5240,#2b2f25); border-radius:16px; } .ds-hero-title { max-width:18ch; margin:0 0 16px; font-size:44px; font-weight:700; line-height:1.08; letter-spacing:-.01em; text-wrap:balance; } .ds-hero-lead { max-width:44ch; margin:0 0 28px; font-size:18px; line-height:1.55; color:#ece8dc; } .ds-hero-actions { display:flex; flex-wrap:wrap; align-items:center; gap:16px 24px; } .ds-hero-cta { padding:10px 24px; font-weight:700; font-size:15px; color:#262721; background:#c98a2b; border-radius:999px; text-decoration:none; } .ds-hero-cta:hover { background:#d69a3e; } .ds-photo-link { min-height:44px; display:inline-flex; align-items:center; font-weight:700; color:#fffcfa; text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:5px; text-decoration-color:rgba(255,252,250,.6); } .ds-photo-link:hover { text-decoration-color:#c98a2b; } .ds-hero-cta:focus-visible, .ds-photo-link:focus-visible { outline:2px solid #c98a2b; outline-offset:3px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Field Guide",
+    "overview": "Apacheta se ve como una guía de campo bien usada que arman los escaladores de una zona: piedra cálida, datos claros, nada que sobre. La interfaz sirve antes que decorar. Lo que importa es el número de línea, el grado, el acceso y la foto real de la roca, y todo lo demás se pone al servicio de eso. La identidad está en los materiales (granito, musgo, ocre), no en los adornos.\n\nEl sistema es **sereno y firme**. Las superficies son opacas y con contraste: el texto nunca flota sobre vidrio ni sobre fondos translúcidos, salvo sobre fotos, con un velo de basalto. Los botones son píldoras sólidas, y las tarjetas solo cambian borde y sombra cuando se pasa el mouse. Nada se mueve en hover. La animación queda para abrir y cerrar cosas (menú móvil, mapa). La densidad es media, porque se lee en un teléfono al aire libre, y las áreas táctiles nunca bajan de 4.4rem.\n\nEl tema claro es piedra al sol y el oscuro, basalto con un matiz verdoso. Ambos usan los mismos tokens y se cambian solo redefiniendo las variables. Se rechazan de forma explícita el \"look de plantilla generada\" (pizarra azul + ámbar, íconos dentro de círculos, flechas circulares en tarjetas, lift y zoom en hover, entradas en cascada) y el glassmorphism sobre contenido.",
+    "keyCharacteristics": [
+      "Paleta mineral: granito cálido, musgo de liquen y ocre de cuerda; óxido solo para lo destructivo.",
+      "Lato en tres pesos: 400 para el texto, 700 para títulos, navegación y botones.",
+      "Píldoras (99.9rem) para todo lo accionable y tarjetas con esquinas de 1.6rem.",
+      "Hover = cambio de color o borde, nunca de posición.",
+      "Fotos reales en vez de íconos ilustrativos.",
+      "Copy en español de escalador: sectores, beta, abridor, línea."
+    ],
+    "rules": [
+      {
+        "name": "The Dark Ink Rule",
+        "body": "Sobre Rope Ochre el texto va siempre en Charcoal. Blanco sobre ocre da 2.9:1 y está prohibido.",
+        "section": "colors"
+      },
+      {
+        "name": "The Token-Only Rule",
+        "body": "Todo color de un componente sale de un token `--color-*`. Nada de hex sueltos: así el tema oscuro funciona sin duplicar reglas. Las variables Sass heredadas (`$negro`, `$amarillo`, `$blue`…) no se usan en componentes nuevos.",
+        "section": "colors"
+      },
+      {
+        "name": "The Ochre Is Action Rule",
+        "body": "El ocre marca la acción principal y el foco: una acción ocre por grupo. Si dos botones ocre compiten en el mismo grupo, uno pasa a outline. En una grilla de tarjetas equivalentes cada tarjeta es su propio grupo, así que cada una lleva su \"Explorar sector\" ocre a lo ancho.",
+        "section": "colors"
+      },
+      {
+        "name": "The No Shouting Rule",
+        "body": "Nunca usar `text-transform: uppercase` en botones ni en navegación. El mixin heredado `m.button` (mayúsculas, radio .3rem) está obsoleto.",
+        "section": "typography"
+      },
+      {
+        "name": "The Single-Line Control Rule",
+        "body": "Los textos de botones y barras llevan `white-space: nowrap`: en tablet no se parten en dos líneas.",
+        "section": "typography"
+      },
+      {
+        "name": "The Still Surface Rule",
+        "body": "En hover cambian el color, el borde y la sombra, nunca la posición. Prohibido el lift (`translateY`), el zoom de fotos, el \"press\" que encoge y las entradas en cascada.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Opaque Rule",
+        "body": "Nada de fondos translúcidos (\"glass\") sobre contenido: se probó y el texto se perdía. La transparencia solo se permite sobre fotos oscuras controladas (hero, CTA, menú móvil sobre el hero), con un velo de basalto.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** sacar cada color de un token `--color-*` o `--grade-*` y probarlo en claro y oscuro.",
+      "**Do** usar Rope Ochre con texto Charcoal para la acción principal, y solo una acción ocre por grupo.",
+      "**Do** mostrar el hover con color, borde o sombra (borde ocre + Card Hover en tarjetas).",
+      "**Do** usar fotos reales de roca y escaladores en tarjetas y bandas destacadas.",
+      "**Do** poner `:focus-visible` con contorno ocre de 2px en todo lo interactivo, y áreas táctiles de ≥ 4.4rem.",
+      "**Do** usar Material Symbols Rounded, agregando el nombre del ícono a `icon_names` en orden alfabético.",
+      "**Do** revisar cada componente a 375, 768, 820, 1280 y 1440px."
+    ],
+    "donts": [
+      "**Don't** usar fondos translúcidos o glass sobre contenido. La transparencia solo va sobre fotos oscuras.",
+      "**Don't** mover elementos en hover o `:active`: nada de lift, zoom de fotos, encogimiento ni entradas en cascada.",
+      "**Don't** poner texto blanco sobre Rope Ochre (2.9:1).",
+      "**Don't** usar MAYÚSCULAS en botones ni bordes blancos duros.",
+      "**Don't** usar íconos dentro de círculos ni flechas circulares en tarjetas, ni la combinación pizarra azul + ámbar. Es el look de plantilla generada.",
+      "**Don't** usar las variables Sass heredadas (`$negro`, `$amarillo`, `$blue`, `$tblue`…) ni el mixin `m.button` en vistas nuevas.",
+      "**Don't** escribir \"spots\" en la interfaz: son **sectores**.",
+      "**Don't** justificar texto (`text-align: justify` abre ríos entre palabras); centrado o a la izquierda, con `text-wrap: balance` en títulos."
+    ]
+  }
+}

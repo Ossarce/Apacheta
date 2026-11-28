@@ -1,0 +1,535 @@
+@use '../base/variables' as v;
+@use '../base/mixins' as m;
+
+// Páginas de detalle: sector (spot), zona y entrada del blog.
+// Breadcrumb, cabecera con chips, foto, grilla principal + aside, .prose para el HTML de Quill.
+
+// --- Breadcrumb ---
+.breadcrumb {
+    margin-bottom: 2rem;
+
+    ol {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: .4rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        font-size: 1.4rem;
+        color: var(--color-text-muted);
+    }
+
+    li {
+        display: inline-flex;
+        align-items: center;
+        gap: .4rem;
+        min-width: 0;
+
+        // Separador "›" (decorativo)
+        & + li::before {
+            content: '›';
+            color: var(--color-text-muted);
+        }
+
+        // Bloque y no flex: text-overflow no corta con "…" el texto suelto de un contenedor flex
+        &[aria-current="page"] {
+            display: block;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            max-width: 32ch;
+            color: var(--color-text);
+            &::before {
+                margin-right: .4rem;
+            }
+        }
+    }
+
+    a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 3.2rem;
+        font-weight: v.$bold;
+        color: var(--color-active-text);
+        text-decoration: underline;
+        text-decoration-thickness: 1.5px;
+        text-underline-offset: .3rem;
+
+        &:hover {
+            text-decoration-color: var(--color-accent);
+        }
+        &:focus-visible {
+            outline: 2px solid var(--color-accent);
+            outline-offset: 2px;
+            border-radius: .4rem;
+        }
+    }
+}
+
+// --- Cabecera ---
+.detail-header {
+    margin-bottom: 2.4rem;
+}
+
+.detail-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.2rem 2rem;
+}
+
+// Títulos de página (sector, zona, historial, moderación): a la izquierda, con la miga de pan, los chips y las
+// acciones. Los h1/h2 globales vienen centrados; aquí se fija una vez en vez de corregirlo en cada vista
+.detail-title {
+    margin: 0;
+    text-align: left;
+    text-wrap: balance;
+    font-size: 3.2rem;
+    font-weight: v.$bold;
+    line-height: 1.15;
+    color: var(--color-text);
+    @include m.tablet {
+        font-size: 4.4rem;
+    }
+}
+
+.detail-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .8rem;
+    margin: 1.2rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.detail-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    min-height: 3.2rem;
+    padding: .4rem 1.2rem;
+    font-size: 1.4rem;
+    font-weight: v.$bold;
+    color: var(--color-active-text);
+    background-color: var(--color-active-bg);
+    border-radius: v.$radio-pill;
+
+    .material-symbols-rounded {
+        font-size: 1.8rem;
+    }
+}
+
+// Favorito del sector: píldora outline; marcado = corazón relleno en óxido.
+// Los dos textos se alternan con .liked (la clase la cambia el JS de likes).
+.spot-favorite {
+    display: inline-flex;
+    align-items: center;
+    gap: .6rem;
+    min-height: 4.4rem;
+    padding: .6rem 1.6rem .6rem 1.2rem;
+    font-family: v.$fuente_principal;
+    font-size: 1.4rem;
+    font-weight: v.$bold;
+    color: var(--color-text);
+    background-color: transparent;
+    border: 1.5px solid var(--color-border);
+    border-radius: v.$radio-pill;
+    cursor: pointer;
+    transition: background-color .2s v.$ease-out;
+
+    .material-symbols-rounded {
+        font-size: 2.2rem;
+    }
+    .spot-favorite-on {
+        display: none;
+    }
+
+    &:hover {
+        background-color: var(--color-surface-2);
+    }
+    &:focus-visible {
+        outline: 2px solid var(--color-accent);
+        outline-offset: 2px;
+    }
+
+    &.liked {
+        .material-symbols-rounded {
+            color: var(--color-danger-text);
+            font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .spot-favorite-off {
+            display: none;
+        }
+        .spot-favorite-on {
+            display: inline;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+    }
+}
+
+// --- Foto y grilla ---
+.detail-photo {
+    display: block;
+    width: 100%;
+    // Sin esto, el atributo height del <img> (1200) gana y se ignora la proporción: la foto ocupaba toda la pantalla
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: 1.6rem;
+    box-shadow: var(--shadow-card);
+}
+
+.detail-layout {
+    display: grid;
+    gap: 3.2rem;
+
+    @include m.desktop {
+        grid-template-columns: minmax(0, 1fr) 32rem;
+        align-items: start;
+        gap: 4.8rem;
+    }
+}
+
+.detail-main {
+    display: flex;
+    flex-direction: column;
+    gap: 3.2rem;
+    min-width: 0;
+}
+
+// Foto principal del sector: arriba de la grilla, a todo el ancho
+.detail-hero-photo {
+    margin-bottom: 3.2rem;
+    @include m.desktop {
+        aspect-ratio: 21 / 9;
+    }
+}
+
+// Datos prácticos: en móvil/tablet va primero tras la foto (antes que la descripción larga)
+.detail-aside {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    padding: 2.4rem;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 1.6rem;
+    box-shadow: var(--shadow-card);
+
+    @media (max-width: #{v.$desktop - 1px}) {
+        order: -1;
+    }
+
+    @include m.desktop {
+        position: sticky;
+        top: calc(var(--header-offset, 0px) + 1.6rem);
+    }
+}
+
+.detail-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.2rem;
+    margin: 0;
+
+    div {
+        padding: 1.2rem;
+        text-align: center;
+        background-color: var(--color-surface-2);
+        border-radius: 1.2rem;
+    }
+    // Sector con vías y boulders (tres datos): Zonas a lo ancho y los dos conteos debajo
+    div:first-child:nth-last-child(3) {
+        grid-column: 1 / -1;
+    }
+    dt {
+        font-size: 1.3rem;
+        color: var(--color-text-muted);
+    }
+    dd {
+        margin: .2rem 0 0;
+        font-size: 2.6rem;
+        font-weight: v.$bold;
+        color: var(--color-text);
+    }
+}
+
+// Rango de grados por disciplina: "Vías 5.8–5.9"
+.detail-grades {
+    ul {
+        display: flex;
+        flex-direction: column;
+        gap: .4rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+    li {
+        font-size: 1.6rem;
+        font-weight: v.$bold;
+        color: var(--color-text);
+    }
+    span {
+        margin-right: .4rem;
+        font-weight: v.$regular;
+        color: var(--color-text-muted);
+    }
+}
+
+.detail-aside-label {
+    margin: 0 0 .8rem;
+    font-size: 1.4rem;
+    font-weight: v.$bold;
+    color: var(--color-text-muted);
+}
+
+.detail-access ul {
+    display: flex;
+    flex-direction: column;
+    gap: .6rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+        display: flex;
+        align-items: center;
+        gap: .8rem;
+        font-size: 1.5rem;
+        color: var(--color-text);
+    }
+    .material-symbols-rounded {
+        font-size: 2.2rem;
+        color: var(--color-active-text);
+    }
+}
+
+.detail-directions {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .6rem;
+    min-height: 4.6rem;
+    text-align: center;
+
+    .material-symbols-rounded {
+        font-size: 2.2rem;
+    }
+}
+
+// --- Secciones ---
+.detail-section-title {
+    margin: 0 0 1.6rem;
+    text-align: left;
+    font-size: 2.4rem;
+    font-weight: v.$bold;
+    color: var(--color-text);
+}
+
+.detail-empty {
+    margin: 0;
+    font-size: 1.6rem;
+    color: var(--color-text-muted);
+}
+
+.detail-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: .8rem;
+    margin-top: 4rem;
+
+    // Las acciones (editar, eliminar, reportar) van en la misma fila que "Volver"
+    .edit-actions {
+        display: contents;
+    }
+}
+
+// --- Texto enriquecido (HTML de Quill): descripción del sector, detalles de zona, artículo ---
+.prose {
+    max-width: 72ch;
+    font-size: 1.7rem;
+    line-height: 1.7;
+    color: var(--color-text);
+    overflow-wrap: break-word;
+
+    > * {
+        margin: 0 0 1.6rem;
+    }
+    > :last-child {
+        margin-bottom: 0;
+    }
+
+    h1, h2, h3, h4 {
+        margin: 3.2rem 0 1.2rem;
+        font-weight: v.$bold;
+        line-height: 1.25;
+        color: var(--color-text);
+    }
+    h1, h2 { font-size: 2.6rem; }
+    h3 { font-size: 2.1rem; }
+    h4 { font-size: 1.8rem; }
+
+    p, li {
+        font-size: inherit;
+        color: inherit;
+    }
+
+    ul, ol {
+        padding-left: 2.4rem;
+    }
+    li + li {
+        margin-top: .4rem;
+    }
+
+    a {
+        font-weight: v.$bold;
+        color: var(--color-active-text);
+        text-decoration: underline;
+        text-decoration-thickness: 1.5px;
+        text-underline-offset: .3rem;
+        &:hover {
+            text-decoration-color: var(--color-accent);
+        }
+    }
+
+    strong { font-weight: v.$bold; }
+
+    blockquote {
+        margin: 2.4rem 0;
+        padding: .4rem 0 .4rem 2rem;
+        font-size: 1.9rem;
+        font-weight: v.$bold;
+        border-left: 4px solid var(--color-accent);
+    }
+
+    img {
+        max-width: 100%;
+        height: auto;
+        border-radius: 1.2rem;
+    }
+
+    pre, code {
+        font-size: .9em;
+        background-color: var(--color-surface-2);
+        border-radius: .6rem;
+    }
+    code { padding: .1rem .5rem; }
+    pre {
+        padding: 1.6rem;
+        overflow-x: auto;
+    }
+
+    // Clases que genera Quill
+    .ql-align-center { text-align: center; }
+    .ql-align-right { text-align: right; }
+    .ql-align-justify { text-align: justify; }
+    @for $i from 1 through 4 {
+        .ql-indent-#{$i} { padding-left: #{$i * 3}rem; }
+    }
+}
+
+// --- Artículo del blog ---
+.article {
+    max-width: 80rem;
+}
+
+.article-header {
+    margin-bottom: 2.4rem;
+}
+
+.article-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .6rem;
+    margin: 0 0 1.2rem;
+    padding: 0;
+    list-style: none;
+
+    a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 3.2rem;
+        padding: .3rem 1.2rem;
+        font-size: 1.3rem;
+        font-weight: v.$bold;
+        color: var(--color-active-text);
+        background-color: var(--color-active-bg);
+        border-radius: v.$radio-pill;
+
+        &:hover {
+            color: var(--color-surface);
+            background-color: var(--color-active-text);
+        }
+        &:focus-visible {
+            outline: 2px solid var(--color-accent);
+            outline-offset: 2px;
+        }
+    }
+}
+
+.article-title {
+    margin: 0;
+    text-align: left; // alineado con etiquetas y autor (los h1 globales vienen centrados)
+    font-size: 3.2rem;
+    font-weight: v.$bold;
+    line-height: 1.15;
+    color: var(--color-text);
+    @include m.tablet {
+        font-size: 4.4rem;
+    }
+}
+
+.article-byline {
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    margin-top: 2rem;
+
+    p {
+        display: flex;
+        flex-direction: column;
+        margin: 0;
+        font-size: 1.5rem;
+    }
+    a {
+        font-weight: v.$bold;
+        color: var(--color-text);
+        &:hover {
+            color: var(--color-active-text);
+        }
+    }
+}
+
+.article-meta {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .4rem;
+    font-size: 1.4rem;
+    color: var(--color-text-muted);
+
+    .material-symbols-rounded {
+        font-size: 1.7rem;
+    }
+}
+
+.article-photo {
+    margin-bottom: 3.2rem;
+}
+
+.article-body {
+    max-width: 68ch;
+    margin: 0 auto;
+}
+
+.article-footer {
+    padding-top: 2.4rem;
+    border-top: 1px solid var(--color-border);
+}

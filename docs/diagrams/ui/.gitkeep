@@ -1,0 +1,13 @@
+# Wireframes y Mockups
+
+Coloca aquí los wireframes y mockups de interfaz de usuario.
+
+## Herramienta recomendada: Figma
+
+Exporta las pantallas principales en PNG:
+- `login-screen.png`
+- `cuarteles-list.png`
+- `cuartel-form.png`
+- `map-view.png`
+
+Incluye también el link al proyecto de Figma en este archivo.

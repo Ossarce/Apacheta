@@ -1,26 +1,40 @@
 @extends('layouts.app')
 
+{{-- Los errores se muestran en el formulario, no como toast --}}
+@section('inline-errors', 'true')
+
 @section('content')
 
-<main class="contenedor seccion contenido-centrado">
-    <h1 class="section-title">Inicia Sesión</h1>
-    <form method="POST" class="form" action="{{ route('login') }}">
+<x-form-card title="Inicia sesión" lead="Qué bueno verte de nuevo por la roca.">
+    <form method="POST" class="form-card-form" action="{{ route('login') }}" novalidate>
         @csrf
-        <div class="beauty-form">
-            <label for="email">Correo</label>
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" autofocus autocomplete="username" />
+        <x-field name="email" label="Correo" type="email" required autofocus autocomplete="username" />
+        <x-field name="password" label="Contraseña" type="password" required autocomplete="current-password" />
+        {{-- En el teléfono, en la roca, conviene no tener que volver a entrar (LoginRequest lee "remember") --}}
+        <label class="check">
+            <input type="checkbox" name="remember" value="1" @checked(old('remember'))>
+            <span>Recordarme en este dispositivo</span>
+        </label>
 
-            <label for="password">Contraseña</label>
-            <x-text-input id="password" type="password" name="password" autocomplete="current-password" />
-
-            <div class="auth-section auth-flex">
-                <a href="{{route('register')}}">Nuevo aquí? Crea una cuenta</a>
-                <a href="{{route('password.request')}}">Olvidaste tu contraseña?</a>
-            </div>
-
-            <input type="submit" value="Iniciar Sesión" class="button blue-button">
-        </div>
+        <button type="submit" class="button-primary form-card-submit">Iniciar sesión</button>
     </form>
-</main>
+
+    <x-slot:links>
+        <span>¿Nuevo aquí? <a href="{{ route('register') }}">Crea una cuenta</a></span>
+        <a id="forgot-password-link" href="{{ route('password.request') }}">¿Olvidaste tu contraseña?</a>
+    </x-slot:links>
+</x-form-card>
 
 @endsection
+
+@push('scripts')
+    {{-- Lleva el correo al formulario de restablecimiento si ya es válido en el login --}}
+    <script>
+        document.getElementById('forgot-password-link').addEventListener('click', function () {
+            const email = document.getElementById('email');
+            if (email.value && email.checkValidity()) {
+                this.href = this.href.split('?')[0] + '?email=' + encodeURIComponent(email.value);
+            }
+        });
+    </script>
+@endpush

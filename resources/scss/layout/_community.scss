@@ -1,0 +1,678 @@
+@use '../base/variables' as v;
+@use '../base/mixins' as m;
+
+// Edición comunitaria de sectores, zonas y vías: formularios, acciones en las páginas de detalle e historial.
+
+// Ícono Material junto a texto en un flex centrado: el glifo queda centrado en su caja, pero el centro
+// visual de Lato está más abajo, así que el ícono se veía ~2px más alto. Medido con captura headless.
+@mixin icon-optical-align {
+    display: block;
+    transform: translateY(.1em);
+}
+
+// --- Botones chicos y variante de peligro ---
+.button-small {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    min-height: 4rem;
+    padding: .6rem 1.4rem;
+    font-family: v.$fuente_principal;
+    font-size: 1.4rem;
+    cursor: pointer;
+
+    .material-symbols-rounded {
+        font-size: 2rem;
+    }
+}
+
+.button-outline--danger {
+    color: var(--color-danger-text);
+    &:hover {
+        color: #fff;
+        background-color: var(--color-danger);
+        border-color: var(--color-danger);
+    }
+}
+
+// --- Acciones en las páginas de detalle ---
+.edit-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .8rem;
+    margin-top: 1.6rem;
+
+    form {
+        margin: 0;
+    }
+}
+
+.detail-section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.6rem;
+
+    .detail-section-title {
+        margin: 0;
+    }
+}
+
+.last-edit {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .4rem;
+    margin: 0;
+    line-height: 1.4; // más cerca del ícono (1) para que queden en la misma línea
+    font-size: 1.4rem;
+    color: var(--color-text-muted);
+
+    .material-symbols-rounded {
+        @include icon-optical-align;
+        font-size: 1.9rem;
+    }
+
+    a {
+        font-weight: v.$bold;
+        color: var(--color-active-text);
+        text-decoration: underline;
+        text-underline-offset: .3rem;
+        &:hover {
+            text-decoration-color: var(--color-accent);
+        }
+    }
+}
+
+// /spots: "Agregar sector" + "Actividad reciente"
+.community-cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 1.2rem 2rem;
+    margin: 0 0 2.4rem;
+
+    .button-primary {
+        display: inline-flex;
+        align-items: center;
+        gap: .4rem;
+    }
+}
+
+.community-cta-note {
+    margin: 0;
+    font-size: 1.4rem;
+    color: var(--color-text-muted);
+
+    a {
+        font-weight: v.$bold;
+        color: var(--color-active-text);
+        text-decoration: underline;
+    }
+}
+
+.community-cta-link {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    line-height: 1;
+    font-size: 1.4rem;
+    font-weight: v.$bold;
+    color: var(--color-active-text);
+    // Subrayado solo en el texto: en el link completo también se dibujaba bajo el ícono
+    text-decoration: none;
+
+    > span:not(.material-symbols-rounded) {
+        text-decoration: underline;
+        text-underline-offset: .3rem;
+    }
+    .material-symbols-rounded {
+        @include icon-optical-align;
+        font-size: 1.9rem;
+    }
+    &:hover > span:not(.material-symbols-rounded) {
+        text-decoration-color: var(--color-accent);
+    }
+}
+
+// "Reportado": el usuario ya tiene un reporte pendiente sobre esto (deshabilitado, bandera rellena)
+.report-button.is-reported,
+.report-button.is-reported:hover {
+    color: var(--color-text-muted);
+    background-color: transparent;
+    cursor: default;
+}
+
+// Columna de acciones de la lista de vías
+.climb-list {
+    .climb-actions-col {
+        width: 1%;
+    }
+    .climb-actions {
+        white-space: nowrap;
+        text-align: right;
+
+        form {
+            display: inline;
+            margin: 0;
+        }
+    }
+
+    @media (max-width: #{v.$tablet - 1px}) {
+        tbody tr {
+            grid-template-columns: auto 1fr auto;
+            grid-template-areas:
+                "line name actions"
+                "line meta actions";
+        }
+        .climb-actions {
+            grid-area: actions;
+            display: flex;
+            flex-direction: column;
+            gap: .2rem;
+        }
+    }
+}
+
+// --- Formularios ---
+.form-card-breadcrumb .breadcrumb {
+    margin-bottom: 1.6rem;
+}
+
+.community-form {
+    gap: 2.4rem;
+}
+
+// Con o sin foto, los formularios comunitarios alinean título y bajada a la izquierda
+.form-card:has(.community-form) {
+    .form-card-title,
+    .form-card-lead {
+        text-align: left;
+    }
+}
+
+.community-row {
+    display: grid;
+    gap: 1.6rem;
+    @include m.tablet {
+        grid-template-columns: 1fr 2fr;
+    }
+}
+
+.community-fieldset {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+    margin: 0;
+    padding: 0;
+    border: none;
+
+    legend {
+        margin-bottom: .8rem;
+        padding: 0;
+        font-size: 1.4rem;
+        font-weight: v.$bold;
+        color: var(--color-text);
+    }
+}
+
+.location-map {
+    height: 30rem;
+    border: 1px solid var(--color-border);
+    border-radius: 1.2rem;
+    z-index: 1;
+}
+
+.community-actions {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 1rem;
+    padding-top: 1.6rem;
+    border-top: 1px solid var(--color-border);
+
+    .button-primary,
+    .button-outline {
+        min-height: 4.6rem;
+        font-family: v.$fuente_principal;
+        text-align: center;
+        cursor: pointer;
+    }
+
+    @include m.tablet {
+        flex-direction: row;
+        justify-content: flex-end;
+    }
+}
+
+// Foto con vista previa
+.image-field {
+    .image-field-label {
+        font-size: 1.4rem;
+        font-weight: v.$bold;
+        color: var(--color-text);
+    }
+}
+
+.image-field-preview {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    max-width: 36rem;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background-color: var(--color-surface-2);
+    border: 1.5px dashed var(--color-border);
+    border-radius: 1.2rem;
+
+    img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    img[hidden],
+    .image-field-empty[hidden] {
+        display: none;
+    }
+    .image-field-empty {
+        font-size: 4.8rem;
+        color: var(--color-text-muted);
+    }
+}
+
+.image-field-button {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: .6rem;
+    cursor: pointer;
+
+    .material-symbols-rounded {
+        font-size: 2rem;
+    }
+}
+
+.image-field-status:empty,
+.image-field [data-image-error][hidden],
+.image-field [data-image-warning][hidden] {
+    display: none;
+}
+
+// Aviso de foto chica: texto normal de ayuda, solo el ícono en el tono de advertencia
+.image-field-warning {
+    display: flex;
+    align-items: flex-start;
+    gap: .5rem;
+    color: var(--color-text);
+
+    .material-symbols-rounded {
+        flex-shrink: 0;
+        font-size: 1.8rem;
+        color: var(--toast-warning);
+    }
+}
+
+// Mientras se optimiza la foto en el navegador: la vista previa ya está, pero aún no se puede guardar
+.image-field[aria-busy="true"] .image-field-preview {
+    opacity: .7;
+}
+
+.image-field input[type="file"]:focus-visible + .image-field-button {
+    outline: 2px solid var(--color-accent);
+    outline-offset: .3rem;
+}
+
+// Editor de texto enriquecido (Quill) con los tokens del tema
+.rich-text {
+    textarea[data-rich-text-input] {
+        min-height: 16rem;
+    }
+
+    .ql-toolbar.ql-snow,
+    .ql-container.ql-snow {
+        font-family: v.$fuente_principal;
+        border: 1.5px solid var(--color-border);
+    }
+    .ql-toolbar.ql-snow {
+        background-color: var(--color-surface-2);
+        border-radius: 1rem 1rem 0 0;
+    }
+    .ql-container.ql-snow {
+        min-height: 18rem;
+        font-size: 1.6rem;
+        color: var(--color-text);
+        background-color: var(--color-page);
+        border-top: 0;
+        border-radius: 0 0 1rem 1rem;
+    }
+    .ql-editor {
+        min-height: 18rem;
+        line-height: 1.6;
+        &.ql-blank::before {
+            color: var(--color-text-muted);
+        }
+    }
+    .ql-editor[aria-invalid="true"] {
+        box-shadow: inset 0 0 0 1.5px var(--color-danger-text);
+    }
+    // Íconos de la barra en el color del texto (en oscuro, Quill los deja negros)
+    .ql-snow .ql-stroke {
+        stroke: var(--color-text);
+    }
+    .ql-snow .ql-fill {
+        fill: var(--color-text);
+    }
+    .ql-snow .ql-picker {
+        color: var(--color-text);
+    }
+    .ql-snow .ql-picker-options {
+        background-color: var(--color-surface);
+    }
+    .ql-container.ql-snow:focus-within {
+        border-color: var(--color-accent);
+    }
+}
+
+// --- Historial ---
+.history-page {
+    max-width: 88rem;
+}
+
+.history-lead {
+    margin: 1rem 0 0;
+    font-size: 1.5rem;
+    color: var(--color-text-muted);
+}
+
+.history-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.history-item {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 1.2rem;
+    padding: 1.6rem 0;
+    border-top: 1px solid var(--color-border);
+
+    &:first-child {
+        border-top: none;
+    }
+}
+
+.history-body {
+    min-width: 0;
+}
+
+.history-summary {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.5;
+
+    .history-subject {
+        font-weight: v.$bold;
+        color: var(--color-text);
+    }
+    a.history-subject {
+        color: var(--color-active-text);
+        text-decoration: underline;
+        text-underline-offset: .3rem;
+        &:hover {
+            text-decoration-color: var(--color-accent);
+        }
+    }
+}
+
+.history-context {
+    color: var(--color-text-muted);
+}
+
+.history-meta {
+    margin: .2rem 0 0;
+    font-size: 1.3rem;
+    color: var(--color-text-muted);
+}
+
+// Eliminaciones en óxido, restauraciones/reversiones en musgo
+.history-item--deleted .history-summary {
+    color: var(--color-danger-text);
+}
+.history-item--restored .history-summary,
+.history-item--reverted .history-summary {
+    color: var(--color-active-text);
+}
+
+.history-details {
+    margin-top: .8rem;
+    font-size: 1.4rem;
+
+    summary {
+        display: inline-flex;
+        min-height: 3.2rem;
+        align-items: center;
+        font-weight: v.$bold;
+        color: var(--color-active-text);
+        cursor: pointer;
+    }
+
+    dl {
+        display: grid;
+        gap: .6rem;
+        margin: .8rem 0 0;
+        padding: 1.2rem 1.4rem;
+        background-color: var(--color-surface);
+        border: 1px solid var(--color-border);
+        border-radius: 1rem;
+    }
+    div {
+        display: grid;
+        gap: .2rem;
+        @include m.tablet {
+            grid-template-columns: 18rem 1fr;
+        }
+    }
+    dt {
+        font-weight: v.$bold;
+        color: var(--color-text-muted);
+    }
+    dd {
+        margin: 0;
+        color: var(--color-text);
+        overflow-wrap: anywhere;
+    }
+    del {
+        color: var(--color-danger-text);
+    }
+    ins {
+        text-decoration: none;
+        font-weight: v.$bold;
+        color: var(--color-active-text);
+    }
+}
+
+.history-admin {
+    margin-top: .6rem;
+}
+
+// Ícono del tipo de cambio en los aportes de un usuario (en lugar del avatar, que sería siempre el mismo)
+.history-event-icon {
+    display: grid;
+    place-items: center;
+    width: 4rem;
+    height: 4rem;
+    color: var(--color-active-text);
+    background-color: var(--color-active-bg);
+    border-radius: 50%;
+
+    .material-symbols-rounded {
+        font-size: 2rem;
+    }
+
+    .history-item--deleted & {
+        color: var(--color-danger-text);
+        background-color: var(--color-danger-bg);
+    }
+}
+
+// Perfil: aportes y entradas en una banda, cada uno en su panel y uno debajo del otro.
+// La tarjeta del perfil no crece (dejaba un hueco): se estira la banda de actividad dentro de .site-main.
+.profile-page {
+    flex: 0 0 auto;
+}
+
+.profile-activity {
+    flex: 1 0 auto;
+}
+
+// Mismo ancho que la tarjeta del perfil (96rem) para que los bordes calcen
+.profile-activity-grid {
+    display: grid;
+    gap: 2rem;
+    max-width: 96rem;
+    margin: 0 auto;
+
+    @include m.desktop {
+        gap: 2.4rem;
+    }
+}
+
+// Cada columna es un panel como la tarjeta del perfil
+.profile-column {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 2.4rem;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 1.6rem;
+    box-shadow: var(--shadow-card);
+    // Al paginar entradas (#entradas) que no quede bajo el header fijo
+    scroll-margin-top: calc(var(--header-offset, 0px) + 1.6rem);
+
+    .pagination {
+        margin-top: 2.4rem;
+    }
+}
+
+.profile-column-head {
+    margin-bottom: 1.6rem;
+    padding-bottom: 1.2rem;
+    border-bottom: 1px solid var(--color-border);
+
+    .detail-section-title {
+        margin: 0;
+        font-size: 2rem;
+        text-align: left; // los h2 globales vienen centrados
+    }
+}
+
+.profile-column-count {
+    margin: .4rem 0 0;
+    font-size: 1.4rem;
+    color: var(--color-text-muted);
+}
+
+.profile-column-empty {
+    margin: 0;
+    font-size: 1.5rem;
+    color: var(--color-text-muted);
+
+    a {
+        font-weight: v.$bold;
+        color: var(--color-active-text);
+        text-decoration: underline;
+        text-underline-offset: .3rem;
+    }
+}
+
+.profile-column-more {
+    align-self: flex-start;
+    margin-top: auto; // al pie del panel
+    padding-top: 1.6rem;
+}
+
+// Dentro del panel, las cards del blog no llevan sombra propia (evita "tarjeta dentro de tarjeta")
+.profile-column .blog-entry {
+    box-shadow: none;
+}
+
+.profile-column .history-item:first-child {
+    padding-top: 0;
+}
+
+.profile-contributions-link {
+    color: var(--color-text-muted);
+    text-decoration: none;
+
+    > span:not(.material-symbols-rounded) {
+        text-decoration: underline;
+        text-underline-offset: .3rem;
+    }
+    .material-symbols-rounded {
+        @include icon-optical-align;
+    }
+    &:hover {
+        color: var(--color-active-text);
+    }
+}
+
+// Moderación: revertir en bloque los aportes de un usuario (community/history en modo aportes)
+.history-bulk {
+    margin-bottom: 2.4rem;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 1.2rem;
+
+    summary {
+        display: flex;
+        align-items: center;
+        gap: .8rem;
+        padding: 1.2rem 1.6rem;
+        font-size: 1.5rem;
+        font-weight: v.$bold;
+        color: var(--color-text);
+        cursor: pointer;
+        border-radius: 1.2rem;
+
+        &:focus-visible {
+            outline: 2px solid var(--color-accent);
+            outline-offset: 2px;
+        }
+    }
+}
+
+.history-bulk-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+    padding: 0 1.6rem 1.6rem;
+}
+
+.history-bulk-fields {
+    display: grid;
+    gap: 1.2rem;
+
+    @include m.tablet {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+// Casilla con texto en el formulario de reversión masiva del historial
+.history-check {
+    display: inline-flex;
+    align-items: center;
+    gap: .8rem;
+    min-height: 4.6rem;
+    font-size: 1.4rem;
+    color: var(--color-text);
+
+    input {
+        width: 1.8rem;
+        height: 1.8rem;
+        accent-color: var(--color-active-text);
+    }
+}
