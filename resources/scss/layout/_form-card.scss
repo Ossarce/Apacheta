@@ -1,0 +1,336 @@
+@use '../base/variables' as v;
+@use '../base/mixins' as m;
+
+// Tarjeta de formulario (<x-form-card>): auth (login, registro, contraseña, verificación) y contacto.
+// Banda de piedra + tarjeta; en desktop la tarjeta se parte con la foto a la izquierda.
+// Campos (<x-field>): .field, .field-select, .field-error.
+.form-band {
+    display: flex;
+    align-items: center;
+    min-height: 70vh;
+    padding: 4rem 0;
+    background-color: var(--color-page);
+    @include m.tablet {
+        padding: 5.6rem 0;
+    }
+}
+
+.form-card {
+    max-width: 44rem;
+    margin: 0 auto;
+    overflow: hidden;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 1.6rem;
+    box-shadow: var(--shadow-card);
+
+    @include m.desktop {
+        display: grid;
+        grid-template-columns: 45% 1fr;
+        max-width: 96rem;
+    }
+}
+
+// Sin foto (edición comunitaria): una columna ancha
+.form-card--plain {
+    max-width: 80rem;
+    @include m.desktop {
+        display: block;
+        max-width: 80rem;
+    }
+    .form-card-title,
+    .form-card-lead {
+        text-align: left;
+    }
+}
+
+.form-card-breadcrumb {
+    max-width: 96rem;
+    margin: 0 auto;
+
+    &--plain {
+        max-width: 80rem;
+    }
+}
+
+// Sin foto disponible (p. ej. vía de una zona sin foto): recuadro con ícono en lugar de la imagen
+.form-card-photo--placeholder {
+    @include m.desktop {
+        display: grid;
+        place-items: center;
+        background-color: var(--color-surface-2);
+        border-right: 1px solid var(--color-border);
+
+        .material-symbols-rounded {
+            font-size: 9.6rem;
+            color: var(--color-text-muted);
+            opacity: .6;
+        }
+    }
+}
+
+// Foto decorativa: solo en desktop, así en móvil el formulario queda arriba
+.form-card-photo {
+    display: none;
+    @include m.desktop {
+        display: block;
+        width: 100%;
+        height: 100%;
+        min-height: 48rem;
+        object-fit: cover;
+        object-position: 35% center;
+    }
+}
+
+.form-card-body {
+    padding: 3.2rem 2.4rem;
+    @include m.tablet {
+        padding: 4rem 4rem;
+    }
+    @include m.desktop {
+        align-self: center;
+        padding: 4.8rem 5.6rem;
+    }
+}
+
+.form-card-title {
+    margin: 0 0 .8rem;
+    font-size: 2.8rem;
+    font-weight: v.$bold;
+    line-height: 1.2;
+    color: var(--color-text);
+    @include m.tablet {
+        font-size: 3.2rem;
+    }
+}
+
+.form-card-lead {
+    margin: 0 0 1.2rem;
+    font-size: 1.5rem;
+    line-height: 1.5;
+    color: var(--color-text-muted);
+    text-align: center;
+}
+
+.form-card-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.6rem;
+    margin-top: 2.4rem;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: .6rem;
+
+    label {
+        font-size: 1.4rem;
+        font-weight: v.$bold;
+        color: var(--color-text);
+    }
+
+    // Números (N° de línea, orden): sin las flechas nativas, que cambian según el navegador y no siguen el
+    // estilo de los campos; se escribe el número (inputmode="numeric" abre el teclado numérico)
+    input[type="number"] {
+        appearance: textfield;
+        -moz-appearance: textfield;
+
+        &::-webkit-inner-spin-button,
+        &::-webkit-outer-spin-button {
+            margin: 0;
+            -webkit-appearance: none;
+        }
+    }
+
+    input,
+    textarea,
+    select {
+        width: 100%;
+        min-width: 0;
+        min-height: 4.6rem;
+        padding: 1rem 1.4rem;
+        font-family: v.$fuente_principal;
+        font-size: 1.6rem;
+        color: var(--color-text);
+        background-color: var(--color-page);
+        border: 1.5px solid var(--color-border);
+        border-radius: 1rem;
+        box-shadow: none;
+        transition: border-color .2s v.$ease-out;
+
+        &:hover {
+            border-color: var(--color-text-muted);
+        }
+        &:focus {
+            outline: none;
+        }
+        &:focus-visible {
+            border-color: var(--color-accent);
+            outline: 2px solid var(--color-accent);
+            outline-offset: 1px;
+        }
+        &[aria-invalid="true"] {
+            border-color: var(--color-danger-text);
+        }
+        @media (prefers-reduced-motion: reduce) {
+            transition: none;
+        }
+    }
+
+    textarea {
+        min-height: 12rem;
+        line-height: 1.5;
+        resize: vertical;
+    }
+
+    select {
+        padding-right: 4.4rem;
+        appearance: none;
+        cursor: pointer;
+
+        // La lista desplegable es nativa: sin esto, en oscuro quedaba texto claro sobre fondo blanco
+        option {
+            color: var(--color-text);
+            background-color: var(--color-surface);
+        }
+    }
+}
+
+// Select con flecha propia (Material expand_more), sin la del navegador
+.field-select {
+    position: relative;
+
+    .material-symbols-rounded {
+        position: absolute;
+        top: 50%;
+        right: 1.2rem;
+        font-size: 2.4rem;
+        color: var(--color-text-muted);
+        transform: translateY(-50%);
+        pointer-events: none;
+    }
+}
+
+// Contraseña con botón para mostrarla (ojo a la derecha, dentro del campo; área táctil de 4.4rem)
+.field-password {
+    position: relative;
+
+    input {
+        padding-right: 5.2rem;
+    }
+}
+
+.field-password-toggle {
+    position: absolute;
+    top: 50%;
+    right: .2rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 4.4rem;
+    height: 4.4rem;
+    padding: 0;
+    color: var(--color-text-muted);
+    background: none;
+    border: 0;
+    border-radius: 1rem; // rounded.field
+    cursor: pointer;
+    transform: translateY(-50%);
+    transition: color .2s v.$ease-out;
+
+    .material-symbols-rounded {
+        font-size: 2.2rem;
+    }
+    &:hover,
+    &[aria-pressed="true"] {
+        color: var(--color-active-text);
+    }
+    &:focus-visible {
+        outline: 2px solid var(--color-accent);
+        outline-offset: -.2rem;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+    }
+}
+
+// Mensaje de error bajo el campo (lo enlaza aria-describedby)
+.field-error {
+    display: flex;
+    align-items: flex-start;
+    gap: .5rem;
+    margin: 0;
+    font-size: 1.3rem;
+    line-height: 1.4;
+    color: var(--color-danger-text);
+
+    .material-symbols-rounded {
+        flex-shrink: 0;
+        font-size: 1.7rem;
+        font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+    }
+}
+
+// Aviso o error general sobre el formulario (status / clave 'auth')
+.form-card-alert {
+    margin-top: 2rem;
+    & + .form-card-form {
+        margin-top: 1.6rem;
+    }
+}
+
+.form-card-submit {
+    width: 100%;
+    min-height: 4.6rem;
+    margin-top: .8rem;
+    font-family: v.$fuente_principal;
+    cursor: pointer;
+}
+
+.form-card-links {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-top: 2.4rem;
+    font-size: 1.4rem;
+    color: var(--color-text-muted);
+
+    @include m.tablet {
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: space-between;
+    }
+
+    // Un botón que se ve como link (p. ej. "Cierra sesión", que es un POST)
+    .link-button {
+        padding: 0;
+        font: inherit;
+        background: none;
+        border: 0;
+        cursor: pointer;
+    }
+
+    a,
+    .link-button {
+        font-weight: v.$bold;
+        color: var(--color-active-text);
+        text-decoration: underline;
+        text-decoration-thickness: 2px;
+        text-underline-offset: .3rem;
+        transition: text-decoration-color .2s v.$ease-out;
+
+        &:hover {
+            color: var(--color-active-text);
+            text-decoration-color: var(--color-accent);
+        }
+        &:focus-visible {
+            outline: 2px solid var(--color-accent);
+            outline-offset: .3rem;
+            border-radius: .4rem;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            transition: none;
+        }
+    }
+}

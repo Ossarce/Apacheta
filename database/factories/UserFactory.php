@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -24,12 +25,33 @@ class UserFactory extends Factory
     public function definition(): array
     {
         return [
-            'name' => fake()->name(),
+            'role_id' => User::ROLE_USER,
+            'username' => fake()->unique()->userName(),
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
         ];
+    }
+
+    /**
+     * Superusuario: panel /admin y moderación.
+     */
+    public function superuser(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role_id' => User::ROLE_SUPERUSER,
+        ]);
+    }
+
+    /**
+     * Moderador: reportes, papelera, restaurar y revertir.
+     */
+    public function moderator(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role_id' => User::ROLE_MODERATOR,
+        ]);
     }
 
     /**

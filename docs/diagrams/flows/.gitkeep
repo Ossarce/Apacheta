@@ -1,0 +1,10 @@
+# Diagramas de Flujo
+
+Coloca aquí los diagramas de flujo de procesos.
+
+## Archivos esperados:
+- `authentication-flow.drawio` - Login/Logout
+- `cuartel-crud-flow.drawio` - CRUD de cuarteles
+- `map-interaction-flow.drawio` - Interacción con mapas
+
+Exporta también en PNG para la documentación.

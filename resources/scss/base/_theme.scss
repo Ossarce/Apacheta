@@ -1,0 +1,112 @@
+// Tokens de tema (claro por defecto, oscuro según sistema o data-theme)
+// El futuro botón de tema solo debe poner data-theme="light|dark" en <html>.
+
+// Aplica estilos cuando el tema activo es oscuro
+@mixin tema-oscuro {
+    @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) & {
+            @content;
+        }
+    }
+    :root[data-theme="dark"] & {
+        @content;
+    }
+}
+
+// Paleta "granito, musgo y ocre": piedra cálida, texto carbón, musgo para activo/hover, ocre para el CTA.
+// Oscuro: basalto con matiz verdoso.
+@mixin tokens-oscuros {
+    --color-surface: #24271f;
+    --color-surface-2: #3d4133;
+    --color-text: #ece8dc;
+    --color-text-muted: #a8a898;
+    --color-border: #3b4035;
+    --color-active-bg: #465431;
+    --color-active-text: #b3c98c;
+    --color-danger: #c4513c;
+    --color-danger-text: #e07a64;
+    --color-danger-bg: #3a2622;
+    --color-page: #1a1c18;
+    // Grados: rampa secuencial de musgo (fácil → élite), fondo + tinta (≥ 4.5:1)
+    --grade-easy-bg: #343f29;
+    --grade-easy-ink: #cfe0b0;
+    --grade-medium-bg: #4d5e33;
+    --grade-medium-ink: #eef4e2;
+    --grade-hard-bg: #7e9a52;
+    --grade-hard-ink: #10160a;
+    --grade-elite-bg: #b3c98c;
+    --grade-elite-ink: #10160a;
+    // Toast invertido: hueso sobre la página oscura
+    --toast-bg: #ece8dc;
+    --toast-text: #262721;
+    --toast-success: #4a6332;
+    --toast-error: #b3412e;
+    --toast-warning: #8a5a14;
+    --toast-info: #66675b;
+    --shadow-bar: 0 1px 0 var(--color-border), 0 .8rem 2.4rem rgba(0, 0, 0, .35);
+    --shadow-card: 0 .2rem .6rem rgba(0, 0, 0, .3);
+    --shadow-card-hover: 0 1.2rem 2.4rem rgba(0, 0, 0, .45);
+}
+
+:root {
+    --color-surface: #faf8f3;
+    --color-surface-2: #f0ece2;
+    --color-text: #262721;
+    --color-text-muted: #66675b;
+    --color-border: #dcd6c8;
+    --color-active-bg: #e4e9d6;
+    --color-active-text: #4a6332;
+    --color-accent: #c98a2b;
+    --color-accent-hover: #d69a3e;
+    --color-accent-ink: #262721;
+    --color-danger: #b3412e;
+    // Texto y fondo de mensajes de error (el danger oscuro no llega a 4.5:1 como texto)
+    --color-danger-text: #b3412e;
+    --color-danger-bg: #f6e4df;
+    // Toast invertido: carbón sobre la página clara (colores de estado con ≥ 4.5:1 sobre su fondo)
+    --toast-bg: #262721;
+    --toast-text: #faf8f3;
+    --toast-success: #b3c98c;
+    --toast-error: #e07a64;
+    --toast-warning: #c98a2b;
+    --toast-info: #a8a898;
+    // Fondo de las bandas de sección (igual al body en claro)
+    --color-page: #e9e5dc;
+    // Grados: rampa secuencial de musgo (fácil → élite), fondo + tinta (≥ 4.5:1)
+    --grade-easy-bg: #e4e9d6;
+    --grade-easy-ink: #3f5529;
+    --grade-medium-bg: #c5d3a2;
+    --grade-medium-ink: #2c3d1c;
+    --grade-hard-bg: #86a05c;
+    --grade-hard-ink: #141c0b;
+    --grade-elite-bg: #4a6332;
+    --grade-elite-ink: #faf8f3;
+    --shadow-bar: 0 1px 0 var(--color-border), 0 .8rem 2.4rem rgba(38, 39, 33, .08);
+    --shadow-card: 0 .2rem .6rem rgba(38, 39, 33, .06);
+    --shadow-card-hover: 0 1.2rem 2.4rem rgba(38, 39, 33, .12);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        @include tokens-oscuros;
+    }
+}
+
+:root[data-theme="dark"] {
+    @include tokens-oscuros;
+}
+
+// Líneas del topo (layout/_topo): van sobre la foto de la pared, así que son iguales en claro y oscuro.
+// Alto contraste sobre roca y vegetación (por eso no la rampa verde de --grade-*), siempre con casing oscuro.
+:root {
+    --topo-easy: #f4f1e8;
+    --topo-medium: #ffd23f;
+    --topo-hard: #ff4b3e;
+    --topo-elite: #d94bff;
+    --topo-none: #b7b9b0;
+    --topo-casing: rgba(12, 13, 10, .85);
+    // Tinta clara sobre la foto: números de línea, puntos del editor y foco
+    --topo-ink: #fff;
+    // Fondo fijo de basalto para las muestras de la leyenda (las líneas se diseñaron para ir sobre roca)
+    --topo-backdrop: #3d4133;
+}

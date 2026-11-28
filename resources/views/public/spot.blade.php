@@ -1,141 +1,178 @@
 @extends('layouts.app')
 
 @section('content')
-<main class="contenedor seccion contenido-centrado">
-    <div class="spot-head">
-        <div class="favorite-name-container">
-            <h1>{{$spot->name}}</h1>
-            <span class="like-icon {{ $isFavorite ? 'liked' : '' }}" data-spot-id="{{ $spot->id }}"></span>
-        </div>
-        <ul class="guide-icons">
-            @if($spot->bus == '1')
-                <li>
-                    <img loading="lazy" src="{{ asset('images/base/iconbus.svg') }}" alt="Ícono Bus">
-                </li>
-            @endif
+@php
+    // Vías y boulders se cuentan sea cual sea el tipo: un sector Mixto o Tradicional puede tener ambos
+    // (como linesSummary en las cards). Sin ninguno, se muestra la disciplina del tipo con 0.
+    $isBoulder = $spot->climbingType?->name === 'Boulder';
+    $climbStats = array_filter([
+        'Vías' => $totalRoutes || (! $totalBoulders && ! $isBoulder) ? $totalRoutes : null,
+        'Boulders' => $totalBoulders || (! $totalRoutes && $isBoulder) ? $totalBoulders : null,
+    ], fn ($value) => $value !== null);
+    $disciplineLabels = ['route' => 'Vías', 'boulder' => 'Boulders'];
+    $access = array_filter([
+        'directions_bus' => $spot->bus == '1' ? 'Transporte público' : null,
+        'directions_car' => $spot->car == '1' ? 'Auto' : null,
+        'directions_bike' => $spot->bike == '1' ? 'Bicicleta' : null,
+    ]);
+    $mapsUrl = "https://www.google.com/maps/dir/?api=1&destination={$spot->latitude},{$spot->longitude}";
+@endphp
 
-            @if($spot->car == '1')
-                <li>
-                    <img loading="lazy" src="{{ asset('images/base/iconcar.svg') }}" alt="Ícono Auto">
-                </li>
-            @endif
-            @if($spot->bike == '1')
-                <li>
-                    <img loading="lazy" src="{{ asset('images/base/iconobicicleta.svg') }}" alt="Ícono Bicicleta">
-                </li>
-            @endif
-        </ul>
-    </div>
+<div class="home-band detail-page">
+    <div class="contenedor">
+        <nav class="breadcrumb" aria-label="Ruta">
+            <ol>
+                <li><a href="{{ route('public.spots') }}">Sectores</a></li>
+                <li aria-current="page">{{ $spot->name }}</li>
+            </ol>
+        </nav>
 
-    <picture class="displayed-pic">
-        <img loading="lazy" src="{{Storage::disk('s3')->url('summithorns/summithorns/images/spots/'. $spot->image)}}" alt="{{$spot->name}} Imagen">
-    </picture>
+        <header class="detail-header">
+            <div class="detail-heading">
+                <h1 class="detail-title">{{ $spot->name }}</h1>
+                {{-- Toggle de favorito: el JS de likes delega en .like-icon y sincroniza aria-pressed --}}
+                <button type="button" @class(['like-icon', 'spot-favorite', 'liked' => $isFavorite]) data-spot-id="{{ $spot->id }}"
+                    aria-pressed="{{ $isFavorite ? 'true' : 'false' }}" aria-label="Guardar {{ $spot->name }} en favoritos">
+                    <span class="material-symbols-rounded" aria-hidden="true">favorite</span>
+                    <span class="spot-favorite-off" aria-hidden="true">Guardar</span>
+                    <span class="spot-favorite-on" aria-hidden="true">En favoritos</span>
+                </button>
+            </div>
+            <ul class="detail-chips">
+                @if ($spot->climbingType)
+                    <li class="detail-chip">{{ $spot->climbingType->name }}</li>
+                @endif
+                @if ($spot->region)
+                    <li class="detail-chip">
+                        <span class="material-symbols-rounded" aria-hidden="true">location_on</span>
+                        {{ $spot->shortRegion() }}
+                    </li>
+                @endif
+            </ul>
+            {{-- Edición comunitaria: verificados editan; moderadores envían a la papelera --}}
+            @include('community.partials.edit-actions', [
+                'canEdit' => auth()->user()?->can('update', $spot),
+                'editUrl' => route('spots.community.edit', $spot->id),
+                'editLabel' => 'Editar sector',
+                'canDelete' => auth()->user()?->can('delete', $spot),
+                'deleteUrl' => route('spots.community.destroy', $spot->id),
+                'deleteLabel' => 'Eliminar sector',
+                'deleteMessage' => 'El sector, sus zonas y sus vías dejarán de verse. Podrás restaurarlo desde la papelera de moderación.',
+                'reportType' => 'spot',
+                'reportId' => $spot->id,
+                'reportSubject' => 'Sector: ' . $spot->name,
+            ])
+        </header>
 
+        {{-- WebP 1600 px con versión liviana de 800 px (ImageUploader::storeCover); las fotos antiguas, una sola --}}
+        @php $cover = App\Support\ImageUploader::cover(App\Support\ImageUploader::SPOTS, $spot->image); @endphp
+        <img class="detail-photo detail-hero-photo" src="{{ $cover['src'] }}" srcset="{{ $cover['srcset'] }}"
+            sizes="(max-width: 1240px) 95vw, 1200px" width="1600" height="1200"
+            alt="Vista del sector {{ $spot->name }}" fetchpriority="high">
 
-    <div class="spot-info">
-        <div class="spot-data">
-            <p>Zonas: {{ $spot->zones()->count() }}</p>
-            @if ($spot->climbingType->name === 'Deportiva')
-                <p>Vías: {{ $totalRoutes }}</p>
-            @endif
-            @if ($spot->climbingType->name === 'Boulder')
-                <p> Boulders: {{ $totalBoulders }}</p>
-            @endif
-        </div>
-        <div class="spot-description">
-            {!! $spot->description !!}
-        </div>
-        <div class="location">
-            <a href="https://www.google.com/maps/dir/?api=1&destination={{$spot->latitude}},{{$spot->longitude}}" target="_blank" class="blue-button">Abrir Maps</a>
-        </div>
-        <div class="table-container">
-            <h2>Listado de Zonas</h2>
-            {{ $dataTable->table() }}
-        </div>
-        <div class="comments-container">
-            <h3>Comentarios</h3>
-            @foreach ($comments as $comment)
-                <div class="comment">
-                    <img src="{{ $comment->user->profile->avatar ? Storage::disk('s3')->url('summithorns/summithorns/images/profiles/avatars/' . $comment->user->profile->avatar) : asset('images/base/avatar-default.png') }}" alt="Avatar de {{ $comment->user->username }}">
-                    <div class="comment-content">
-                        <div class="comment-title">
-                            <a href="{{ route('profile.index', $comment->user->id) }}"><h4>{{ $comment->user->username }}</h4></a>
-                            <p>{{ $comment->created_at->format('d/m/Y') }}</p>
-                        </div>
-                        <p>{{ $comment->comment }}</p>
-                        <div class="comment-actions">
-                            <p data-comment-id="{{ $comment->id }}" class="reply-btn">Responder</p>
-                            @if ($comment->replies->isNotEmpty())
-                                <p data-comment-id="{{ $comment->id }}" class="show-replies">Respuestas({{ $comment->replies->count() }})<i class='bx bx-chevron-down' ></i></p>
-                            @endif
-                        </div>
-                        @if (Auth::check() && $comment->isOwnedBy(Auth::id()))
-                                <div class="edit-delete-comment">
-                                    {{-- <a href=""><p>Editar</p></a> --}}
-                                    <a class="delete-comment-btn" data-comment-id="{{ $comment->id }}" href="{{ route('comment.delete', $comment->id) }}"><p><i class='bx bx-trash bx-border'></i></p></a>
-                                </div>
-                        @endif
-                        <div class="comment-actions-content">
-                            @if ($comment->replies->isNotEmpty())
-                                <div class="reply-container" data-replies-container-id="{{ $comment->id }}">
-                                    @foreach ($comment->replies as $reply)
-                                        <div class="reply">
-                                            <img src="{{ $reply->user->profile->avatar ? Storage::disk('s3')->url('summithorns/summithorns/images/profiles/avatars/' . $reply->user->profile->avatar) : asset('images/base/avatar-default.png') }}" alt="Avatar de {{ $reply->user->username }}">
-                                            <div class="comment-content">
-                                                <div class="reply-comment-title">
-                                                    <a href="{{ route('profile.index', $reply->user->id) }}"><h5>{{ $reply->user->username }}</h5></a>
-                                                    <p>{{ $reply->created_at->format('d/m/Y') }}</p>
-                                                </div>
-                                                <p>{{ $reply->comment }}</p>
-                                                @if (Auth::check() && $reply->isOwnedBy(Auth::id()))
-                                                    <div class="edit-delete-comment">
-                                                        <a class="delete-reply-btn" data-reply-id="{{ $reply->id }}" href="{{ route('comment.delete', $reply->id) }}"><p><i class='bx bx-trash bx-border'></i></p></a>
-                                                    </div>
-                                                @endif
-                                            </div>
-                                        </div>
-                                    @endforeach
-                                </div>
-                            @endif
+        <div class="detail-layout">
+            <div class="detail-main">
+                @if (trim(strip_tags($spot->description ?? '')) !== '')
+                    <div class="prose">{!! $spot->description !!}</div>
+                @endif
 
-                            <div class="reply-form" data-reply-form-id="{{ $comment->id }}">
-                                @if (Auth::check())
-                                    <form action="{{ route('comment.store.reply', ['commentId' => $comment->id]) }}" method="POST" class="form beauty form">
-                                        @csrf
-                                        <textarea name="comment[content]" id="comment" rows="3" cols="6"></textarea>
-                                        <button type="submit" class="button yellow-button">Responder</button>
-                                    </form>
-                                @else
-                                    <div class="auth-container">
-                                        <p><a href="{{ route('login') }}?redirect={{ urlencode(url()->full()) }}">Inicia Sesión</a> para responder.</p>
-                                    </div>
-                                @endif
-                            </div>
-                        </div>
+                <section class="detail-section" aria-labelledby="zones-title">
+                    <div class="detail-section-head">
+                        <h2 class="detail-section-title" id="zones-title">Zonas <span class="comments-count">({{ $spot->zones->count() }})</span></h2>
+                        @can('create', App\Models\Zone::class)
+                            <a class="button-outline button-small" href="{{ route('zones.community.create', $spot->id) }}">
+                                <span class="material-symbols-rounded" aria-hidden="true">add</span>
+                                Agregar zona
+                            </a>
+                        @endcan
                     </div>
-                </div>
-            @endforeach
-            <div class="leave-comment">
-                <h4 for="comment">Deja un comentario</h4>
-                @if (Auth::check())
-                    <form action="{{ route('comment.store.spot', $spot) }}" method="POST" class="form beauty form">
-                        @csrf
-                        <textarea name="comment[content]" id="comment" rows="3" cols="6"></textarea>
-                        <button type="submit" class="button yellow-button">Comentar</button>
-                    </form>
-                @else
-                    <div class="auth-container">
-                        <p><a href="{{ route('login') }}?redirect={{ urlencode(url()->full()) }}">Inicia Sesión</a> para comentar.</p>
+                    @if ($spot->zones->isEmpty())
+                        <p class="detail-empty">Aún no hay zonas cargadas en este sector.</p>
+                    @else
+                        <ul class="zone-grid">
+                            @foreach ($spot->zones as $zone)
+                                @php
+                                    $zoneLines = collect([
+                                        $zone->climbing_routes_count ? $zone->climbing_routes_count . ' ' . ($zone->climbing_routes_count === 1 ? 'vía' : 'vías') : null,
+                                        $zone->boulders_count ? $zone->boulders_count . ' ' . ($zone->boulders_count === 1 ? 'boulder' : 'boulders') : null,
+                                    ])->filter()->join(' y ');
+                                @endphp
+                                {{-- Card clickeable entera (link estirado sobre la card) --}}
+                                <li class="zone-card">
+                                    {{-- Portada: la primera foto del topo (o la foto antigua si la zona aún no tiene topo) --}}
+                                    @if ($cover = $zone->coverUrl(thumb: true))
+                                        <img src="{{ $cover }}" alt="" loading="lazy">
+                                    @else
+                                        <span class="zone-card-placeholder material-symbols-rounded" aria-hidden="true">landscape</span>
+                                    @endif
+                                    <div class="zone-card-body">
+                                        <h3><a class="zone-card-link" href="{{ route('public.zone', ['spot' => $spot->id, 'zone' => $zone->id]) }}">{{ $zone->name }}</a></h3>
+                                        <p>{{ $zoneLines ?: 'Sin líneas cargadas aún' }}</p>
+                                    </div>
+                                    <span class="material-symbols-rounded zone-card-arrow" aria-hidden="true">chevron_right</span>
+                                </li>
+                            @endforeach
+                        </ul>
+                    @endif
+                </section>
+
+                @include('community.partials.last-edit')
+
+                @include('partials.comments', ['comments' => $comments, 'storeRoute' => route('comment.store.spot', $spot)])
+            </div>
+
+            {{-- Datos prácticos: aside sticky en escritorio; en móvil va debajo de la foto (orden de la grilla) --}}
+            <aside class="detail-aside" aria-label="Datos del sector">
+                <dl class="detail-stats">
+                    <div>
+                        <dt>Zonas</dt>
+                        <dd>{{ $spot->zones->count() }}</dd>
+                    </div>
+                    @foreach ($climbStats as $label => $total)
+                        <div>
+                            <dt>{{ $label }}</dt>
+                            <dd>{{ $total }}</dd>
+                        </div>
+                    @endforeach
+                </dl>
+
+                {{-- Rango de grados en el sistema preferido del usuario (Spot::gradeRangesFor), como en las cards --}}
+                @if ($gradeRanges)
+                    <div class="detail-grades">
+                        <p class="detail-aside-label">Grados</p>
+                        <ul>
+                            @foreach ($gradeRanges as $discipline => $range)
+                                <li><span>{{ $disciplineLabels[$discipline] ?? '' }}</span> {{ $range }}</li>
+                            @endforeach
+                        </ul>
                     </div>
                 @endif
-            </div>
+
+                @if ($access)
+                    <div class="detail-access">
+                        <p class="detail-aside-label">Cómo se llega</p>
+                        <ul>
+                            @foreach ($access as $icon => $label)
+                                <li>
+                                    <span class="material-symbols-rounded" aria-hidden="true">{{ $icon }}</span>
+                                    {{ $label }}
+                                </li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+
+                <a class="button-primary detail-directions" href="{{ $mapsUrl }}" target="_blank" rel="noopener">
+                    <span class="material-symbols-rounded" aria-hidden="true">directions</span>
+                    Cómo llegar
+                    <span class="sr-only">(abre Google Maps)</span>
+                </a>
+            </aside>
+        </div>
+
+        <div class="detail-footer">
+            <a href="{{ route('public.spots') }}" class="button-outline">Ver todos los sectores</a>
         </div>
     </div>
-
-
-    <div class="alinear-derecha spot-button">
-        <a href="{{route('public.spots')}}" class="blue-button">Ver todos los spots</a>
-    </div>
-</main>
-{{ $dataTable->scripts(attributes: ['type' => 'module']) }}
+</div>
 @endsection

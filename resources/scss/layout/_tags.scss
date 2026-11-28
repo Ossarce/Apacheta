@@ -1,0 +1,196 @@
+@use '../base/variables' as v;
+
+// Etiquetas del blog: campo con chips + sugerencias (blog/form, initTagInput en app.js), chips de solo
+// lectura (blog/mine) y el aviso de posibles duplicadas del panel (admin/tags).
+
+.tag-chip-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .6rem;
+}
+
+.tag-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: .2rem;
+    min-height: 3.2rem;
+    padding: .2rem .4rem .2rem 1.2rem;
+    font-size: 1.4rem;
+    font-weight: v.$bold;
+    color: var(--color-active-text);
+    background-color: var(--color-active-bg);
+    border-radius: v.$radio-pill;
+    overflow-wrap: anywhere;
+
+    &--static {
+        min-height: 0;
+        padding: .3rem 1.1rem;
+        font-size: 1.2rem;
+    }
+}
+
+.tag-chip-remove {
+    display: inline-grid;
+    place-items: center;
+    width: 2.8rem;
+    height: 2.8rem;
+    padding: 0;
+    color: inherit;
+    background: none;
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+
+    .material-symbols-rounded {
+        font-size: 1.8rem;
+    }
+    &:hover {
+        background-color: var(--color-surface-2);
+    }
+    &:focus-visible {
+        outline: 2px solid var(--color-accent);
+        outline-offset: 1px;
+    }
+}
+
+.tag-input {
+    position: relative;
+
+    // Con JS: chips + input dentro de un recuadro que imita a los inputs de .field
+    &.is-enhanced .tag-input-control {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .6rem;
+        align-items: center;
+        min-height: 4.6rem;
+        padding: .6rem;
+        background-color: var(--color-page);
+        border: 1.5px solid var(--color-border);
+        border-radius: 1rem;
+        cursor: text;
+        transition: border-color .2s v.$ease-out;
+
+        &:hover {
+            border-color: var(--color-text-muted);
+        }
+        &:focus-within {
+            border-color: var(--color-accent);
+            outline: 2px solid var(--color-accent);
+            outline-offset: 1px;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            transition: none;
+        }
+
+        input {
+            flex: 1 1 14rem;
+            min-width: 0;
+            min-height: 3.2rem;
+            padding: .2rem .8rem;
+            border: 0;
+            outline: none;
+
+            &:focus-visible {
+                outline: none;
+            }
+        }
+    }
+
+    &.is-enhanced:has([aria-invalid="true"]) .tag-input-control {
+        border-color: var(--color-danger-text);
+    }
+}
+
+.tag-input-chips {
+    display: contents;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.tag-input-listbox {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    z-index: 20;
+    max-height: 28rem;
+    margin: .4rem 0 0;
+    padding: .6rem;
+    overflow-y: auto;
+    list-style: none;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 1rem;
+    box-shadow: var(--shadow-card-hover);
+}
+
+.tag-option {
+    display: flex;
+    gap: 1.2rem;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 4.4rem;
+    padding: .8rem 1.2rem;
+    font-size: 1.5rem;
+    color: var(--color-text);
+    border-radius: .8rem;
+    cursor: pointer;
+
+    &:hover,
+    &[aria-selected="true"] {
+        background-color: var(--color-surface-2);
+    }
+    &[aria-selected="true"] {
+        box-shadow: inset 3px 0 0 var(--color-accent);
+    }
+
+    &--similar .tag-option-text {
+        font-style: italic;
+        color: var(--color-active-text);
+    }
+    &--create .tag-option-text {
+        font-weight: v.$bold;
+    }
+}
+
+.tag-option-text {
+    overflow-wrap: anywhere;
+}
+
+.tag-option-count {
+    flex-shrink: 0;
+    font-size: 1.3rem;
+    color: var(--color-text-muted);
+}
+
+// Panel: "¿Igual a «x»? Fusionar en «x»" bajo el nombre de la etiqueta
+.tag-twin {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .2rem .8rem;
+    align-items: baseline;
+    margin-top: .6rem;
+
+    .panel-table-sub {
+        display: inline;
+    }
+}
+
+.tag-twin-button {
+    padding: 0;
+    font-family: v.$fuente_principal;
+    font-size: 1.3rem;
+    font-weight: v.$bold;
+    color: var(--color-active-text);
+    text-decoration: underline;
+    text-underline-offset: .3rem;
+    background: none;
+    border: 0;
+    cursor: pointer;
+
+    &:focus-visible {
+        outline: 2px solid var(--color-accent);
+        outline-offset: 2px;
+    }
+}

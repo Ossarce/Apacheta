@@ -1,152 +1,357 @@
-@use "sass:color";
 @use '../base/variables' as v;
 @use '../base/mixins' as m;
 
-.profile-container {
-    padding: 1rem;
-    display: flex;
-    justify-content: center;
-    height: 100%;
-    background-color: color.scale($color: v.$gris, $lightness: -5%);
-    border: .1rem solid color.scale($color: v.$gris, $lightness: -10%);
-    border-radius: 1rem;
-    h3 {
-        margin: 1rem 1.5rem;
-        font-size: 2.5rem;
-        font-weight: 400;
-        line-height: 3.5rem;
-        color: v.$negro;
-    }
-    p {
-        margin: 0;
-        font-size: inherit;
-    }
-    @include m.tablet {
-        margin-top: auto;
-        justify-content: space-evenly;
-        h3 {
-            font-size: 3.4rem;
-            margin-bottom: 2rem;
-        }
-        p {
-            font-size: 2rem;
-        }
-    }
-}
-.socials-container {
-    display: flex;
-    justify-content: space-evenly;
-    line-height: 2rem;
-    // border: .1rem solid black;
-    .socials {
-        margin: 0 .5rem;
-        width: 4rem;
-    }
-}
-
-.profile-pic {
-    width: 16rem;
-    height: 16rem;
-    border-radius: .5rem;
+// Perfil público (profile/index.blade.php): tarjeta con modo vista (partials/card-view) y modo
+// edición (partials/edit-form) que se alternan en el mismo lugar; favoritos debajo.
+// Debajo de la tarjeta, una banda con las entradas del usuario (partial del blog).
+.profile-card {
+    max-width: 96rem;
     margin: 0 auto;
+    padding: 2.4rem;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 1.6rem;
+    box-shadow: var(--shadow-card);
+
     @include m.tablet {
-        width: 20rem;
-        height: 20rem;
+        padding: 4rem;
     }
 }
 
-.profile-column {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
+.profile-view {
+    display: grid;
+    gap: 2.4rem;
     text-align: center;
-    h4 {
-        color: v.$negro;
-        font-size: 2rem;
+
+    @include m.tablet {
+        grid-template-columns: auto 1fr;
+        column-gap: 4rem;
+        text-align: left;
+    }
+}
+
+// La grilla pisa al atributo hidden: se fuerza
+.profile-view[hidden],
+.profile-edit[hidden] {
+    display: none;
+}
+
+.profile-avatar {
+    width: 12rem;
+    height: 12rem;
+    margin: 0 auto;
+    object-fit: cover;
+    border: 1px solid var(--color-border);
+    border-radius: 50%;
+
+    @include m.tablet {
+        width: 16rem;
+        height: 16rem;
         margin: 0;
     }
-    // border: .1rem solid black;
-
-    .social-count {
-        p {
-            font-size: 1.8rem;
-            margin: .5rem;
-        }
-    }
 }
 
-.profile-content {
-    // border: .1rem solid black;
-    margin: .5rem;
-    a p {
-        font-size: 1.5rem;
-        color: v.$negro;
-    }
-    &.bio {
-        p {
-            text-align: left;
-            font-size: 1.4rem;
-            margin: 0 1rem 1rem 1rem;
-            padding: 0 .5rem .5rem .5rem;
-        }
-    }
+.profile-info {
+    min-width: 0;
+}
+
+.profile-name {
+    margin: 0;
+    text-align: inherit; // el h1 global viene centrado; sigue a la tarjeta (centro en móvil, izquierda desde tablet)
+    font-size: 2.8rem;
+    font-weight: v.$bold;
+    line-height: 1.2;
+    color: var(--color-text);
     @include m.tablet {
-        a p {
-            font-size: 1.8rem;
-        }
-        &.bio p {
-            font-size: 1.7rem;
-        }
-        &.socials-container {
-            margin-top: 2rem;
-            }
+        font-size: 3.2rem;
     }
 }
 
-.fav-border {
-    border-right: .1rem solid v.$lblue;
-    // align-self: normal;
-    li a {
-        color: v.$negro;
-    }
-    @include m.tablet {
-        border: none;
-    }
-}
-
-.timeline {
+.profile-meta {
     display: flex;
-    justify-content: space-evenly;
-}
-
-.filler-card {
-    margin: 1rem;
-    img {
-        border-radius: 1rem;
-        height: 20rem;
-    }
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: .4rem 1.6rem;
+    margin: .6rem 0 0;
+    font-size: 1.5rem;
+    color: var(--color-text-muted);
     @include m.tablet {
-        display: none;
+        justify-content: flex-start;
     }
 }
 
-.user-panel {
+.profile-location {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    .material-symbols-rounded {
+        font-size: 1.8rem;
+    }
+}
+
+.profile-bio {
+    max-width: 62ch;
+    margin: 1.6rem auto 0;
+    font-size: 1.6rem;
+    line-height: 1.6;
+    color: var(--color-text);
+    white-space: pre-line; // respeta los saltos de línea de la bio
+    @include m.tablet {
+        margin-left: 0;
+    }
+    &.is-empty {
+        color: var(--color-text-muted);
+    }
+}
+
+.profile-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: .8rem;
+    margin-top: 2rem;
+    @include m.tablet {
+        justify-content: flex-start;
+    }
+}
+
+// Píldora outline chica: sitio web y redes
+.profile-link {
+    display: inline-flex;
+    align-items: center;
+    gap: .6rem;
+    min-height: 4rem;
+    padding: .6rem 1.4rem;
+    font-size: 1.4rem;
+    font-weight: v.$bold;
+    color: var(--color-text);
+    border: 1.5px solid var(--color-border);
+    border-radius: v.$radio-pill;
+    transition: background-color .2s v.$ease-out, color .2s v.$ease-out;
+
+    .material-symbols-rounded {
+        font-size: 1.9rem;
+    }
+    // Logos de Instagram/Facebook (SVG en línea, toman el color del texto)
+    .profile-link-logo {
+        width: 1.7rem;
+        height: 1.7rem;
+        flex-shrink: 0;
+    }
+    &:hover {
+        color: var(--color-active-text);
+        background-color: var(--color-active-bg);
+    }
+    &:focus-visible {
+        outline: 2px solid var(--color-accent);
+        outline-offset: 2px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+    }
+}
+
+.profile-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 2.4rem;
+    @include m.tablet {
+        justify-content: flex-start;
+    }
+}
+
+// Favoritos: todo el ancho de la tarjeta, bajo un separador
+.profile-favorites {
+    margin-top: 2.4rem;
+    padding-top: 2.4rem;
+    text-align: center; // como el resto de la tarjeta: centro en móvil, izquierda desde tablet
+    border-top: 1px solid var(--color-border);
+    @include m.tablet {
+        text-align: left;
+    }
+
+    h2 {
+        margin: 0 0 1.2rem;
+        text-align: inherit; // ídem: el h2 global viene centrado
+        font-size: 1.8rem;
+        font-weight: v.$bold;
+        color: var(--color-text);
+    }
+
+    ul {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: .8rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        @include m.tablet {
+            justify-content: flex-start;
+        }
+    }
+
+    a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 4rem;
+        padding: .6rem 1.6rem;
+        font-size: 1.4rem;
+        font-weight: v.$bold;
+        color: var(--color-text);
+        background-color: var(--color-surface-2);
+        border-radius: v.$radio-pill;
+        transition: background-color .2s v.$ease-out, color .2s v.$ease-out;
+
+        &:hover {
+            color: var(--color-active-text);
+            background-color: var(--color-active-bg);
+        }
+        &:focus-visible {
+            outline: 2px solid var(--color-accent);
+            outline-offset: 2px;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            transition: none;
+        }
+    }
+}
+
+.profile-empty {
+    margin: 0;
+    font-size: 1.5rem;
+    color: var(--color-text-muted);
+}
+
+// Avatar del sidebar del admin (layouts/admin.blade.php): sin migrar
+
+// Modo edición (partials/edit-form): columna del avatar + campos
+.profile-edit {
+    display: grid;
+    gap: 2.4rem;
+
+    @include m.tablet {
+        grid-template-columns: 16rem 1fr;
+        column-gap: 4rem;
+        align-items: start;
+    }
+
+    .form-alert {
+        @include m.tablet {
+            grid-column: 1 / -1;
+        }
+    }
+}
+
+.profile-edit-title {
+    margin: 0;
+    font-size: 2.4rem;
+    font-weight: v.$bold;
+    color: var(--color-text);
+    @include m.tablet {
+        grid-column: 1 / -1;
+    }
+}
+
+.profile-edit-avatar {
+    align-items: center;
+    text-align: center;
+
+    .profile-avatar {
+        margin: 0 auto .8rem;
+    }
+}
+
+.profile-avatar-button {
+    display: inline-flex;
+    align-items: center;
+    gap: .6rem;
+    cursor: pointer;
+
+    .material-symbols-rounded {
+        font-size: 2rem;
+    }
+}
+
+// El input de archivo es sr-only: el foco se muestra en su botón (label)
+.profile-edit-avatar input[type="file"]:focus-visible + .profile-avatar-button {
+    outline: 2px solid var(--color-accent);
+    outline-offset: .3rem;
+}
+
+.profile-edit-fields {
     display: flex;
     flex-direction: column;
+    gap: 1.6rem;
+    min-width: 0;
+}
+
+.profile-edit-row {
+    display: grid;
+    gap: 1.6rem;
+    @include m.tablet {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+.profile-edit-grades {
+    display: flex;
+    flex-direction: column;
+    gap: .8rem;
+    min-width: 0;
+    margin: .8rem 0 0;
+    padding: 1.6rem 0 0;
+    border: 0;
+    border-top: 1px solid var(--color-border);
+
+    legend {
+        float: left; // así el borde superior del fieldset queda sobre la leyenda
+        width: 100%;
+        padding: 0;
+        font-size: 1.5rem;
+        font-weight: v.$bold;
+        color: var(--color-text);
+    }
+    .field-hint {
+        margin: 0;
+    }
+}
+
+.profile-bio-count {
+    margin-top: .4rem;
+    text-align: right;
+}
+
+// Ayudas bajo un campo: formato del avatar, contador de la bio
+.field-hint {
+    margin: 0;
+    font-size: 1.3rem;
+    color: var(--color-text-muted);
+}
+
+.profile-edit-actions {
+    display: flex;
+    flex-direction: column-reverse; // en móvil, Guardar arriba (más a mano) y Cancelar debajo
+    gap: 1rem;
+    margin-top: .8rem;
+
+    .button-primary,
+    .button-outline {
+        text-align: center;
+    }
+    .button-primary {
+        font-family: v.$fuente_principal;
+        cursor: pointer;
+        &:disabled {
+            opacity: .7;
+            cursor: progress;
+        }
+    }
+
     @include m.tablet {
         flex-direction: row;
+        justify-content: flex-end;
     }
-}
-
-
-.avatar-edit {
-    width: 15rem;
-    padding: 1rem;
-    border-radius: 2rem;
-}
-
-.edit-container {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
 }

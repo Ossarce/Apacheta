@@ -1,20 +1,49 @@
 @use '../base/variables' as v;
 @use '../base/mixins' as m;
+@use '../base/theme' as t;
 
 .header {
-    background-color: v.$negro;
+    position: relative;
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-bar);
     padding: 1rem 0;
+    transition:
+        background-color .35s v.$ease-out,
+        box-shadow .35s v.$ease-out,
+        padding .35s v.$ease-out,
+        height .3s ease-in,
+        min-height .3s ease-in-out;
     &.inicio {
-        background-image: url("/public/images/base/header.webp");
-        background-position: center center;
-        background-size: cover;
-        transition: height .3s ease-in;
-        @include m.tablet {
-            min-height: 20rem;
-        }
-        .contenido-header {
-            @include m.tablet {
-                min-height: 20rem; /* Adjust min-height for tablet */
+        // Arriba del todo: la barra flota sobre la foto del hero (.home-hero), con tokens de
+        // "texto claro sobre imagen". Fuera del flujo, así el hero empieza en el borde superior;
+        // al bajar pasa a ser la barra fija opaca de siempre (.sticky).
+        &:not(.sticky) {
+            @include t.tokens-oscuros;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 98;
+            width: 100%;
+            --color-text: #fffcfa;
+            --color-border: rgba(255, 252, 250, .45);
+            background-color: transparent;
+            // Velo superior para que la navegación se lea sobre cualquier parte de la foto
+            background-image: linear-gradient(to bottom, rgba(26, 28, 24, .6) 0%, rgba(26, 28, 24, 0) 100%);
+            box-shadow: none;
+
+            // Móvil: el menú desplegado deja ver la foto detrás
+            @media (max-width: #{v.$tablet - 1px}) {
+                --color-surface: rgba(26, 28, 24, .55);
+                --color-surface-2: rgba(255, 252, 250, .14);
+                --color-border: rgba(255, 252, 250, .28);
+                --color-active-bg: rgba(179, 201, 140, .22);
+                .nav-bar {
+                    -webkit-backdrop-filter: blur(6px);
+                    backdrop-filter: blur(6px);
+                }
+                .nav-bar > a {
+                    text-shadow: 0 .1rem .6rem rgba(26, 28, 24, .6);
+                }
             }
         }
     }
@@ -23,19 +52,6 @@
         flex-direction: column;
         justify-content: space-between;
         transition: height .3s ease-in;
-        h2 {
-            color: v.$blanco;
-            text-align: center;
-            font-weight: v.$bold;
-            max-width: 50rem;
-            font-size: 1.5rem;
-            margin: .5rem auto;
-            transition: font-size .3s ease-in;
-            @include m.tablet {
-                font-size: 2.5rem;
-                margin: 10rem auto 0 auto; /* Adjust margin for tablet */
-            }
-        }
     }
     &.sticky {
         position: fixed;
@@ -45,35 +61,12 @@
         z-index: 98;
         min-height: unset;
         height: auto;
-        box-shadow: 0 .5rem .5rem v.$dnegro;
-        background-color: v.$tnegro;
-
-        transition: min-height 0.3s ease-in-out; // Mover aquí
-
-        @include m.tablet {
-            .contenido-header h2 {
-                font-size: 1.8rem;
-                margin: 0 auto 10rem auto;
-            }
-        }
-
-        &.inicio {
-            @include m.tablet {
-                height: 9rem;
-                box-shadow: 0 .5rem .5rem v.$dnegro;
-            }
-        }
+        padding: .8rem 0;
 
         .contenido-header.sticky-header {
             @include m.tablet {
                 min-height: unset;
                 height: auto;
-                h2 {
-                    font-size: 1.8rem;
-                    margin: 0 auto 10rem auto;
-                    position: absolute;
-                    top: 6rem;
-                }
             }
         }
     }

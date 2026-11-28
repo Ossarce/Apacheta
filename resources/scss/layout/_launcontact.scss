@@ -1,24 +1,53 @@
 @use '../base/variables' as v;
+@use '../base/mixins' as m;
 
-.launchment-contact {
-    background-image: url('/public/images/base/encuentra.webp');
-    background-position: center center;
+// Banda con foto y llamado a la acción ("¿Conoces un sector que no está en el mapa?"), centrada.
+// El texto va siempre sobre la foto oscurecida, por eso usa colores fijos claros en ambos temas.
+.cta-band {
+    padding: 6.4rem 0;
+    // Velo de basalto uniforme, un poco más denso al centro donde va el texto
+    background-image:
+        radial-gradient(ellipse at center, rgba(26, 28, 24, .55) 0%, rgba(26, 28, 24, 0) 70%),
+        linear-gradient(rgba(26, 28, 24, .6), rgba(26, 28, 24, .6)),
+        url('/images/base/nosotros.webp'); // de public/, sin pasar por Vite (no se duplica en build/)
+    background-position: center, center, center 40%;
     background-size: cover;
-    padding: 2rem 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
+    @include m.desktop {
+        padding: 8rem 0;
+    }
+}
 
+.cta-band-content {
+    max-width: 60rem;
+    margin: 0 auto;
+    text-align: center;
     h2 {
+        margin: 0 0 1.2rem;
         font-size: 3rem;
-        font-weight: 900;
-        color: v.$lblue;
-        margin: 1rem .8rem;
+        font-weight: v.$bold;
+        line-height: 1.2;
+        color: #fffcfa;
+        // Centrado como el resto de la banda (justificado abría ríos entre palabras)
+        text-wrap: balance;
+        @include m.desktop {
+            font-size: 4rem;
+        }
     }
     p {
-        font-size: 1.8rem;
-        color: v.$blanco;
-        padding: 1rem;
-        margin: .5rem;
+        margin: 0 auto 2.4rem;
+        max-width: 48rem;
+        font-size: 1.7rem;
+        line-height: 1.5;
+        color: #ece8dc;
+        text-wrap: pretty;
     }
+}
+
+// Invitado: "Crear cuenta" + "Ya tengo cuenta" en una fila (se apilan si no caben)
+.cta-band-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 1.2rem 2.4rem;
 }

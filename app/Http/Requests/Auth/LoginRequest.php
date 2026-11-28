@@ -19,6 +19,12 @@ class LoginRequest extends FormRequest
         return true;
     }
 
+    // Correo en minúscula: en Postgres la comparación distingue mayúsculas (A@x.cl ≠ a@x.cl)
+    protected function prepareForValidation(): void
+    {
+        $this->merge(['email' => Str::lower((string) $this->input('email'))]);
+    }
+
     /**
      * Get the validation rules that apply to the request.
      *
@@ -44,8 +50,9 @@ class LoginRequest extends FormRequest
         if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
             RateLimiter::hit($this->throttleKey());
 
+            // Clave 'auth': se muestra como alerta del formulario, no bajo el correo
             throw ValidationException::withMessages([
-                'email' => trans('auth.failed'),
+                'auth' => trans('auth.failed'),
             ]);
         }
 
@@ -68,7 +75,7 @@ class LoginRequest extends FormRequest
         $seconds = RateLimiter::availableIn($this->throttleKey());
 
         throw ValidationException::withMessages([
-            'email' => trans('auth.throttle', [
+            'auth' => trans('auth.throttle', [
                 'seconds' => $seconds,
                 'minutes' => ceil($seconds / 60),
             ]),

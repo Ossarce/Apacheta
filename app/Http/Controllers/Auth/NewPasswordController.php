@@ -29,6 +29,9 @@ class NewPasswordController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
+        // Correo en minúscula: en Postgres la comparación distingue mayúsculas (A@x.cl ≠ a@x.cl)
+        $request->merge(['email' => Str::lower((string) $request->input('email'))]);
+
         $request->validate([
             'token' => ['required'],
             'email' => ['required', 'email'],
@@ -54,11 +57,10 @@ class NewPasswordController extends Controller
         // the application's home authenticated view. If there is an error we can
         // redirect them back to where they came from with their error message.
         if($status == Password::PASSWORD_RESET) {
-            notyf()->ripple(false)->success('Contraseña cambiada con exito!');
-            return redirect()->route('login');
+            return redirect()->route('login')->with('status', '¡Listo! Tu contraseña fue cambiada. Ya puedes iniciar sesión.');
         }
 
         return back()->withInput($request->only('email'))
-                        ->withErrors(['email' => __($status)]);
+                        ->withErrors(['auth' => __($status)]);
     }
 }

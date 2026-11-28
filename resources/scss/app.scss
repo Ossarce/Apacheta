@@ -1,6 +1,7 @@
 // Base
 @use 'base/normalize';
 @use 'base/variables';
+@use 'base/theme';
 @use 'base/mixins';
 @use 'base/globals';
 @use 'base/utils';
@@ -8,6 +9,7 @@
 // Layout
 @use 'layout/header';
 @use 'layout/nav';
+@use 'layout/home';
 @use 'layout/footer';
 @use 'layout/icons';
 @use 'layout/launcontact';
@@ -16,14 +18,18 @@
 @use 'layout/blog';
 @use 'layout/pagination';
 @use 'layout/us';
-@use 'layout/contact';
-@use 'layout/auth';
+@use 'layout/form-card';
 @use 'layout/profile';
-@use 'layout/datatables';
+@use 'layout/detail';
 @use 'layout/zone';
+@use 'layout/topo';
+@use 'layout/grades';
 @use 'layout/forms';
 @use 'layout/comments';
-
-// Admin Layout
-@use 'layout/admin/sidebar';
-@use 'layout/admin/admin';
+@use 'layout/errors';
+@use 'layout/dialog';
+@use 'layout/community';
+@use 'layout/moderation';
+@use 'layout/panel';
+@use 'layout/tags';
+@use 'layout/toasts';

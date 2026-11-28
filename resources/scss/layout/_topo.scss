@@ -1,0 +1,896 @@
+@use '../base/variables' as v;
+@use '../base/mixins' as m;
+
+// Topo interactivo de una zona (partials/topo): foto limpia + líneas SVG por vía/boulder.
+// Colores: tokens --topo-* de base/_theme (no la rampa verde de --grade-*, que sobre roca y vegetación
+// no se leería). Van sobre la foto, iguales en claro y oscuro, y siempre con un borde oscuro (casing).
+
+.topo {
+    --topo-max-width: min(100%, calc(70svh * var(--topo-ratio, 1.5)));
+
+    // Los números y marcas se dibujan a escala de la foto (1 % del lado mayor): en un teléfono quedarían de ~9 px.
+    // En pantallas angostas se agrandan sobre su propio centro (sin moverse de la línea) para leerlos en la roca.
+    --topo-mark-scale: 1;
+
+    margin: 0;
+
+    @media (max-width: 479.98px) {
+        --topo-mark-scale: 2.2;
+    }
+
+    @media (min-width: 480px) and (max-width: 767.98px) {
+        --topo-mark-scale: 1.6;
+    }
+}
+
+.topo-label,
+.topo-marker,
+.topo-marker-text {
+    transform-box: fill-box;
+    transform-origin: center;
+    transform: scale(var(--topo-mark-scale));
+}
+
+.topos {
+    display: grid;
+    gap: 2.4rem;
+}
+
+.topo-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+// Zona pública: foto (img con srcset) y SVG de líneas superpuesto, con la misma proporción
+.topo-frame {
+    position: relative;
+    // Alto máximo de 70svh sin recortar (las líneas necesitan la foto completa): una foto vertical se angosta y
+    // se centra en vez de ocupar varias pantallas. --topo-ratio = ancho / alto, en el <figure> (partials/topo)
+    max-width: var(--topo-max-width);
+    margin-inline: auto;
+    overflow: hidden;
+    background-color: var(--color-surface-2);
+    border-radius: 1.6rem;
+    box-shadow: var(--shadow-card);
+}
+
+.topo-photo {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.topo-overlay {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+}
+
+.topo-caption {
+    margin-top: .8rem;
+    font-size: 1.4rem;
+    color: var(--color-text-muted);
+}
+
+// Banda de dificultad → color (líneas, números y leyenda)
+:is(.topo-line, .topo-label, .topo-legend-item) {
+    --topo-color: var(--topo-none);
+
+    &.is-easy { --topo-color: var(--topo-easy); }
+    &.is-medium { --topo-color: var(--topo-medium); }
+    &.is-hard { --topo-color: var(--topo-hard); }
+    &.is-elite { --topo-color: var(--topo-elite); }
+}
+
+// --- Líneas ---
+.topo-line {
+    cursor: pointer;
+    outline: none;
+
+
+    path,
+    circle {
+        vector-effect: non-scaling-stroke;
+    }
+}
+
+// Zona táctil: trazo ancho e invisible sobre toda la línea
+.topo-hit {
+    fill: none;
+    stroke: transparent;
+    stroke-width: 22px;
+    pointer-events: stroke;
+}
+
+.topo-casing,
+.topo-stroke {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    pointer-events: none;
+    transition: stroke-width .15s ease, opacity .15s ease;
+}
+
+.topo-casing {
+    stroke: var(--topo-casing);
+    stroke-width: 6px;
+}
+
+.topo-stroke {
+    stroke: var(--topo-color);
+    stroke-width: 3px;
+    stroke-dasharray: 10 6;
+}
+
+// Tramo oculto (pasa por detrás de un bloque o arbusto): punteado fino y más tenue
+.topo-casing.is-hidden {
+    stroke-width: 4px;
+    opacity: .6;
+}
+.topo-stroke.is-hidden {
+    stroke-width: 2px;
+    stroke-dasharray: 2 6;
+}
+
+.topo-marker {
+    fill: none;
+    stroke: var(--topo-color);
+    stroke-width: 3px;
+    stroke-linecap: round;
+    paint-order: stroke;
+    filter: drop-shadow(0 0 1.5px var(--topo-casing));
+    pointer-events: none;
+
+    &.is-filled {
+        fill: var(--topo-color);
+        stroke: var(--topo-casing);
+        stroke-width: 1.5px;
+    }
+}
+
+.topo-marker-text {
+    font-weight: v.$bold;
+    fill: var(--topo-color);
+    stroke: var(--topo-casing);
+    stroke-width: 3px;
+    paint-order: stroke;
+    text-anchor: middle;
+    dominant-baseline: central;
+    pointer-events: none;
+}
+
+// --- Números ---
+.topo-label {
+
+    circle {
+        fill: var(--topo-casing);
+        stroke: var(--topo-color);
+        stroke-width: 2px;
+        vector-effect: non-scaling-stroke;
+        transition: transform .15s ease;
+    }
+
+    text {
+        font-weight: v.$bold;
+        fill: var(--topo-ink);
+        text-anchor: middle;
+        dominant-baseline: central;
+        pointer-events: none;
+    }
+}
+
+// --- Leyenda (partials/topo-legend) ---
+// La muestra va sobre basalto fijo (como sobre la foto) para que el blanco de "Fácil" se vea en el tema claro
+.topo-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .8rem 1.6rem;
+    margin-top: 1.2rem;
+    font-size: 1.3rem;
+    color: var(--color-text-muted);
+}
+
+.topo-legend-title {
+    margin: 0;
+}
+
+.topo-legend-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .6rem 1.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.topo-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: .6rem;
+    color: var(--color-text);
+}
+
+.topo-legend-swatch {
+    width: 3.6rem;
+    height: 1.6rem;
+    padding: .3rem .4rem;
+    background-color: var(--topo-backdrop);
+    border-radius: .4rem;
+
+    path {
+        vector-effect: non-scaling-stroke;
+    }
+}
+
+// --- Estados: resaltada (hover/foco/activa) y atenuada (filtros o otra línea activa) ---
+.topo-line:is(:hover, :focus-visible, .is-active) {
+    .topo-stroke { stroke-width: 5px; }
+    .topo-casing { stroke-width: 9px; }
+    .topo-stroke.is-hidden { stroke-width: 3px; }
+}
+
+.topo-line:focus-visible .topo-casing {
+    stroke: var(--topo-ink);
+}
+
+.topo-label.is-active circle,
+.topo-label:hover circle {
+    fill: var(--topo-color);
+}
+.topo-label.is-active text,
+.topo-label:hover text {
+    fill: var(--topo-casing);
+}
+
+.topo-line.is-dimmed,
+.topo-label.is-dimmed {
+    opacity: .25;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .topo-casing,
+    .topo-stroke,
+    .topo-label circle {
+        transition: none;
+    }
+}
+
+// =====================================================================
+// Editor del topo (community/topo-editor, resources/js/topo/editor.js)
+// =====================================================================
+
+.topo-editor-header {
+    margin-bottom: 2rem;
+
+    .detail-title {
+        text-align: left;
+    }
+}
+
+.topo-editor-lead {
+    max-width: 72ch;
+    margin: .8rem 0 0;
+    color: var(--color-text-muted);
+}
+
+.topo-editor {
+    display: grid;
+    gap: 2rem;
+
+    &[hidden] {
+        display: none;
+    }
+
+    @include m.desktop {
+        grid-template-columns: minmax(0, 1fr) 38rem;
+        align-items: start;
+    }
+}
+
+.topo-editor-stage {
+    display: grid;
+    gap: 1rem;
+    min-width: 0;
+}
+
+.topo-editor-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .4rem;
+}
+
+.topo-tool {
+    display: inline-grid;
+    place-items: center;
+    width: 4.4rem;
+    height: 4.4rem;
+    color: var(--color-text);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 50%;
+    cursor: pointer;
+    transition: background-color .15s ease, color .15s ease;
+
+    &:hover:not(:disabled) {
+        color: var(--color-active-text);
+        background-color: var(--color-active-bg);
+    }
+
+    &:disabled {
+        opacity: .45;
+        cursor: default;
+    }
+
+    .material-symbols-rounded {
+        font-size: 2.2rem;
+    }
+}
+
+.topo-toolbar-sep {
+    width: 1px;
+    height: 2.4rem;
+    margin: 0 .4rem;
+    background-color: var(--color-border);
+}
+
+// El lienzo captura todos los gestos (zoom con dos dedos, arrastre de puntos): sin scroll del navegador encima
+.topo-editor-canvas {
+    overflow: hidden;
+    // Al volver a la foto desde la lista (móvil), que el header fijo no la tape
+    scroll-margin-top: 9rem;
+    border-radius: 1.6rem;
+    box-shadow: var(--shadow-card);
+
+    .topo-svg {
+        max-height: 75vh;
+        background-color: var(--color-surface-2);
+        border-radius: 0;
+        box-shadow: none;
+        cursor: crosshair;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+    }
+
+    // Barra espaciadora mantenida / arrastrando la foto: mano en vez de cruz
+    &.can-pan .topo-svg,
+    &.can-pan .topo-svg * {
+        cursor: grab;
+    }
+
+    &.is-panning .topo-svg,
+    &.is-panning .topo-svg * {
+        cursor: grabbing;
+    }
+}
+
+.topo-line.is-muted,
+.topo-label.is-muted {
+    opacity: .5;
+}
+
+.topo-label.is-draggable {
+    cursor: move;
+}
+
+.topo-handle-hit {
+    fill: transparent;
+    cursor: grab;
+}
+
+.topo-handle {
+    pointer-events: none;
+    fill: var(--topo-ink);
+    stroke: var(--topo-casing);
+    stroke-width: 2px;
+    vector-effect: non-scaling-stroke;
+    cursor: grab;
+
+    &.is-first {
+        fill: var(--topo-medium);
+    }
+
+    &.is-selected {
+        fill: var(--color-accent);
+        stroke: var(--topo-ink);
+        stroke-width: 3px;
+    }
+
+}
+
+.topo-handle-hit:active {
+    cursor: grabbing;
+}
+
+.topo-editor-hint {
+    min-height: 2.4rem;
+    margin: 0;
+    font-size: 1.4rem;
+    color: var(--color-text-muted);
+}
+
+// --- Panel lateral ---
+.topo-editor-side {
+    display: grid;
+    gap: 1.6rem;
+    min-width: 0;
+}
+
+.topo-panel {
+    display: grid;
+    // minmax(0, 1fr): sin esto, un <input> (ancho mínimo propio ~20 caracteres) ensancha la columna y se sale del panel
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.2rem;
+    padding: 1.6rem;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 1.6rem;
+
+    &[hidden] {
+        display: none;
+    }
+}
+
+.topo-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.topo-panel-title {
+    margin: 0;
+    font-size: 2rem;
+    font-weight: v.$bold;
+    line-height: 1.25;
+    color: var(--color-text);
+    text-align: left;
+}
+
+.topo-climbs {
+    display: grid;
+    gap: .4rem;
+    max-height: 42rem;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+
+    .climb-line-badge {
+        width: 3.2rem;
+        height: 3.2rem;
+        font-size: 1.3rem;
+    }
+}
+
+.topo-climb {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 1rem;
+    width: 100%;
+    padding: .6rem 1rem .6rem .6rem;
+    font: inherit;
+    font-size: 1.5rem;
+    text-align: left;
+    color: var(--color-text);
+    background-color: transparent;
+    border: 1px solid transparent;
+    border-radius: 1.2rem;
+    cursor: pointer;
+    transition: background-color .15s ease, border-color .15s ease;
+
+    &:hover {
+        background-color: var(--color-surface-2);
+    }
+
+    &.is-selected {
+        background-color: var(--color-active-bg);
+        border-color: var(--color-active-text);
+    }
+}
+
+.topo-climb-name {
+    overflow: hidden;
+    font-weight: v.$bold;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.topo-climb-grade.grade-pill {
+    padding: .2rem .9rem;
+    font-size: 1.3rem;
+}
+
+.topo-climb-state {
+    font-size: 2rem;
+    color: var(--color-text-muted);
+
+    &.is-done {
+        color: var(--color-active-text);
+    }
+}
+
+.topo-quick-climb {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.2rem;
+    padding: 1.2rem;
+    background-color: var(--color-surface-2);
+    border-radius: 1.2rem;
+
+    &[hidden] {
+        display: none;
+    }
+}
+
+.topo-quick-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.2rem;
+
+    @include m.tablet {
+        grid-template-columns: 8.8rem minmax(0, 1fr);
+        gap: 1rem;
+    }
+}
+
+.topo-quick-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .8rem;
+}
+
+.topo-quick-actions {
+    justify-content: flex-end;
+}
+
+.topo-line-options {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.2rem;
+}
+
+// Acciones de la línea en dos grupos (punto seleccionado / línea), cada uno con botones del mismo ancho;
+// si no caben dos por fila, pasan a una columna en vez de repartirse desparejos
+.topo-action-group {
+    display: grid;
+    gap: .8rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+
+    legend {
+        margin-bottom: .6rem;
+        padding: 0;
+        font-size: 1.4rem;
+        font-weight: v.$bold;
+        color: var(--color-text);
+    }
+}
+
+.topo-action-buttons {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+    gap: .8rem;
+
+    .button-small {
+        justify-content: center;
+        width: 100%;
+        white-space: nowrap;
+    }
+}
+
+.topo-action-buttons .button-small[aria-pressed="true"] {
+    color: var(--color-active-text);
+    background-color: var(--color-active-bg);
+    border-color: var(--color-active-text);
+}
+
+.topo-photo-edit {
+    margin-top: .4rem;
+
+    > summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        min-height: 4.4rem;
+        font-size: 1.5rem;
+        font-weight: v.$bold;
+        color: var(--color-text);
+        list-style: none;
+        cursor: pointer;
+
+        &::-webkit-details-marker {
+            display: none;
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--color-accent);
+            outline-offset: .3rem;
+            border-radius: .4rem;
+        }
+
+        .material-symbols-rounded {
+            font-size: 2.4rem;
+            color: var(--color-text-muted);
+            transition: transform .2s v.$ease-out;
+        }
+    }
+
+    &[open] > summary .material-symbols-rounded {
+        transform: rotate(180deg);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        > summary .material-symbols-rounded {
+            transition: none;
+        }
+    }
+}
+
+.topo-photo-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    min-width: 0;
+    gap: 1.6rem;
+    margin-top: 1.2rem;
+}
+
+
+// =====================================================================
+// «Editar zona» → Fotos del topo (community/partials/topo-photos)
+// =====================================================================
+
+// Las dos secciones de «Editar zona» (Datos / Fotos del topo) con el mismo ritmo: espacio arriba y separador
+.zone-form-section-title {
+    margin: 0 0 .4rem;
+    font-size: 2rem;
+    font-weight: v.$bold;
+    line-height: 1.25;
+    color: var(--color-text);
+    text-align: left;
+}
+
+.zone-form-section,
+.topo-photos {
+    display: grid;
+    gap: 1.2rem;
+    margin-top: 3.2rem;
+    padding-top: 2.4rem;
+    border-top: 1px solid var(--color-border);
+}
+
+// La primera sección va bajo la bajada de la tarjeta: sin separador, pero con el mismo espacio
+.zone-form-section {
+    gap: .4rem;
+    margin-top: 2.4rem;
+    padding-top: 0;
+    border-top: 0;
+
+    + .form-card-form {
+        margin-top: 1.6rem;
+    }
+}
+
+.topo-photos-lead {
+    margin: 0;
+    font-size: 1.4rem;
+    color: var(--color-text-muted);
+}
+
+.topo-legacy {
+    display: grid;
+    grid-template-columns: 9.6rem minmax(0, 1fr);
+    gap: 1.2rem;
+    align-items: start;
+    padding: 1.2rem;
+    font-size: 1.4rem;
+    color: var(--color-text-muted);
+    background-color: var(--color-surface-2);
+    border-radius: 1.2rem;
+
+    img {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 4 / 3;
+        object-fit: cover;
+        border-radius: .8rem;
+    }
+
+    p {
+        margin: 0;
+    }
+}
+
+.topo-legacy .topo-legacy-title {
+    margin-bottom: .4rem;
+    font-weight: v.$bold;
+    color: var(--color-text);
+}
+
+.topo-photo-list {
+    display: grid;
+    gap: 1.2rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.topo-photo-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.2rem;
+    padding: 1.2rem;
+    border: 1px solid var(--color-border);
+    border-radius: 1.2rem;
+
+    @include m.tablet {
+        grid-template-columns: 16rem minmax(0, 1fr);
+        align-items: start;
+    }
+}
+
+.topo-photo-thumb {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    background-color: var(--color-surface-2);
+    border-radius: .8rem;
+}
+
+.topo-photo-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: .6rem;
+    min-width: 0;
+}
+
+.topo-photo-name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .8rem;
+    margin: 0;
+    font-weight: v.$bold;
+    color: var(--color-text);
+}
+
+.topo-photo-badge {
+    padding: .2rem .9rem;
+    font-size: 1.2rem;
+    font-weight: v.$bold;
+    color: var(--color-active-text);
+    background-color: var(--color-active-bg);
+    border-radius: v.$radio-pill;
+}
+
+.topo-photo-meta {
+    margin: 0;
+    font-size: 1.4rem;
+    color: var(--color-text-muted);
+}
+
+.topo-photo-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .8rem;
+    margin-top: .4rem;
+
+    form {
+        margin: 0;
+    }
+}
+
+// Tarjeta final para sumar una foto: toda la tarjeta es el link
+.topo-photo-add {
+    padding: 0;
+    border-style: dashed;
+
+    @include m.tablet {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.topo-photo-add-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .8rem;
+    min-height: 6.4rem;
+    padding: 1.2rem;
+    font-weight: v.$bold;
+    color: var(--color-text);
+    text-decoration: none;
+    border-radius: 1.2rem;
+    transition: background-color .2s v.$ease-out;
+
+    &:hover {
+        background-color: var(--color-surface-2);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--color-accent);
+        outline-offset: .3rem;
+    }
+
+    .material-symbols-rounded {
+        font-size: 2.4rem;
+        color: var(--color-active-text);
+    }
+}
+
+// --- Pie fijo: estado y guardar siempre a mano ---
+.topo-editor-footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.2rem 0;
+    background-color: var(--color-page);
+    border-top: 1px solid var(--color-border);
+
+    @include m.desktop {
+        grid-column: 1 / -1;
+    }
+
+    .button-primary {
+        display: inline-flex;
+        align-items: center;
+        gap: .6rem;
+    }
+}
+
+.topo-editor-status {
+    flex: 1 1 24rem;
+    margin: 0;
+    font-size: 1.4rem;
+    color: var(--color-text-muted);
+
+    &[data-tone="success"] {
+        color: var(--color-active-text);
+    }
+
+    &[data-tone="error"] {
+        color: var(--color-danger-text);
+    }
+}
+
+// --- Acciones del topo en la página de la zona ---
+.topo-head-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .8rem;
+}
+
+.topo-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    max-width: var(--topo-max-width); // mismo ancho que la foto (angosta y centrada si es vertical)
+    margin: .8rem auto 0;
+
+    .topo-caption {
+        margin: 0;
+    }
+}
+
+.topo-zone-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .8rem;
+    margin-top: 1.2rem;
+}

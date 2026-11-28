@@ -16,7 +16,7 @@ class EmailVerificationNotificationController extends Controller
     public function store(Request $request): RedirectResponse
     {
         if ($request->user()->hasVerifiedEmail()) {
-            notyf()->ripple(false)->info('Tu cuenta ya ha sido verificada');
+            toast('Tu cuenta ya está verificada.', 'info');
             return redirect()->intended(route('public.home'));
         }
 
@@ -24,7 +24,6 @@ class EmailVerificationNotificationController extends Controller
         $mailable = new VerifyEmail($user);
 
         SendMail::dispatch($mailable, $user->email);
-        notyf()->ripple(false)->info('Revisa tu bandeja de entrada y spam para el correo de verificación. Si no lo encuentras, intenta reenviarlo.');
 
         return back()->with('status', 'verification-link-sent');
     }

@@ -1,0 +1,487 @@
+@use '../base/variables' as v;
+@use '../base/mixins' as m;
+
+// Diálogo de confirmación propio (partials/confirm-dialog, <dialog> nativo).
+// Reemplaza a SweetAlert en el sitio público: opaco, con tokens del tema.
+.confirm-dialog {
+    width: min(42rem, calc(100% - 3.2rem));
+    padding: 0;
+    color: var(--color-text);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 1.6rem;
+    box-shadow: 0 2.4rem 6rem rgba(0, 0, 0, .35);
+
+    &::backdrop {
+        background-color: rgba(26, 28, 24, .55);
+    }
+
+    &[open] {
+        animation: dialog-in .2s v.$ease-out;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        &[open] {
+            animation: none;
+        }
+    }
+}
+
+.confirm-dialog-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2.8rem 2.4rem 2.4rem;
+    text-align: center;
+}
+
+// Con la clase de Material Symbols para ganarle a la hoja de Google Fonts (se carga después y fija
+// display, font-size y line-height): sin esto el glyph queda pegado arriba del círculo
+.material-symbols-rounded.confirm-dialog-icon {
+    display: grid;
+    place-items: center;
+    width: 5.6rem;
+    height: 5.6rem;
+    margin-bottom: 1.6rem;
+    font-size: 2.8rem;
+    line-height: 1;
+    color: var(--color-danger-text);
+    background-color: var(--color-danger-bg);
+    border-radius: 50%;
+
+    // data-confirm-tone="primary": acción que no destruye (cambiar un rol)
+    &.is-primary {
+        color: var(--color-active-text);
+        background-color: var(--color-active-bg);
+    }
+}
+
+.confirm-dialog-title {
+    margin: 0 0 .8rem;
+    font-size: 2.2rem;
+    font-weight: v.$bold;
+    line-height: 1.25;
+    color: var(--color-text);
+}
+
+.confirm-dialog-text {
+    margin: 0 0 2.4rem;
+    font-size: 1.5rem;
+    line-height: 1.5;
+    color: var(--color-text-muted);
+}
+
+// En móvil a lo ancho, Eliminar arriba; desde tablet en fila: Cancelar · Eliminar
+.confirm-dialog-actions {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 1rem;
+    width: 100%;
+
+    button {
+        min-height: 4.4rem;
+        font-family: v.$fuente_principal;
+        cursor: pointer;
+    }
+
+    @include m.tablet {
+        flex-direction: row;
+        justify-content: center;
+        width: auto;
+    }
+}
+
+// Confirmación: la acción (Eliminar) va primero, a la izquierda en escritorio y arriba en móvil
+[data-confirm-dialog] .confirm-dialog-actions {
+    flex-direction: column;
+
+    @include m.tablet {
+        flex-direction: row;
+    }
+}
+
+// Diálogo de reporte (partials/report-dialog): formulario alineado a la izquierda, motivos como
+// tarjetas de opción (radio) y detalles con contador. Hereda caja y animación de .confirm-dialog.
+.report-dialog {
+    width: min(52rem, calc(100% - 3.2rem));
+    max-height: calc(100dvh - 3.2rem);
+}
+
+.report-dialog-body {
+    display: flex;
+    flex-direction: column;
+    gap: 1.8rem;
+    padding: 2.4rem 2rem 2rem;
+
+    @include m.tablet {
+        padding: 2.8rem 2.8rem 2.4rem;
+    }
+}
+
+.report-dialog-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.4rem;
+}
+
+// Anidado: la hoja de Material Symbols carga después y pisaría display/font-size de una clase suelta
+.report-dialog-head .report-dialog-icon {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 4.4rem;
+    height: 4.4rem;
+    font-size: 2.4rem;
+    color: var(--color-active-text);
+    background-color: var(--color-active-bg);
+    border-radius: 50%;
+}
+
+.report-dialog-title {
+    margin: 0;
+    font-size: 2.2rem;
+    font-weight: v.$bold;
+    line-height: 1.25;
+    text-align: left;
+    color: var(--color-text);
+}
+
+.report-dialog-subject {
+    margin: .4rem 0 0;
+    font-size: 1.4rem;
+    color: var(--color-text-muted);
+    overflow-wrap: anywhere;
+
+    &:empty {
+        display: none;
+    }
+}
+
+.report-reasons {
+    margin: 0;
+    padding: 0;
+    border: 0;
+
+    legend {
+        margin-bottom: .8rem;
+        padding: 0;
+        font-size: 1.4rem;
+        font-weight: v.$bold;
+        color: var(--color-text);
+    }
+
+    .field-error {
+        margin-top: .8rem;
+    }
+}
+
+.report-reason-list {
+    display: grid;
+    gap: .6rem;
+
+    @include m.tablet {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+// Opción: fila de 4.4rem con borde; la marcada se rellena de musgo claro
+.report-reason {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-height: 4.4rem;
+    padding: .8rem 1.2rem;
+    font-size: 1.4rem;
+    line-height: 1.3;
+    color: var(--color-text);
+    border: 1.5px solid var(--color-border);
+    border-radius: 1rem;
+    cursor: pointer;
+    transition: background-color .2s v.$ease-out, border-color .2s v.$ease-out;
+
+    input {
+        flex-shrink: 0;
+        width: 1.8rem;
+        height: 1.8rem;
+        margin: 0;
+        accent-color: var(--color-active-text);
+    }
+    &:hover {
+        border-color: var(--color-text-muted);
+    }
+    &:has(input:checked) {
+        font-weight: v.$bold;
+        background-color: var(--color-active-bg);
+        border-color: var(--color-active-text);
+    }
+    &:has(input:focus-visible) {
+        outline: 2px solid var(--color-accent);
+        outline-offset: 2px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+    }
+}
+
+.report-dialog .field textarea {
+    min-height: 9rem;
+}
+
+.report-details-hint {
+    font-weight: 400;
+    color: var(--color-text-muted);
+}
+
+.report-details-foot {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+
+    .field-hint {
+        margin-left: auto;
+        white-space: nowrap;
+    }
+}
+
+.report-dialog-note {
+    margin: 0;
+    font-size: 1.3rem;
+    color: var(--color-text-muted);
+}
+
+.report-dialog-actions {
+    @include m.tablet {
+        justify-content: flex-end;
+        width: 100%;
+    }
+}
+
+@keyframes dialog-in {
+    from {
+        opacity: 0;
+        transform: scale(.97);
+    }
+}
+
+// --- Diálogo "Revertir cambio" (community/partials/revert-dialog) ---
+.revert-dialog-content {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+}
+
+.revert-fields {
+    display: flex;
+    flex-direction: column;
+    gap: .6rem;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.revert-field {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 1rem;
+    row-gap: .2rem;
+    align-items: center;
+    padding: 1rem 1.2rem;
+    font-size: 1.4rem;
+    color: var(--color-text);
+    background-color: var(--color-page);
+    border: 1px solid var(--color-border);
+    border-radius: 1rem;
+    cursor: pointer;
+    transition: border-color .2s v.$ease-out;
+
+    &:hover {
+        border-color: var(--color-text-muted);
+    }
+    &:has(:checked) {
+        border-color: var(--color-active-text);
+    }
+
+    input {
+        width: 1.8rem;
+        height: 1.8rem;
+        margin: 0;
+        accent-color: var(--color-active-text);
+    }
+}
+
+.revert-field-name {
+    font-weight: v.$bold;
+}
+
+.revert-field-change {
+    grid-column: 2;
+    color: var(--color-text-muted);
+    overflow-wrap: anywhere;
+
+    del {
+        text-decoration-color: var(--color-danger-text);
+    }
+    ins {
+        color: var(--color-text);
+        text-decoration: none;
+        font-weight: v.$bold;
+    }
+}
+
+.revert-conflicts {
+    padding: 1rem 1.2rem;
+    font-size: 1.3rem;
+    color: var(--color-text-muted);
+    background-color: var(--color-surface-2);
+    border-radius: 1rem;
+
+    ul {
+        margin: .4rem 0 0;
+        padding-left: 2rem;
+    }
+    // Fija tamaño y color: los globales de p/li son de texto de artículo
+    li {
+        font-size: 1.3rem;
+        line-height: 1.5;
+        color: var(--color-text-muted);
+    }
+    strong {
+        color: var(--color-text);
+    }
+}
+
+.revert-conflicts-title {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    margin: 0;
+    font-size: 1.4rem;
+    line-height: 1.4;
+    font-weight: v.$bold;
+    color: var(--color-text);
+
+    .material-symbols-rounded {
+        font-size: 1.8rem;
+    }
+}
+
+// --- Encuadre del avatar (profile/partials/avatar-crop-dialog, resources/js/profile/avatar-cropper.js) ---
+// Misma caja que el diálogo de confirmación; la foto se mueve dentro de un recuadro con máscara circular.
+.crop-dialog {
+    width: min(46rem, calc(100% - 3.2rem));
+}
+
+.crop-dialog-body {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1.6rem;
+    padding: 2.4rem;
+    text-align: center;
+
+    .confirm-dialog-title {
+        margin: 0;
+    }
+
+    .confirm-dialog-actions {
+        margin-top: .4rem;
+    }
+}
+
+.crop-dialog-text {
+    margin: 0;
+    font-size: 1.4rem;
+    line-height: 1.5;
+    color: var(--color-text-muted);
+}
+
+// Recuadro cuadrado: arrastrar mueve la foto (touch-action: none para que el dedo no desplace la página)
+.crop-stage {
+    position: relative;
+    width: min(32rem, 100%);
+    aspect-ratio: 1;
+    margin: 0 auto;
+    overflow: hidden;
+    background-color: var(--color-surface-2);
+    border-radius: 1.2rem;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+
+    &:active {
+        cursor: grabbing;
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--color-accent);
+        outline-offset: .3rem;
+    }
+
+    // Máscara: fuera del círculo, velo de basalto (lo que queda fuera no se verá en el avatar). Con un degradado
+    // radial y no con box-shadow de spread enorme, que Firefox no dibuja; ::before es el borde del círculo
+    &::before,
+    &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+    }
+
+    &::after {
+        background: radial-gradient(circle closest-side, transparent calc(100% - 1px), rgba(26, 28, 24, .6) 100%);
+    }
+
+    &::before {
+        z-index: 1;
+        border: 2px solid rgba(250, 248, 243, .9);
+        border-radius: 50%;
+    }
+}
+
+.crop-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.crop-loading {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-size: 1.4rem;
+    color: var(--color-text-muted);
+
+    &[hidden] {
+        display: none;
+    }
+}
+
+.crop-zoom {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    width: min(32rem, 100%);
+    min-height: 4.4rem;
+    margin: 0 auto;
+    color: var(--color-text-muted);
+
+    input[type="range"] {
+        flex: 1;
+        min-height: 4.4rem;
+        accent-color: var(--color-accent);
+        cursor: pointer;
+    }
+}
+
+.crop-error {
+    justify-content: center;
+    margin: 0;
+
+    &[hidden] {
+        display: none;
+    }
+}

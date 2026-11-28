@@ -19,3 +19,9 @@ yarn-error.log
 /.idea
 /.vscode
 /.zed
+
+# Herramientas locales (Claude Code, Impeccable): configuración personal, worktrees y reportes
+/.claude/
+/.github/hooks/
+/.impeccable/*
+!/.impeccable/design.json
