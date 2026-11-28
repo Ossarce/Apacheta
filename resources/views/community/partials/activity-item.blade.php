@@ -6,9 +6,7 @@
 @php
     $canModerate = Auth::user()?->canModerate();
     $url = $activity->subjectUrl();
-    $avatar = $activity->user?->profile?->avatar
-        ? Storage::disk('s3')->url('summithorns/summithorns/images/profiles/avatars/' . $activity->user->profile->avatar)
-        : asset('images/base/avatar-default.png');
+    $avatar = App\Support\ImageUploader::avatarUrl($activity->user?->profile?->avatar);
     $eventIcon = ['created' => 'add', 'updated' => 'edit', 'deleted' => 'delete', 'restored' => 'restore_from_trash', 'reverted' => 'undo'][$activity->event] ?? 'history';
 @endphp
 
