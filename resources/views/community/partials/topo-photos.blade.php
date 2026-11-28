@@ -106,6 +106,7 @@
 
                             @include('community.partials.image-field', [
                                 'name' => 'topo.image',
+                                'maxMb' => 10,
                                 'fieldId' => "topo-{$topo->id}-image",
                                 'label' => 'Reemplazar foto (opcional)',
                                 'current' => null,

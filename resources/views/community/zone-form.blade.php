@@ -48,6 +48,7 @@
         @unless ($editing)
             @include('community.partials.image-field', [
                 'name' => 'zone.image',
+                'maxMb' => 10,
                 'label' => 'Foto de la pared (será el topo)',
                 'current' => null,
                 'required' => true,

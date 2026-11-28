@@ -9,7 +9,7 @@
     background-image:
         radial-gradient(ellipse at center, rgba(26, 28, 24, .55) 0%, rgba(26, 28, 24, 0) 70%),
         linear-gradient(rgba(26, 28, 24, .6), rgba(26, 28, 24, .6)),
-        url('/public/images/base/nosotros.webp');
+        url('/images/base/nosotros.webp'); // de public/, sin pasar por Vite (no se duplica en build/)
     background-position: center, center, center 40%;
     background-size: cover;
     @include m.desktop {

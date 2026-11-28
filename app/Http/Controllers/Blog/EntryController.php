@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Blog;
 
 use App\Http\Controllers\Controller;
+use App\Rules\MaxPixels;
 use App\Models\Entry;
 use App\Models\EntryCategory;
 use App\Support\ImageUploader;
@@ -184,7 +185,7 @@ class EntryController extends Controller
                     $fail('Cada etiqueta debe tener al menos una letra o número.');
                 }
             }],
-            'entry.image' => [$entry ? 'nullable' : 'required', 'image', 'mimes:png,jpg,jpeg,webp', 'max:5120'],
+            'entry.image' => [$entry ? 'nullable' : 'required', 'image', 'mimes:png,jpg,jpeg,webp', 'max:5120', new MaxPixels],
             'entry.description' => ['required', 'string', 'min:50'],
         ], [
             'entry.tags.required' => 'Agrega al menos una etiqueta.',

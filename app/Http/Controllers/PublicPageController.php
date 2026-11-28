@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Jobs\SendMail;
+use App\Support\CatalogCache;
 use App\Mail\ContactMailable;
 use App\Models\Activity;
 use App\Models\Boulder;
@@ -40,7 +41,8 @@ class PublicPageController extends Controller
 
         // Mapa: solo lo que usa el popup (nombre, tipo, conteo). Antes se cargaban y serializaban
         // todas las vías y boulders de cada zona solo para contarlos
-        $clusterSpots = Spot::with($withCounts)
+        // En caché: se calcula con todos los sectores en cada visita a la portada (App\Support\CatalogCache)
+        $clusterSpots = collect(CatalogCache::remember(CatalogCache::HOME_MAP, fn () => Spot::with($withCounts)
             ->select('id', 'name', 'climbing_type_id', 'latitude', 'longitude')
             ->get()
             ->map(fn(Spot $spot) => [
@@ -51,7 +53,8 @@ class PublicPageController extends Controller
                 'climbingTypeName' => $spot->climbingType?->name,
                 'region' => $spot->shortRegion(),
                 'lines' => $spot->linesSummary(), // mismo texto que las cards (también Mixta y Tradicional)
-            ]);
+            ])
+            ->all()));
 
         $userId = Auth::id();
         $userFavorites = [];
@@ -123,10 +126,13 @@ class PublicPageController extends Controller
             ]);
         }
 
-        $regions = Spot::query()->whereNotNull('region')->where('region', '!=', '')->distinct()->orderBy('region')->pluck('region');
-        $climbingTypes = ClimbingType::whereHas('spots')->orderBy('name')->get();
-        // Total general (el lead no debe cambiar con los filtros de la URL)
-        $totalSpots = Spot::count();
+        // Filtros y total general (el lead no cambia con los filtros de la URL): en caché, cambian poco
+        ['regions' => $regions, 'climbingTypes' => $climbingTypes, 'totalSpots' => $totalSpots] =
+            CatalogCache::remember(CatalogCache::SPOTS_FILTERS, fn () => [
+                'regions' => Spot::query()->whereNotNull('region')->where('region', '!=', '')->distinct()->orderBy('region')->pluck('region'),
+                'climbingTypes' => ClimbingType::whereHas('spots')->orderBy('name')->get(),
+                'totalSpots' => Spot::count(),
+            ]);
 
         return view('public.spots', compact('spots', 'userFavorites', 'regions', 'climbingTypes', 'totalSpots', 'gradeRanges', 'lastEdits'));
     }
@@ -187,7 +193,7 @@ class PublicPageController extends Controller
         $topos = $zone->topos()
             ->with(['lines' => fn ($q) => $q
                 ->whereHasMorph('climbable', [$climbClass], fn ($climb) => $climb->withoutTrashed())
-                ->with('climbable.grade')
+                ->with('climbable.grade.system')
                 ->orderBy('id')])
             ->get();
 

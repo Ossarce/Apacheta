@@ -1,4 +1,5 @@
 import { cropAvatar } from './profile/avatar-cropper.js';
+import { downscaleImage } from './images/downscale.js';
 
 document.addEventListener('DOMContentLoaded', function() {
     eventListeners();
@@ -1823,17 +1824,54 @@ function initRichText() {
     });
 }
 
-// Vista previa de la foto elegida (community/partials/image-field)
+// Vista previa de la foto elegida (community/partials/image-field). Con JS, la foto se achica en el navegador a 2400 px
+// (resources/js/images/downscale.js) y reemplaza a la original en el input; mientras tanto no se puede enviar el formulario.
 function initImagePreview() {
+    const formatMb = (bytes) => `${(bytes / 1024 / 1024).toLocaleString('es-CL', { maximumFractionDigits: 1 })} MB`;
+
     document.querySelectorAll('[data-image-field]').forEach(field => {
         const input = field.querySelector('[data-image-input]');
         const preview = field.querySelector('[data-image-preview]');
         const empty = field.querySelector('[data-image-empty]');
+        const status = field.querySelector('[data-image-status]');
+        const errorBox = field.querySelector('[data-image-error]');
+        const errorText = field.querySelector('[data-image-error-text]');
+        const warningBox = field.querySelector('[data-image-warning]');
+        const warningText = field.querySelector('[data-image-warning-text]');
+        const recommendedWidth = Number(input.dataset.recommendedWidth) || 0;
+        const maxBytes = Number(input.dataset.maxBytes) || 5 * 1024 * 1024;
         const original = preview.getAttribute('src');
+        const form = input.form;
         let objectUrl = null;
+        let pending = null;
+
+        // Muestra u oculta un mensaje del campo y lo enlaza (o desenlaza) en aria-describedby del input
+        const toggleMessage = (box, textNode, message) => {
+            textNode.textContent = message;
+            box.hidden = !message;
+            const ids = new Set((input.getAttribute('aria-describedby') || '').split(' ').filter(Boolean));
+            message ? ids.add(box.id) : ids.delete(box.id);
+            input.setAttribute('aria-describedby', [...ids].join(' '));
+        };
+        const showError = (message) => {
+            toggleMessage(errorBox, errorText, message);
+            input.setAttribute('aria-invalid', message ? 'true' : 'false');
+        };
+        const showWarning = (message) => toggleMessage(warningBox, warningText, message);
+
+        // Si se envía mientras se optimiza, se espera y se envía después
+        form?.addEventListener('submit', (event) => {
+            if (!pending) return;
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            pending.then(() => form.requestSubmit());
+        }, true);
 
         input.addEventListener('change', () => {
             if (objectUrl) URL.revokeObjectURL(objectUrl);
+            showError('');
+            showWarning('');
+            status.textContent = '';
             const file = input.files[0];
             if (!file) {
                 preview.src = original;
@@ -1845,6 +1883,28 @@ function initImagePreview() {
             preview.src = objectUrl;
             preview.hidden = false;
             empty.hidden = true;
+
+            field.setAttribute('aria-busy', 'true');
+            status.textContent = 'Optimizando foto…';
+            pending = downscaleImage(file).then(({ file: result, width, height, sourceWidth, changed }) => {
+                if (changed) {
+                    const transfer = new DataTransfer();
+                    transfer.items.add(result);
+                    input.files = transfer.files; // no dispara "change"
+                }
+                status.textContent = width
+                    ? `Lista: ${width} × ${height} px, ${formatMb(result.size)}.`
+                    : '';
+                if (sourceWidth && recommendedWidth && sourceWidth < recommendedWidth) {
+                    showWarning(`Esta foto mide ${sourceWidth} px de ancho: en pantallas grandes se verá borrosa. Si tienes la original del teléfono, mejor sube esa.`);
+                }
+                if (result.size > maxBytes) {
+                    showError(`La foto pesa ${formatMb(result.size)} y el máximo es ${formatMb(maxBytes)}. Prueba con otra.`);
+                }
+            }).finally(() => {
+                field.removeAttribute('aria-busy');
+                pending = null;
+            });
         });
     });
 }

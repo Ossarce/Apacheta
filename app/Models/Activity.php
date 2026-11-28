@@ -190,6 +190,71 @@ class Activity extends Model
         };
     }
 
+    // Zonas y fotos de topo ya buscadas para subjectUrl (null = no existe o está en la papelera). Viven en un servicio
+    // "scoped" (AppServiceProvider): se reinician en cada petición, job o test, así no se filtran datos entre ellos.
+    private static function subjectCache(): object
+    {
+        return app('activity.subject-cache');
+    }
+
+    /**
+     * Precarga las zonas y fotos de topo que necesita subjectUrl() en una lista del historial: dos consultas en vez
+     * de una por fila. Las vistas siguen llamando a subjectUrl() igual. Requiere la relación subject cargada.
+     *
+     * @param  iterable<Activity>  $activities
+     */
+    public static function preloadSubjectUrls(iterable $activities): void
+    {
+        $activities = collect($activities instanceof \Illuminate\Pagination\AbstractPaginator ? $activities->items() : $activities);
+
+        // El nombre de una línea del topo ("la línea de {vía}") lee su vía
+        (new \Illuminate\Database\Eloquent\Collection($activities->all()))
+            ->loadMorph('subject', [TopoLine::class => ['climbable']]);
+
+        $topoIds = $activities->where('subject_type', 'topo_line')->map(fn ($a) => $a->subject?->topo_id)
+            ->filter()->unique()->diff(array_keys(self::subjectCache()->topos));
+        if ($topoIds->isNotEmpty()) {
+            $topos = Topo::whereIn('id', $topoIds)->get(['id', 'zone_id'])->keyBy('id');
+            $cache = self::subjectCache();
+            foreach ($topoIds as $id) {
+                $cache->topos[$id] = $topos->get($id);
+            }
+        }
+
+        $zoneIds = $activities->whereIn('subject_type', ['route', 'boulder', 'topo'])->map(fn ($a) => $a->subject?->zone_id)
+            ->merge(collect(self::subjectCache()->topos)->filter()->pluck('zone_id'))
+            ->filter()->unique()->diff(array_keys(self::subjectCache()->zones));
+        if ($zoneIds->isNotEmpty()) {
+            $zones = Zone::whereIn('id', $zoneIds)->get(['id', 'spot_id'])->keyBy('id');
+            $cache = self::subjectCache();
+            foreach ($zoneIds as $id) {
+                $cache->zones[$id] = $zones->get($id);
+            }
+        }
+    }
+
+    private static function cachedZone(?int $id): ?Zone
+    {
+        if (! $id) {
+            return null;
+        }
+
+        $cache = self::subjectCache();
+
+        return array_key_exists($id, $cache->zones) ? $cache->zones[$id] : ($cache->zones[$id] = Zone::find($id));
+    }
+
+    private static function cachedTopo(?int $id): ?Topo
+    {
+        if (! $id) {
+            return null;
+        }
+
+        $cache = self::subjectCache();
+
+        return array_key_exists($id, $cache->topos) ? $cache->topos[$id] : ($cache->topos[$id] = Topo::find($id));
+    }
+
     // Enlace a la página pública del elemento (null si está en la papelera o ya no existe)
     public function subjectUrl(): ?string
     {
@@ -201,13 +266,13 @@ class Activity extends Model
         return match ($this->subject_type) {
             'spot' => route('public.spot', $subject->id),
             'zone' => route('public.zone', ['spot' => $subject->spot_id, 'zone' => $subject->id]),
-            'route', 'boulder' => ($zone = Zone::find($subject->zone_id))
+            'route', 'boulder' => ($zone = self::cachedZone($subject->zone_id))
                 ? route('public.zone', ['spot' => $zone->spot_id, 'zone' => $zone->id])
                 : null,
-            'topo' => ($zone = Zone::find($subject->zone_id))
+            'topo' => ($zone = self::cachedZone($subject->zone_id))
                 ? route('public.zone', ['spot' => $zone->spot_id, 'zone' => $zone->id]) . '#topo-' . $subject->id
                 : null,
-            'topo_line' => ($topo = Topo::find($subject->topo_id)) && ($zone = Zone::find($topo->zone_id))
+            'topo_line' => ($topo = self::cachedTopo($subject->topo_id)) && ($zone = self::cachedZone($topo->zone_id))
                 ? route('public.zone', ['spot' => $zone->spot_id, 'zone' => $zone->id]) . '#topo-' . $topo->id
                 : null,
             'grade' => route('admin.grades.index', ['q' => $subject->name]),

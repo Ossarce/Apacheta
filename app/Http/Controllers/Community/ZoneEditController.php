@@ -9,6 +9,7 @@ use App\Models\Zone;
 use App\Support\ImageUploader;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Gate;
 
 /**
@@ -36,20 +37,33 @@ class ZoneEditController extends Controller
         Gate::authorize('create', Topo::class);
         $data = $this->validated($request, creating: true);
 
-        $zone = DB::transaction(function () use ($request, $spot, $data) {
-            $zone = new Zone;
-            $zone->spot_id = $spot->id;
-            $zone->name = $data['name'];
-            $zone->details = $data['details'] ?? null;
-            $zone->save();
+        // La foto se procesa y se sube a R2 antes de abrir la transacción: así la base no queda con una transacción
+        // abierta mientras se esperan tres subidas. Si después falla el guardado, se borran los archivos subidos.
+        $photo = ImageUploader::storeTopo($request->file('zone.image'));
 
-            $topo = new Topo(ImageUploader::storeTopo($request->file('zone.image')));
-            $topo->zone_id = $zone->id;
-            $topo->position = 0;
-            $topo->save();
+        try {
+            $zone = DB::transaction(function () use ($spot, $data, $photo) {
+                $zone = new Zone;
+                $zone->spot_id = $spot->id;
+                $zone->name = $data['name'];
+                $zone->details = $data['details'] ?? null;
+                $zone->save();
 
-            return $zone->setRelation('coverTopo', $topo);
-        });
+                $topo = new Topo($photo);
+                $topo->zone_id = $zone->id;
+                $topo->position = 0;
+                $topo->save();
+
+                return $zone->setRelation('coverTopo', $topo);
+            });
+        } catch (\Throwable $e) {
+            Storage::disk('s3')->delete(array_map(
+                fn ($name) => ImageUploader::TOPOS.$name,
+                array_filter([$photo['image'], $photo['image_sm'], $photo['image_thumb']])
+            ));
+
+            throw $e;
+        }
 
         toast('Zona creada. Ahora agrega sus vías y dibuja sus líneas.');
 
