@@ -174,7 +174,10 @@
 
 // --- Foto y grilla ---
 .detail-photo {
+    display: block;
     width: 100%;
+    // Sin esto, el atributo height del <img> (1200) gana y se ignora la proporción: la foto ocupaba toda la pantalla
+    height: auto;
     aspect-ratio: 16 / 9;
     object-fit: cover;
     border-radius: 1.6rem;

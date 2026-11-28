@@ -10,7 +10,7 @@
         ->filter(fn ($item) => $item['geo'] !== null);
 @endphp
 
-<figure class="topo" id="topo-{{ $topo->id }}" data-topo>
+<figure class="topo" id="topo-{{ $topo->id }}" data-topo style="--topo-ratio: {{ round($w / max($h, 1), 4) }}">
     {{-- La foto es un <img> con srcset (versión liviana en el teléfono) y las líneas, un SVG encima con el mismo
          viewBox: como foto y SVG tienen la misma proporción, las coordenadas calzan a cualquier ancho --}}
     <div class="topo-frame" style="aspect-ratio: {{ $w }} / {{ $h }}">
