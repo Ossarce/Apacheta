@@ -2,7 +2,7 @@
 
 **Estado:** Vigente (v1, derivada del rediseño del navbar)
 **Fecha:** 2026-10-06
-**Rama de trabajo:** `feat/actualizacion-estilos`
+**Rama de trabajo:** `feat/apacheta-2.0`
 **Referencia viva:** `resources/scss/base/_theme.scss`, `resources/scss/layout/_header.scss`, `resources/scss/layout/_nav.scss`
 
 > El navbar es el primer componente con el estilo nuevo. Esta guía resume sus decisiones para replicarlas en el resto del sitio (footer, cards, formularios, botones, admin) sin rehacerlas en cada parte.

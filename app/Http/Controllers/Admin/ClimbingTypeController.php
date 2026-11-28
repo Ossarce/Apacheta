@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Rules\UniqueIgnoringCase;
 use App\Models\ClimbingType;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 /**
  * Catálogo de tipos de escalada. Eliminar = retirar (papelera): deja de ofrecerse en los formularios,
@@ -20,7 +20,7 @@ class ClimbingTypeController extends Controller
 
         $types = ClimbingType::query()
             ->when($retired, fn ($q) => $q->onlyTrashed())
-            ->when($search !== '', fn ($q) => $q->where('name', 'like', "%{$search}%"))
+            ->when($search !== '', fn ($q) => $q->whereSearch('name', $search))
             ->withCount('spots')
             ->orderBy('name')
             ->paginate(20)
@@ -88,9 +88,9 @@ class ClimbingTypeController extends Controller
         return $request->validate([
             'name' => [
                 'required', 'string', 'max:60',
-                Rule::unique('climbing_types', 'name')->ignore($type?->id)->whereNull('deleted_at'),
+                (new UniqueIgnoringCase('climbing_types'))->ignore($type?->id),
                 function ($attribute, $value, $fail) {
-                    if (ClimbingType::onlyTrashed()->where('name', $value)->exists()) {
+                    if (ClimbingType::onlyTrashed()->whereRaw('lower(name) = ?', [mb_strtolower($value)])->exists()) {
                         $fail('Hay un tipo retirado con ese nombre: restáuralo desde «Retirados».');
                     }
                 },

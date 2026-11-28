@@ -79,11 +79,10 @@ class PublicPageController extends Controller
 
         $search = trim((string) $request->query('q', ''));
         if($search !== '') {
-            $like = "%{$search}%";
             $query->where(fn($q) => $q
-                ->where('name', 'like', $like)
-                ->orWhere('region', 'like', $like)
-                ->orWhere('description', 'like', $like));
+                ->whereSearch('name', $search)
+                ->orWhereSearch('region', $search)
+                ->orWhereSearch('description', $search));
         }
 
         $types = array_filter((array) $request->query('types', []), 'is_numeric');

@@ -33,7 +33,7 @@ class ActivityController extends Controller
         $activities = Activity::query()
             ->when($visibility, fn ($q) => $q->where('visibility', $visibility))
             ->when($type, fn ($q) => $q->where('subject_type', $type))
-            ->when($search !== '', fn ($q) => $q->whereHas('user', fn ($u) => $u->where('username', 'like', "%{$search}%")))
+            ->when($search !== '', fn ($q) => $q->whereHas('user', fn ($u) => $u->whereSearch('username', $search)))
             ->with(['user.profile', 'subject', 'spot'])
             ->latest('id')
             ->paginate(30)

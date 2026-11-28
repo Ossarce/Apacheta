@@ -19,6 +19,12 @@ class LoginRequest extends FormRequest
         return true;
     }
 
+    // Correo en minúscula: en Postgres la comparación distingue mayúsculas (A@x.cl ≠ a@x.cl)
+    protected function prepareForValidation(): void
+    {
+        $this->merge(['email' => Str::lower((string) $this->input('email'))]);
+    }
+
     /**
      * Get the validation rules that apply to the request.
      *

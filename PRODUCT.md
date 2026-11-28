@@ -45,7 +45,7 @@ Apacheta documents climbing sectors so that each trip to the rock goes better an
   - blog with tags and authors who have their own permission;
   - permission-based admin panel;
   - light and dark themes.
-- **Stack:** Laravel 12 + Blade monolith, SCSS + vanilla JS with Vite, MySQL. Images go to Cloudflare R2; deploy is on DOM Cloud.
+- **Stack:** Laravel 12 + Blade monolith, SCSS + vanilla JS with Vite, PostgreSQL 17. Images go to Cloudflare R2; deploy is to a self-managed Ubuntu server via GitHub Actions.
 - **Terminology:** the interface says "sectores", never "spots". Routes, models and tables keep `spot`.
 - **Planned, undecided:** offline use, likely by downloading sectors for use without signal. The approach is not decided yet.
 - **Not built:** following other climbers; climbing logbooks. The tables exist but aren't used.

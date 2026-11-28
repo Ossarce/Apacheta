@@ -21,8 +21,8 @@ class UserController extends Controller
 
         $users = User::query()
             ->when($search !== '', fn ($query) => $query->where(fn ($q) => $q
-                ->where('username', 'like', "%{$search}%")
-                ->orWhere('email', 'like', "%{$search}%")))
+                ->whereSearch('username', $search)
+                ->orWhereSearch('email', $search)))
             ->when($role, fn ($query) => $query->where('role_id', $role))
             ->withCount(['spots', 'entries', 'comments'])
             ->latest('id')

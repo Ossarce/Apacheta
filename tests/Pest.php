@@ -48,6 +48,7 @@ function seedClimbingCatalog(): void
         ['id' => 1, 'name' => 'Deportiva'],
         ['id' => 2, 'name' => 'Boulder'],
     ]);
+    App\Support\DatabaseSequences::sync(['climbing_types']); // Postgres: ids explícitos
     // Los grados (V-scale, Fontainebleau, YDS, Francés) los siembra la migración unify_grades
 }
 
