@@ -209,6 +209,13 @@ server {
         access_log off;
     }
 
+    # Fotos del sitio (logo, hero, fondos): cambian poco; se cachean un mes en el navegador
+    location /images/ {
+        expires 30d;
+        add_header Cache-Control "public";
+        access_log off;
+    }
+
     location = /favicon.ico { access_log off; log_not_found off; }
     location = /robots.txt  { access_log off; log_not_found off; }
 

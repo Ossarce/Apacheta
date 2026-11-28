@@ -27,6 +27,7 @@
 
         @include('community.partials.image-field', [
             'name' => 'topo.image',
+            'maxMb' => 10,
             'label' => 'Foto de la pared',
             'current' => null,
             'required' => true,

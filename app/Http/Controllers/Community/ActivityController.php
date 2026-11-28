@@ -25,6 +25,7 @@ class ActivityController extends Controller
             ->with(['user.profile', 'subject'])
             ->latest('id')
             ->paginate(30);
+        Activity::preloadSubjectUrls($activities);
 
         return view('community.history', [
             'spot' => $spot,
@@ -39,9 +40,10 @@ class ActivityController extends Controller
         $user = User::findOrFail($id);
 
         $activities = Activity::public()->where('user_id', $user->id)
-            ->with(['subject', 'spot'])
+            ->with(['user.profile', 'subject', 'spot'])
             ->latest('id')
             ->paginate(30);
+        Activity::preloadSubjectUrls($activities);
 
         // Moderación: sectores donde editó, para revertir sus aportes en bloque
         $userSpots = Auth::user()?->canModerate()
@@ -63,6 +65,7 @@ class ActivityController extends Controller
         $activities = Activity::public()->with(['user.profile', 'subject', 'spot'])
             ->latest('id')
             ->paginate(30);
+        Activity::preloadSubjectUrls($activities);
 
         return view('community.history', [
             'spot' => null,

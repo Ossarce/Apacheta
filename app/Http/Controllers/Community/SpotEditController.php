@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Community;
 
 use App\Http\Controllers\Controller;
+use App\Rules\MaxPixels;
 use App\Rules\UniqueIgnoringCase;
 use App\Models\ClimbingType;
 use App\Models\Spot;
@@ -90,7 +91,7 @@ class SpotEditController extends Controller
             // Tipos retirados no se asignan, salvo que el sector ya lo tenga
             'spot.climbing_type_id' => ['required', 'integer', Rule::exists('climbing_types', 'id')
                 ->where(fn ($query) => $query->whereNull('deleted_at')->orWhere('id', $spot?->climbing_type_id))],
-            'spot.image' => [$spot ? 'nullable' : 'required', 'image', 'mimes:png,jpg,jpeg,webp', 'max:5120'],
+            'spot.image' => [$spot ? 'nullable' : 'required', 'image', 'mimes:png,jpg,jpeg,webp', 'max:5120', new MaxPixels],
             'spot.description' => ['required', 'string', 'min:30'],
             'spot.region' => ['required', 'string', 'max:120'],
             'spot.latitude' => ['required', 'numeric', 'between:-90,90'],

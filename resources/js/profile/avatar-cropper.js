@@ -5,6 +5,8 @@
 // El encuadre se calcula como datos (crop: x, y, size en px de la foto): si algún día se quiere reencuadrar sin
 // volver a elegir la foto, basta con enviar el original y esos datos en vez del canvas.
 
+import { encodeCanvas } from '../images/downscale.js';
+
 const OUTPUT_SIZE = 800;     // lado del cuadrado que se sube
 const MAX_SOURCE_SIDE = 4096; // fotos más grandes se reducen al cargarlas (memoria en teléfonos de gama baja)
 const MAX_ZOOM = 4;
@@ -193,12 +195,7 @@ export function cropAvatar(dialog, file) {
             outCtx.imageSmoothingQuality = 'high';
             outCtx.drawImage(source, x, y, size, size, 0, 0, out, out);
 
-            // WebP si el navegador sabe generarlo (Safari antiguo devuelve PNG): si no, JPEG
-            let blob = await new Promise((done) => output.toBlob(done, 'image/webp', 0.9));
-            if (!blob || blob.type !== 'image/webp') {
-                blob = await new Promise((done) => output.toBlob(done, 'image/jpeg', 0.9));
-            }
-            return blob;
+            return encodeCanvas(output);
         }
 
         function cleanup() {
