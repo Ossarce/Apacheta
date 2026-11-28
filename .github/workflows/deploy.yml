@@ -1,0 +1,79 @@
+name: Deploy (Vultr)
+
+# Compila aquí (composer sin dev + npm run build) y sube el resultado por rsync al VPS: el servidor de 1 GB no
+# corre composer ni npm. Después, en el servidor, deploy/remote-deploy.sh migra, cachea y reinicia el worker.
+#
+# Por ahora solo a mano: Actions → «Deploy (Vultr)» → Run workflow, eligiendo la rama (sirve para la marcha
+# blanca antes del merge). Cuando el servidor esté probado, descomenta `push` para desplegar con cada push a main.
+#
+# Secrets del repo (Settings → Secrets and variables → Actions), ver docs/DEPLOY.md, paso 4:
+#   DEPLOY_HOST         IP del servidor
+#   DEPLOY_SSH_KEY      llave privada del usuario deploy (solo para GitHub Actions)
+#   DEPLOY_KNOWN_HOSTS  salida de `ssh-keyscan -t ed25519 <IP>` (evita conectarse a un servidor impostor)
+
+on:
+  workflow_dispatch:
+  # push:
+  #   branches: [main]
+
+# Nunca dos deploys a la vez
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      APP_DIR: /var/www/apacheta
+      PHP_BIN: php8.4
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: PHP 8.4
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: gd, intl, bcmath, zip, pdo_mysql
+          tools: composer:v2
+          coverage: none
+
+      - name: Dependencias PHP (sin dev)
+        run: composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction --no-progress
+
+      - name: Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Assets (Vite)
+        run: |
+          npm ci
+          npm run build
+
+      - name: Llave SSH
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "${{ secrets.DEPLOY_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+          printf 'Host apacheta\n  HostName %s\n  User deploy\n  IdentityFile ~/.ssh/deploy_key\n  IdentitiesOnly yes\n' \
+            "${{ secrets.DEPLOY_HOST }}" > ~/.ssh/config
+
+      # Mantenimiento antes de cambiar archivos (la primera vez no hay app todavía y se salta)
+      - name: Sitio en mantenimiento
+        run: ssh apacheta "cd $APP_DIR && if [ -f artisan ] && [ -f .env ]; then $PHP_BIN artisan down --retry=15 || true; fi"
+
+      # storage/ y .env viven solo en el servidor: excluidos, rsync tampoco los borra
+      - name: Subir código
+        run: |
+          rsync -az --delete \
+            --exclude='.git/' --exclude='.github/' --exclude='node_modules/' --exclude='tests/' \
+            --exclude='docs/' --exclude='resources/images/originals/' --exclude='.claude/' --exclude='.impeccable/' \
+            --exclude='storage/' --exclude='.env' --exclude='public/hot' --exclude='public/storage' \
+            ./ apacheta:$APP_DIR/
+
+      - name: Migrar y activar
+        run: ssh apacheta "bash $APP_DIR/deploy/remote-deploy.sh"

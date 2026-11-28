@@ -153,7 +153,8 @@ php artisan test             # Pest
 
 ## 6. Documentación
 
-- [Guía de Desarrollador](docs/templates/PLANTILLA_DEVELOPER_GUIDE.md): estructura, convenciones, flujo de trabajo y deploy.
+- [Guía de Desarrollador](docs/templates/PLANTILLA_DEVELOPER_GUIDE.md): estructura, convenciones y flujo de trabajo.
+- [Puesta en marcha en Vultr](docs/DEPLOY.md): instalación del servidor, deploy con GitHub Actions y respaldos.
 - [Manual de Usuario](docs/templates/PLANTILLA_USER_GUIDE.md): cómo se usa el sitio.
 - [Arquitectura](docs/templates/PLANTILLA_ARCHITECTURE.md) y [decisiones (ADR)](docs/adr/).
 - [Guía de estilos](docs/GUIA_ESTILOS.md): tokens, tema claro/oscuro y reglas del rediseño.
