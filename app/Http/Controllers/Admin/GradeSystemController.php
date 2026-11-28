@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Rules\UniqueIgnoringCase;
 use App\Models\GradeSystem;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -20,7 +21,7 @@ class GradeSystemController extends Controller
 
         $systems = GradeSystem::query()
             ->when($retired, fn ($q) => $q->onlyTrashed())
-            ->when($search !== '', fn ($q) => $q->where('name', 'like', "%{$search}%"))
+            ->when($search !== '', fn ($q) => $q->whereSearch('name', $search))
             ->withCount('grades')
             ->orderBy('discipline')
             ->orderBy('name')
@@ -81,9 +82,9 @@ class GradeSystemController extends Controller
         return $request->validate([
             'name' => [
                 'required', 'string', 'max:60',
-                Rule::unique('grade_systems', 'name')->ignore($system?->id)->whereNull('deleted_at'),
+                (new UniqueIgnoringCase('grade_systems'))->ignore($system?->id),
                 function ($attribute, $value, $fail) {
-                    if (GradeSystem::onlyTrashed()->where('name', $value)->exists()) {
+                    if (GradeSystem::onlyTrashed()->whereRaw('lower(name) = ?', [mb_strtolower($value)])->exists()) {
                         $fail('Hay un sistema retirado con ese nombre: restáuralo desde «Retirados».');
                     }
                 },

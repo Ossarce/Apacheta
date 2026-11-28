@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Support\DatabaseSequences;
 use Carbon\Carbon;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Support\Facades\DB;
@@ -21,5 +22,8 @@ class RoleSeeder extends Seeder
             ['id' => 2, 'role' => 'moderador', 'created_at' => Carbon::now()],
             ['id' => 3, 'role' => 'usuario', 'created_at' => Carbon::now()],
         ], ['id'], ['role']);
+
+        // Postgres: con ids explícitos el contador no avanza solo
+        DatabaseSequences::sync(['roles']);
     }
 }

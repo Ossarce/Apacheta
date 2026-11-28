@@ -9,6 +9,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Password;
 use Illuminate\View\View;
+use Illuminate\Support\Str;
 
 class PasswordResetLinkController extends Controller
 {
@@ -27,6 +28,9 @@ class PasswordResetLinkController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
+        // Correo en minúscula: en Postgres la comparación distingue mayúsculas (A@x.cl ≠ a@x.cl)
+        $request->merge(['email' => Str::lower((string) $request->input('email'))]);
+
         $request->validate([
             'email' => ['required', 'email'],
         ]);

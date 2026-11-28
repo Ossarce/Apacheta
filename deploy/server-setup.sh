@@ -4,7 +4,7 @@
 #
 #   EMAIL=tu@correo.cl bash /root/deploy/server-setup.sh
 #
-# Deja: Nginx + PHP-FPM (pool propio, ondemand) + MySQL afinado para poca RAM, 2 GB de swap, firewall, SSL de
+# Deja: Nginx + PHP-FPM (pool propio, ondemand) + PostgreSQL 17 afinado para poca RAM, 2 GB de swap, firewall, SSL de
 # Let's Encrypt, el worker de la cola en supervisor, actualizaciones de seguridad automáticas y el respaldo diario
 # de la base a R2. Sin panel: en 1 GB no cabe y para un par de sitios no hace falta.
 #
@@ -37,7 +37,14 @@ log "Actualizando el sistema e instalando paquetes"
 apt-get update -q
 apt-get upgrade -yq
 apt-get install -yq software-properties-common ca-certificates curl unzip git rsync ufw \
-    nginx mysql-server supervisor certbot python3-certbot-nginx unattended-upgrades rclone
+    nginx supervisor certbot python3-certbot-nginx unattended-upgrades rclone postgresql-common
+
+# PostgreSQL 17 desde el repositorio oficial (PGDG): Ubuntu 24.04 trae la 16. Tiene paquetes amd64 y arm64
+if ! apt-cache show postgresql-17 >/dev/null 2>&1; then
+    log "Agregando el repositorio oficial de PostgreSQL"
+    /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+fi
+apt-get install -yq postgresql-17
 
 # Ubuntu 24.04 trae PHP 8.3: el PPA de Ondřej Surý (el estándar en Ubuntu) tiene 8.4
 if ! apt-cache show "php${PHP_VERSION}-fpm" >/dev/null 2>&1; then
@@ -45,7 +52,7 @@ if ! apt-cache show "php${PHP_VERSION}-fpm" >/dev/null 2>&1; then
     add-apt-repository -y ppa:ondrej/php
     apt-get update -q
 fi
-apt-get install -yq "php${PHP_VERSION}-fpm" "php${PHP_VERSION}-cli" "php${PHP_VERSION}-mysql" "php${PHP_VERSION}-gd" \
+apt-get install -yq "php${PHP_VERSION}-fpm" "php${PHP_VERSION}-cli" "php${PHP_VERSION}-pgsql" "php${PHP_VERSION}-gd" \
     "php${PHP_VERSION}-mbstring" "php${PHP_VERSION}-xml" "php${PHP_VERSION}-curl" "php${PHP_VERSION}-zip" \
     "php${PHP_VERSION}-bcmath" "php${PHP_VERSION}-intl" "php${PHP_VERSION}-opcache"
 
@@ -104,22 +111,17 @@ EOF
 chmod 440 /etc/sudoers.d/apacheta-deploy
 visudo -cf /etc/sudoers.d/apacheta-deploy >/dev/null
 
-# --- MySQL afinado para 1 GB ----------------------------------------------------------------------------------
-log "MySQL: configuración para poca memoria"
-cat > /etc/mysql/mysql.conf.d/zz-apacheta.cnf <<'EOF'
-# Apacheta en un VPS de 1 GB: ~150–200 MB en vez de ~400 MB. Subir innodb_buffer_pool_size si el plan crece.
-[mysqld]
-innodb_buffer_pool_size = 128M
-innodb_log_buffer_size  = 8M
-performance_schema      = OFF
-max_connections         = 30
-table_open_cache        = 400
-tmp_table_size          = 16M
-max_heap_table_size     = 16M
-key_buffer_size         = 8M
-skip-name-resolve
+# --- PostgreSQL afinado para 1 GB -----------------------------------------------------------------------------
+log "PostgreSQL: configuración para poca memoria"
+cat > /etc/postgresql/17/main/conf.d/zz-apacheta.conf <<'EOF'
+# Apacheta en un VPS de 1 GB. Subir shared_buffers (~25 % de la RAM) si el plan crece.
+shared_buffers = 128MB
+effective_cache_size = 512MB
+work_mem = 4MB
+maintenance_work_mem = 64MB
+max_connections = 30
 EOF
-systemctl restart mysql
+systemctl restart postgresql
 
 DB_PASSWORD_FILE="/root/${APP}-db-password"
 if [ ! -f "$DB_PASSWORD_FILE" ]; then
@@ -128,17 +130,17 @@ if [ ! -f "$DB_PASSWORD_FILE" ]; then
     chmod 600 "$DB_PASSWORD_FILE"
 fi
 DB_PASSWORD="$(cat "$DB_PASSWORD_FILE")"
-mysql <<EOF
-CREATE DATABASE IF NOT EXISTS \`${APP}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
--- Con skip-name-resolve, 127.0.0.1 (la conexión de Laravel por TCP) no cuenta como localhost: se crean los dos
-CREATE USER IF NOT EXISTS '${APP}'@'localhost' IDENTIFIED BY '${DB_PASSWORD}';
-CREATE USER IF NOT EXISTS '${APP}'@'127.0.0.1' IDENTIFIED BY '${DB_PASSWORD}';
-ALTER USER '${APP}'@'localhost' IDENTIFIED BY '${DB_PASSWORD}';
-ALTER USER '${APP}'@'127.0.0.1' IDENTIFIED BY '${DB_PASSWORD}';
-GRANT ALL PRIVILEGES ON \`${APP}\`.* TO '${APP}'@'localhost';
-GRANT ALL PRIVILEGES ON \`${APP}\`.* TO '${APP}'@'127.0.0.1';
-FLUSH PRIVILEGES;
+# La contraseña va como variable de psql (:'pw'): no pasa por la línea de comandos ni por el historial
+sudo -u postgres psql -q -v ON_ERROR_STOP=1 -v app="$APP" -v pw="$DB_PASSWORD" <<'EOF'
+SELECT format('CREATE ROLE %I LOGIN', :'app') WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = :'app')\gexec
+ALTER ROLE :"app" WITH LOGIN PASSWORD :'pw';
 EOF
+# Dueño de la base: puede activar extensiones "trusted" como unaccent (búsqueda sin tildes) sin ser superusuario.
+# Orden alfabético en español (ñ, tildes) con ICU, igual que en Sail
+if ! sudo -u postgres psql -tAc "SELECT 1 FROM pg_database WHERE datname = '${APP}'" | grep -q 1; then
+    sudo -u postgres createdb --owner="$APP" --template=template0 --encoding=UTF8 \
+        --locale-provider=icu --icu-locale=es-CL --locale=C.UTF-8 "$APP"
+fi
 
 # --- PHP-FPM: un pool propio que corre como deploy y solo levanta procesos cuando hay visitas ------------------
 log "PHP ${PHP_VERSION}: pool de Apacheta"
@@ -266,7 +268,7 @@ supervisorctl update
 # Antes del primer deploy la app no existe y el worker queda detenido: remote-deploy.sh lo arranca
 
 # --- Respaldo diario de la base a R2 ---------------------------------------------------------------------------
-log "Respaldo diario de MySQL"
+log "Respaldo diario de PostgreSQL"
 install -m 750 "${SCRIPT_DIR}/backup-db.sh" /usr/local/bin/apacheta-backup-db
 if [ ! -f /etc/apacheta-backup.env ]; then
     cat > /etc/apacheta-backup.env <<'EOF'

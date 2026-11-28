@@ -40,8 +40,8 @@ class CommentController extends Controller
         $comments = $this->statusQuery($status)
             ->when($type, fn ($query) => $query->where('commentable_type', $type))
             ->when($search !== '', fn ($query) => $query->where(fn ($q) => $q
-                ->where('comment', 'like', "%{$search}%")
-                ->orWhereHas('user', fn ($u) => $u->where('username', 'like', "%{$search}%"))))
+                ->whereSearch('comment', $search)
+                ->orWhereHas('user', fn ($u) => $u->whereSearch('username', $search))))
             ->with([
                 'user',
                 'deletedBy',

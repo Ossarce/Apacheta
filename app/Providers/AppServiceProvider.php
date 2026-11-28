@@ -16,6 +16,7 @@ use App\Models\TopoLine;
 use App\Models\Zone;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
@@ -38,6 +39,22 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Búsqueda "contiene" sin distinguir mayúsculas ni tildes ("cajon" encuentra "Cajón"), como hacía la
+        // collation de MySQL. En Postgres: unaccent + ILIKE (extensión unaccent, migración enable_unaccent);
+        // en SQLite (tests) y MySQL, whereLike ya ignora mayúsculas.
+        QueryBuilder::macro('whereSearch', function (string $column, string $term, string $boolean = 'and') {
+            /** @var QueryBuilder $this */
+            if ($this->getConnection()->getDriverName() === 'pgsql') {
+                return $this->whereRaw('unaccent('.$this->getGrammar()->wrap($column).'::text) ILIKE unaccent(?)', ["%{$term}%"], $boolean);
+            }
+
+            return $this->whereLike($column, "%{$term}%", false, $boolean);
+        });
+        QueryBuilder::macro('orWhereSearch', function (string $column, string $term) {
+            /** @var QueryBuilder $this */
+            return $this->whereSearch($column, $term, 'or');
+        });
+
         Paginator::defaultView('vendor.pagination.custom');
 
         // Escrituras de la comunidad (crear/editar sectores, zonas, vías): freno a abusos y vandalismo
