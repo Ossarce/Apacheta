@@ -11,9 +11,7 @@
 @endphp
 
 <img class="profile-avatar"
-    src="{{ $profile->avatar
-        ? Storage::disk('s3')->url('summithorns/summithorns/images/profiles/avatars/' . $profile->avatar)
-        : asset('images/base/avatar-default.png') }}"
+    src="{{ App\Support\ImageUploader::avatarUrl($profile->avatar) }}"
     alt="">{{-- decorativa: el nombre va en el h1 de al lado --}}
 
 <div class="profile-info">

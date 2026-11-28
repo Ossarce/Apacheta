@@ -54,6 +54,9 @@ return [
             'url' => env('AWS_URL'),
             'endpoint' => env('AWS_ENDPOINT'),
             'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', false),
+            // Carpeta dentro del bucket donde viven las fotos (R2: summithorns/summithorns). Se antepone a cada ruta
+            // y a cada url(), así el endpoint queda limpio y el listado de archivos funciona
+            'root' => env('AWS_ROOT', ''),
             'throw' => false,
         ],
 

@@ -2,9 +2,7 @@
      (initProfileEditor en app.js); sin JS es un envío normal que vuelve al perfil. --}}
 @php
     $profile = $user->profile;
-    $avatarUrl = $profile->avatar
-        ? Storage::disk('s3')->url('summithorns/summithorns/images/profiles/avatars/' . $profile->avatar)
-        : asset('images/base/avatar-default.png');
+    $avatarUrl = App\Support\ImageUploader::avatarUrl($profile->avatar);
     $avatarError = $errors->first('profile.avatar');
     $bioLength = mb_strlen(old('profile.bio', $profile->bio ?? ''));
 @endphp

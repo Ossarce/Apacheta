@@ -99,9 +99,10 @@ AWS_ACCESS_KEY_ID=
 AWS_SECRET_ACCESS_KEY=
 AWS_DEFAULT_REGION=auto
 AWS_BUCKET=
-AWS_ENDPOINT=https://<account_id>.r2.cloudflarestorage.com
+AWS_ENDPOINT=https://<account_id>.r2.cloudflarestorage.com   # solo el host, sin ruta
+AWS_ROOT=summithorns/summithorns   # carpeta dentro del bucket donde viven las fotos
 AWS_URL=https://pub-<hash>.r2.dev   # URL pública del bucket: sin ella las imágenes salen rotas
-AWS_USE_PATH_STYLE_ENDPOINT=false
+AWS_USE_PATH_STYLE_ENDPOINT=true
 
 # MapTiler: completa la región del sector a partir del punto elegido en el mapa (admin)
 MAPTILE_API_KEY=

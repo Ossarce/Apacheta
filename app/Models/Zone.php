@@ -47,7 +47,7 @@ class Zone extends Model
     public function legacyImageUrl(): ?string
     {
         return $this->image
-            ? Storage::disk('s3')->url('summithorns/summithorns/'.ImageUploader::ZONES.$this->image)
+            ? ImageUploader::url(ImageUploader::ZONES, $this->image)
             : null;
     }
 

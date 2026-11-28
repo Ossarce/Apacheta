@@ -33,8 +33,6 @@ class ImageUploader
 
     public const TOPOS = 'images/spots/zones/topos/';
 
-    // Prefijo de las URLs públicas de R2 (el bucket público expone los archivos bajo esta ruta)
-    public const PUBLIC_PREFIX = 'summithorns/summithorns/';
 
     public const QUALITY = 80;
 
@@ -95,7 +93,14 @@ class ImageUploader
 
     public static function url(string $directory, string $name): string
     {
-        return Storage::disk('s3')->url(self::PUBLIC_PREFIX.$directory.$name);
+        // El disco antepone su root (AWS_ROOT, la carpeta dentro del bucket) también a la URL pública
+        return Storage::disk('s3')->url($directory.$name);
+    }
+
+    // Foto de perfil (o la imagen por defecto)
+    public static function avatarUrl(?string $name): string
+    {
+        return $name ? self::url(self::AVATARS, $name) : asset('images/base/avatar-default.png');
     }
 
     /**
