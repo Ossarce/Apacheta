@@ -38,6 +38,7 @@ class ActivityController extends Controller
             ->latest('id')
             ->paginate(30)
             ->withQueryString();
+        Activity::preloadSubjectUrls($activities);
 
         $counts = Activity::query()
             ->when($type, fn ($q) => $q->where('subject_type', $type))

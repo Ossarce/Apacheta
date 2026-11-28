@@ -14,7 +14,9 @@ use App\Models\Spot;
 use App\Models\Topo;
 use App\Models\TopoLine;
 use App\Models\Zone;
+use App\Support\CatalogCache;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Http\Request;
@@ -31,7 +33,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Caché de zonas/topos de Activity::subjectUrl (listas del historial): se reinicia en cada petición, job o test
+        $this->app->scoped('activity.subject-cache', fn () => new class { public array $zones = []; public array $topos = []; });
     }
 
     /**
@@ -39,6 +42,19 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Catálogo en caché (mapa de la portada, filtros de /spots): se vacía cuando cambia algo de lo que muestra
+        foreach ([Spot::class, Zone::class, ClimbingRoute::class, Boulder::class, ClimbingType::class] as $model) {
+            foreach (['saved', 'deleted', 'restored', 'forceDeleted'] as $event) {
+                $model::{$event}(fn () => CatalogCache::forget());
+            }
+        }
+
+        // Desarrollo: cada relación cargada en un bucle (N+1) queda en el log, sin romper la página
+        Model::preventLazyLoading($this->app->isLocal());
+        Model::handleLazyLoadingViolationUsing(fn ($model, string $relation) => logger()->warning(
+            'Lazy loading (posible N+1): ' . $model::class . '::' . $relation
+        ));
+
         // Búsqueda "contiene" sin distinguir mayúsculas ni tildes ("cajon" encuentra "Cajón"), como hacía la
         // collation de MySQL. En Postgres: unaccent + ILIKE (extensión unaccent, migración enable_unaccent);
         // en SQLite (tests) y MySQL, whereLike ya ignora mayúsculas.

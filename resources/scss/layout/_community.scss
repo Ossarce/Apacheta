@@ -294,6 +294,31 @@
     }
 }
 
+.image-field-status:empty,
+.image-field [data-image-error][hidden],
+.image-field [data-image-warning][hidden] {
+    display: none;
+}
+
+// Aviso de foto chica: texto normal de ayuda, solo el ícono en el tono de advertencia
+.image-field-warning {
+    display: flex;
+    align-items: flex-start;
+    gap: .5rem;
+    color: var(--color-text);
+
+    .material-symbols-rounded {
+        flex-shrink: 0;
+        font-size: 1.8rem;
+        color: var(--toast-warning);
+    }
+}
+
+// Mientras se optimiza la foto en el navegador: la vista previa ya está, pero aún no se puede guardar
+.image-field[aria-busy="true"] .image-field-preview {
+    opacity: .7;
+}
+
 .image-field input[type="file"]:focus-visible + .image-field-button {
     outline: 2px solid var(--color-accent);
     outline-offset: .3rem;

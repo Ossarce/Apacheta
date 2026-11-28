@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Community;
 
 use App\Http\Controllers\Controller;
+use App\Rules\MaxPixels;
 use App\Models\Spot;
 use App\Models\Topo;
 use App\Models\Zone;
@@ -177,7 +178,7 @@ class TopoController extends Controller
      */
     public static function imageRules(bool $required): array
     {
-        return [$required ? 'required' : 'nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:10240', 'dimensions:min_width=1000'];
+        return [$required ? 'required' : 'nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:10240', 'dimensions:min_width=1000', new MaxPixels];
     }
 
     public static function imageMessages(string $field): array
