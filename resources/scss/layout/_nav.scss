@@ -1,90 +1,107 @@
-@use "sass:color";
 @use '../base/variables' as v;
 @use '../base/mixins' as m;
+@use '../base/theme' as t;
+
+// Solo móvil (por debajo del breakpoint tablet)
+@mixin mobile-only {
+    @media (max-width: #{v.$tablet - 1px}) {
+        @content;
+    }
+}
+
+// Botón circular de ícono (hamburguesa, tema)
+@mixin icon-button($size) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: $size;
+    height: $size;
+    padding: 0;
+    color: var(--color-text);
+    border: 1px solid var(--color-border);
+    border-radius: 50%;
+    background-color: var(--color-surface-2);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+        background-color .2s v.$ease-out,
+        color .2s v.$ease-out;
+    &:hover {
+        color: var(--color-active-text);
+        background-color: var(--color-active-bg);
+    }
+    &:focus-visible {
+        outline: 2px solid var(--color-accent);
+        outline-offset: .2rem;
+    }
+    .material-symbols-rounded {
+        font-size: calc(#{$size} * .55);
+    }
+}
 
 .barra {
-    // padding-top: 1.6rem;
+    position: relative;
     display: flex;
-    flex-direction: column;
+    // Móvil: una sola fila (logo | tema | menú | cuenta) y el menú desplegado debajo, a lo ancho
+    flex-wrap: wrap;
     align-items: center;
+    gap: 0 .8rem; // sin hueco vertical: el menú cerrado (alto 0) no debe dejar espacio bajo la fila
     @include m.tablet {
-        flex-direction: row;
+        flex-wrap: nowrap;
         justify-content: space-between;
+        gap: 0;
+    }
+
+    > a:first-child {
+        @include mobile-only {
+            flex: 1;
+            min-width: 0;
+        }
     }
 
     .logo-header {
+        display: block;
         max-width: 100%;
-        width: 25rem;
+        width: 15rem;
         height: auto;
+        @include m.desktop {
+            width: 20.8rem;
+        }
     }
 }
+
+// Navegación principal del header (colores, tamaños y estados en .header .nav-bar, más abajo).
+// Móvil: colapsada bajo la hamburguesa. Cerrada también es visibility: hidden, no solo alto 0: si no, sus
+// links siguen en el orden del Tab sin verse. visibility espera a que termine el cierre para no cortarlo.
 .nav-bar {
     max-height: 0;
     overflow: hidden;
     opacity: 0;
-    transition: max-height 0.6s ease-in-out, opacity 0.5s linear;
+    visibility: hidden;
+    transition: max-height 0.6s ease-in-out, opacity 0.5s linear, visibility 0s linear .6s;
     @include m.tablet {
         max-height: 100vh;
         opacity: 1;
+        visibility: visible;
         display: flex;
         align-items: center;
     }
     a {
-        color: v.$blanco;
-        text-decoration: none;
-        font-size: 1.8rem;
         display: block;
         text-align: center;
-        &:hover {
-            color: v.$amarillo;
-        }
-        @include m.tablet {
-            font-size: 1.9rem;
-            margin-right: 1rem;
-            &:last-of-type {
-                margin-right: 0;
-            }
-        }
+        text-decoration: none;
+    }
+
+    &.show {
+        max-height: 100vh;
+        opacity: 1;
+        visibility: visible;
+        transition-delay: 0s;
     }
 }
 
-.mobile-menu {
-    display: flex;
-    width: 50%;
-    justify-content: space-evenly;
-    margin: .2rem 0;
-    @include m.tablet {
-        display: none;
-    }
-    // img {
-    //     margin: 1.2rem 0 .5rem 0;
-    //     width: 3rem;
-    // }
-    i {
-        color: v.$blanco;
-        font-size: 4.5rem;
-    }
-    .auth-menu {
-        i {
-            font-size: 4rem;
-            margin-top: .2rem;
-        }
-        p {
-            color: v.$blanco;
-            font-size: 1rem;
-            margin: 0;
-            text-align: center;
-            line-height: .2rem;
-        }
-    }
-    .hide-menu {
-        display: none;
-    }
-}
-.show {
-    max-height: 100vh;
-    opacity: 1;
-}
+// Contenedor genérico (también lo usan los comentarios)
 .auth-container {
     display: flex;
     justify-content: space-around;
@@ -94,49 +111,387 @@
     @include m.tablet {
         flex-direction: row;
     }
-    .profile-link {
-        display: flex;
-        align-items: center;
-        font-size: 1.3rem;
-        border: .1rem solid v.$blanco;
-        border-radius: .3rem;
-        padding: .5rem 2rem;
-        margin: .1rem;
-        background-color: v.$tblue;
-        transition: all .3s ease-in-out;
-        &:hover {
-            background-color: color.scale($color: v.$lblue, $lightness: -15%);
-        }
-        img {
-            width: 2.2rem;
-            margin-right: .2rem;
-        }
+}
+
+/* ==========================================================================
+   Navbar del header (colores vía tokens --color-* de base/_theme.scss)
+   ========================================================================== */
+.header {
+    // Logo según tema: oscuro sobre barra clara, crema sobre barra oscura o foto
+    .logo-claro {
+        display: none;
     }
-    .auth-button {
-        font-size: 1.3rem;
-        margin: .5rem;
-        border: .1rem solid v.$blanco;
-        border-radius: .3rem;
-        text-transform: capitalize;
-        padding: .5rem 2rem;
-        background-color: v.$tblue;
-        transition: all .3s ease-in-out;
-        &:hover {
-            background-color: color.scale($color: v.$lblue, $lightness: -15%);
+    @include t.tema-oscuro {
+        .logo-claro { display: block; }
+        .logo-oscuro { display: none; }
+    }
+    &.inicio:not(.sticky) {
+        .logo-claro { display: block; }
+        .logo-oscuro { display: none; }
+    }
+
+    .nav-bar {
+        width: 100%;
+        @include m.tablet {
+            width: auto;
+            gap: .2rem;
+            // En escritorio no se recorta: cortaría el hover de las píldoras
+            overflow: visible;
         }
-        &.sign-out {
-            background-color: v.$error;
-            &:hover {
-                color: color.scale($color: v.$amarillo, $lightness: 50%);
-                background-color: color.scale($color: v.$error, $lightness: 5%);
+        @include m.desktop {
+            gap: .6rem;
+        }
+
+        @include mobile-only {
+            border-radius: 0 0 1.6rem 1.6rem;
+            background-color: var(--color-surface);
+            border-top: 1px solid transparent;
+            &.show {
+                margin-top: .6rem;
+                border-top-color: var(--color-border);
+            }
+        }
+
+        > a {
+            color: var(--color-text);
+            font-weight: v.$bold;
+            letter-spacing: .02em;
+            transition: color .2s v.$ease-out, background-color .2s v.$ease-out;
+
+            &:hover,
+            &.is-active {
+                color: var(--color-active-text);
+                background-color: var(--color-active-bg);
+            }
+            &:focus-visible {
+                outline: 2px solid var(--color-accent);
+                outline-offset: .2rem;
+            }
+
+            // Móvil: filas táctiles a ancho completo
+            @include mobile-only {
+                font-size: 1.7rem;
+                min-height: 4.8rem;
+                line-height: 4.8rem;
+                border-bottom: 1px solid var(--color-border);
+            }
+
+            // Escritorio: píldoras
+            @include m.tablet {
+                font-size: 1.5rem;
+                line-height: 1.4;
+                margin-right: 0;
+                padding: .7rem .9rem;
+                border-radius: v.$radio-pill;
+                white-space: nowrap;
+            }
+            @include m.desktop {
+                font-size: 1.6rem;
+                padding: .7rem 1.5rem;
             }
         }
     }
-    .sign-up {
-        background-color: color.scale($color: v.$lamarillo, $lightness: .5%);
-        &:hover {
-            background-color: color.scale($color: #EFA35D, $lightness: 15%);
-            color: black;
+
+    // Botones de sesión tipo píldora
+    .auth-container {
+        gap: .8rem;
+        margin: 1.4rem 1rem 1.6rem;
+        @include m.tablet {
+            margin: 0 0 0 .6rem;
+            gap: .4rem;
         }
+        @include m.desktop {
+            margin-left: 1.2rem;
+            gap: .6rem;
+        }
+
+        .auth-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: .6rem;
+            margin: 0;
+            padding: .7rem 1.8rem;
+            font-size: 1.4rem;
+            font-weight: v.$bold;
+            line-height: 1.4;
+            text-transform: none;
+            white-space: nowrap;
+            color: var(--color-text);
+            border: 1.5px solid var(--color-border);
+            border-radius: v.$radio-pill;
+            background-color: transparent;
+            transition:
+                background-color .2s v.$ease-out,
+                border-color .2s v.$ease-out,
+                color .2s v.$ease-out;
+
+            @include m.tablet {
+                padding: .6rem 1.3rem;
+                font-size: 1.3rem;
+            }
+            @include m.desktop {
+                padding: .7rem 1.8rem;
+                font-size: 1.4rem;
+            }
+            @include mobile-only {
+                width: min(100%, 28rem);
+                min-height: 4.4rem;
+            }
+
+            &:hover {
+                color: var(--color-text);
+                background-color: var(--color-surface-2);
+            }
+            &:focus-visible {
+                outline: 2px solid var(--color-accent);
+                outline-offset: .2rem;
+            }
+        }
+
+        // Menú de usuario (partials/user-menu): botón con el nombre + lista de accesos
+        .user-menu {
+            position: relative;
+            @include mobile-only {
+                width: min(100%, 28rem);
+            }
+        }
+
+        .user-menu-toggle {
+            padding-left: .5rem;
+            font-family: v.$fuente_principal;
+            border-color: transparent;
+            background-color: var(--color-surface-2);
+            cursor: pointer;
+            &:hover {
+                border-color: var(--color-border);
+            }
+            img {
+                width: 2.8rem;
+                height: 2.8rem;
+                padding: .3rem;
+                margin: 0;
+                border-radius: 50%;
+                background-color: var(--color-surface);
+            }
+            // En móvil la lista se ve siempre: el botón no hace falta
+            @include mobile-only {
+                display: none;
+            }
+        }
+
+        .user-menu-chevron {
+            margin-left: -.2rem;
+            font-size: 2rem;
+            transition: transform .2s v.$ease-out;
+            @media (prefers-reduced-motion: reduce) {
+                transition: none;
+            }
+        }
+        .user-menu.is-open .user-menu-chevron {
+            transform: rotate(180deg);
+        }
+
+        // Aviso de reportes pendientes sobre el botón (el número está dentro del menú)
+        .user-menu-dot {
+            width: .9rem;
+            height: .9rem;
+            border-radius: 50%;
+            background-color: var(--color-danger);
+            box-shadow: 0 0 0 2px var(--color-surface-2);
+        }
+
+        .user-menu-list {
+            display: flex;
+            flex-direction: column;
+            gap: .2rem;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+
+            @include m.tablet {
+                position: absolute;
+                top: calc(100% + .8rem);
+                right: 0;
+                z-index: 50;
+                min-width: 22rem;
+                padding: .6rem;
+                background-color: var(--color-surface);
+                border: 1px solid var(--color-border);
+                border-radius: 1.2rem;
+                box-shadow: var(--shadow-card-hover);
+            }
+        }
+        // Con JS, cerrado hasta que se abre (sin JS queda visible)
+        @include m.tablet {
+            .user-menu.is-ready:not(.is-open) .user-menu-list {
+                display: none;
+            }
+        }
+
+        .user-menu-link {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            min-height: 4.4rem;
+            padding: .8rem 1.2rem;
+            font-size: 1.5rem;
+            font-weight: v.$bold;
+            line-height: 1.3;
+            white-space: nowrap;
+            text-align: left;
+            color: var(--color-text);
+            border-radius: 1rem; // rounded.field: mismo radio que campos y filas
+            transition: background-color .2s v.$ease-out, color .2s v.$ease-out;
+
+            .material-symbols-rounded {
+                font-size: 2.2rem;
+                color: var(--color-text-muted);
+            }
+            &:hover,
+            &.is-active {
+                color: var(--color-active-text);
+                background-color: var(--color-active-bg);
+                .material-symbols-rounded {
+                    color: inherit;
+                }
+            }
+            &:focus-visible {
+                outline: 2px solid var(--color-accent);
+                outline-offset: -2px;
+            }
+            @media (prefers-reduced-motion: reduce) {
+                transition: none;
+            }
+            @include mobile-only {
+                justify-content: center;
+                font-size: 1.6rem;
+                border: 1.5px solid var(--color-border);
+                border-radius: v.$radio-pill;
+            }
+        }
+
+        // "Cerrar sesión" es el botón de un formulario POST (funciona sin JS): se ve igual que los links
+        .user-menu-logout {
+            margin: 0;
+        }
+        button.user-menu-link {
+            width: 100%;
+            font-family: v.$fuente_principal;
+            background: none;
+            border: 0;
+            cursor: pointer;
+            @include mobile-only {
+                border: 1.5px solid var(--color-border);
+            }
+        }
+
+        .user-menu-link--danger:hover {
+            color: #fff;
+            background-color: var(--color-danger);
+        }
+
+        .user-menu-label {
+            flex: 1;
+            @include mobile-only {
+                flex: 0 1 auto;
+            }
+        }
+
+        .user-menu-count {
+            display: inline-grid;
+            place-items: center;
+            min-width: 2.2rem;
+            height: 2.2rem;
+            padding: 0 .6rem;
+            font-size: 1.2rem;
+            line-height: 1;
+            color: #fff;
+            background-color: var(--color-danger); // blanco sobre óxido, como .button-danger
+            border-radius: v.$radio-pill;
+        }
+
+        .user-menu-separator {
+            height: 1px;
+            margin: .4rem .6rem;
+            background-color: var(--color-border);
+            @include mobile-only {
+                display: none;
+            }
+        }
+
+        .sign-up {
+            color: var(--color-accent-ink);
+            border-color: var(--color-accent);
+            background-color: var(--color-accent);
+            &:hover {
+                color: var(--color-accent-ink);
+                border-color: var(--color-accent-hover);
+                background-color: var(--color-accent-hover);
+            }
+        }
+    }
+
+
+    // Botón de tema: al final del nav en escritorio, en la esquina superior derecha en móvil
+    .theme-toggle--desktop {
+        @include icon-button(4rem);
+        margin-left: .6rem;
+        @include mobile-only {
+            display: none;
+        }
+    }
+    .theme-toggle--mobile {
+        @include icon-button(4.4rem);
+        @include m.tablet {
+            display: none;
+        }
+    }
+
+    // Controles móviles (hamburguesa + usuario)
+    .mobile-menu {
+        display: flex;
+        align-items: center;
+        gap: .8rem;
+        @include m.tablet {
+            display: none;
+        }
+
+        .hamburguer-menu {
+            @include icon-button(4.4rem);
+        }
+
+        // Cuenta: mismo círculo que menú y tema, para que la fila se lea como un solo grupo de controles
+        .auth-menu > a {
+            @include icon-button(4.4rem);
+            .material-symbols-rounded {
+                font-size: 2.4rem;
+            }
+            // El nombre de usuario sigue siendo el nombre accesible del link, pero no ocupa una segunda línea
+            p {
+                position: absolute;
+                width: 1px;
+                height: 1px;
+                margin: -1px;
+                overflow: hidden;
+                clip: rect(0, 0, 0, 0);
+                white-space: nowrap;
+            }
+        }
+
+        .hide-menu {
+            display: none;
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .header,
+    .header .nav-bar,
+    .header .nav-bar > a,
+    .header .theme-toggle,
+    .header .hamburguer-menu,
+    .header .auth-container a {
+        transition: none !important;
     }
 }

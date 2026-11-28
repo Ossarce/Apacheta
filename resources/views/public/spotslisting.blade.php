@@ -1,46 +1,57 @@
 <div class="contenedor-spots">
     @foreach ($spots as $spot)
-    <div class="spot">
+    {{-- Toda la card lleva al sector: el link del nombre se estira sobre la card (::after, como las cards del blog).
+         El corazón queda por encima (z-index) y es su propio botón. --}}
+    <article class="spot">
         <picture class="mini-pic">
-            <img loading="lazy" src="{{ Storage::disk('s3')->url('summithorns/summithorns/images/spots/' . $spot->image) }}" alt="{{$spot->name}} Imagen">
+            @php $cover = App\Support\ImageUploader::cover(App\Support\ImageUploader::SPOTS, $spot->image); @endphp
+            <img loading="{{ ($eagerFirst ?? false) && $loop->first ? 'eager' : 'lazy' }}" src="{{ $cover['src'] }}" srcset="{{ $cover['srcset'] }}" sizes="(max-width: 768px) 95vw, 400px" alt="" width="800" height="600">{{-- decorativa: el nombre va en el h3 de la card. En /spots la primera es la imagen grande del primer pantallazo en móvil: sin lazy --}}
         </picture>
-        <div class="contenido-spot contenido-centrado">
+        <div class="contenido-spot">
             <div class="favorite-name-container">
-                <h3>{{$spot->name}}</h3>
-                <span class="like-icon {{ in_array($spot->id, $userFavorites) ? 'liked' : '' }} " data-spot-id="{{ $spot->id }}"></span>
+                <h3><a class="spot-link" href="{{ route('public.spot', $spot) }}">{{ $spot->name }}</a></h3>
+                {{-- Toggle de favorito (mismo patrón que el detalle): el JS de likes delega en .like-icon y sincroniza aria-pressed --}}
+                @php($isFavorite = in_array($spot->id, $userFavorites))
+                <button type="button" @class(['like-icon', 'liked' => $isFavorite]) data-spot-id="{{ $spot->id }}"
+                    aria-pressed="{{ $isFavorite ? 'true' : 'false' }}" aria-label="Guardar {{ $spot->name }} en favoritos"></button>
             </div>
+            {{-- Lo que se decide antes de salir: dónde queda, qué tipo de escalada, qué grados y cuántas líneas.
+                 Los grados van en el sistema preferido del usuario (Spot::gradeRangesFor). --}}
             <div class="spot-data">
-                <p>Zonas: {{ $spot->zones->count() }}</p>
-                @if ($spot->climbingType->name === 'Deportiva')
-                    <p>Vías: {{ $spot->countRoutes() }}</p>
+                @if ($region = $spot->shortRegion())
+                    <p class="spot-region">
+                        <span class="material-symbols-rounded" aria-hidden="true">location_on</span>
+                        {{ $region }}
+                    </p>
                 @endif
-                @if ($spot->climbingType->name === 'Boulder')
-                    <p> Boulders: {{ $spot->countBoulders() }}</p>
-                @endif
+                <p>{{ collect([$spot->climbingType?->name, ...array_values($gradeRanges[$spot->id] ?? []), $spot->linesSummary()])->filter()->join(' · ') }}</p>
             </div>
-            <div class="short-description">
-                {!! $spot->short_description !!}
-            </div>
-            <ul class="guide-icons">
-                @if($spot->bus == '1')
-                    <li>
-                        <img loading="lazy" src="{{ asset('images/base/iconbus.svg') }}" alt="Ícono Bus">
-                    </li>
-                @endif
-
-                @if($spot->car == '1')
-                    <li>
-                        <img loading="lazy" src="{{ asset('images/base/iconcar.svg') }}" alt="Ícono Auto">
-                    </li>
-                @endif
-                @if($spot->bike == '1')
-                    <li>
-                        <img loading="lazy" src="{{ asset('images/base/iconobicicleta.svg') }}" alt="Ícono Bicicleta">
-                    </li>
-                @endif
-            </ul>
+            {{-- Texto plano: la descripción es HTML de Quill y Str::limit podía cortar etiquetas. Se normalizan los
+                 espacios (incluido U+00A0 de Quill) y se corta en un límite de palabra, no a mitad de una. --}}
+            <p class="short-description">{{ Str::limit(strip_tags(preg_replace('/[\s\x{00A0}]+/u', ' ', $spot->description ?? '')), 150, '…', preserveWords: true) }}</p>
+            {{-- Lo comunitario se ve: último cambio del historial (o el alta), con fecha relativa y quién --}}
+            @if ($edit = $lastEdits[$spot->id] ?? null)
+                <p class="spot-edit">
+                    {{ $edit['verb'] }} <time datetime="{{ $edit['at']->toIso8601String() }}" title="{{ $edit['at']->locale('es')->translatedFormat('j M Y, H:i') }}">{{ $edit['at']->locale('es')->diffForHumans() }}</time>@if ($edit['user'])
+                        por <a class="spot-edit-user" href="{{ route('profile.index', $edit['user']->id) }}">{{ $edit['user']->username }}</a>@endif
+                </p>
+            @endif
+            @if ($spot->bus || $spot->car || $spot->bike)
+                {{-- Etiqueta visible junto al ícono: el title no existe en pantallas táctiles --}}
+                <ul class="guide-icons" aria-label="Cómo llegar">
+                    @if ($spot->bus)
+                        <li><span class="material-symbols-rounded" aria-hidden="true">directions_bus</span>Bus</li>
+                    @endif
+                    @if ($spot->car)
+                        <li><span class="material-symbols-rounded" aria-hidden="true">directions_car</span>Auto</li>
+                    @endif
+                    @if ($spot->bike)
+                        <li><span class="material-symbols-rounded" aria-hidden="true">directions_bike</span>Bici</li>
+                    @endif
+                </ul>
+            @endif
+            <span class="spot-cta" aria-hidden="true">Ver sector</span>
         </div>
-        <a href="{{route('public.spot', $spot)}}" class="yellow-button-block-spot">Explorar</a>
-    </div>
+    </article>
     @endforeach
 </div>

@@ -18,7 +18,7 @@ class VerifyEmailController extends Controller
         $user = $request->user();
 
         if ($user->hasVerifiedEmail()) {
-            notyf()->ripple(false)->info('Tu cuenta ya ha sido verificada');
+            toast('Tu cuenta ya está verificada.', 'info');
             return redirect()->intended(route('public.home').'?verified=1');
         }
 
@@ -26,7 +26,8 @@ class VerifyEmailController extends Controller
             $user->update([
                 'is_verified' => 1
             ]);
-            notyf()->ripple(false)->success('Cuenta verificada con exito!');
+            event(new Verified($user));
+            toast('¡Cuenta verificada con éxito!');
         }
 
         return redirect()->intended(route('public.home').'?verified=1');

@@ -8,6 +8,11 @@ html {
 *, *:before, *:after {
     box-sizing: inherit;
 }
+// El contenido de un <details> cuelga de una caja interna del navegador (shadow DOM) que no recibe el
+// "inherit" de arriba y queda en content-box: sin esto, un campo al 100% suma su padding y se sale del panel
+details > * {
+    box-sizing: border-box;
+}
 body {
     font-family: v.$fuente_principal;
     font-size: 1.6rem;
@@ -25,13 +30,17 @@ p {
     color: v.$negro;
     font-size: 2rem;
 }
+
 .contenedor {
-    width: 95%;
-    max-width: 120rem;
+    // Margen lateral real de 1.6rem (16px) en móvil; en desktop el tope de 120rem manda
+    width: min(100% - 3.2rem, 120rem);
     margin: 0 auto;
 }
 
+// Color por defecto del sitio (musgo, con su variante oscura): un link sin clase propia ya no cae al azul
+// del navegador, que en modo oscuro casi no se ve. Las clases de cada componente lo siguen pisando.
 a {
+    color: var(--color-active-text);
     text-decoration: none;
 }
 
@@ -80,6 +89,17 @@ main {
     flex: 1;
 }
 
+// Único <main> del layout: columna flex para que las bandas internas puedan estirarse (p. ej. el perfil)
+.site-main {
+    display: flex;
+    flex-direction: column;
+    // Destino del "Saltar al contenido": que el header fijo no lo tape
+    scroll-margin-top: var(--header-offset, 0);
+    &:focus {
+        outline: none;
+    }
+}
+
 // footer {
 //     position: fixed;
 //     bottom: 0;
@@ -102,15 +122,78 @@ main {
     }
 }
 
+// Popup de los marcadores del mapa de la portada (lo arma el script de home.blade.php).
+// La caja de Leaflet toma los colores del tema dentro de .map-card.
+.map-card {
+    .leaflet-popup-content-wrapper,
+    .leaflet-popup-tip {
+        color: var(--color-text);
+        background-color: var(--color-surface);
+        box-shadow: var(--shadow-card-hover);
+    }
+    .leaflet-popup-content-wrapper {
+        border: 1px solid var(--color-border);
+        border-radius: 1.2rem;
+    }
+    .leaflet-popup-content {
+        margin: 1.4rem 1.6rem;
+    }
+    a.leaflet-popup-close-button {
+        color: var(--color-text-muted);
+        &:hover {
+            color: var(--color-text);
+        }
+    }
+}
+
 .marker-card {
-    h4 {
-        margin: 1rem 0 0;
-        font-weight: v.$regular;
-        font-size: 2.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: .4rem;
+    min-width: 16rem;
+    font-family: v.$fuente_principal;
+
+    .marker-card-name {
+        margin: 0;
+        font-size: 1.7rem;
+        font-weight: v.$bold;
+        line-height: 1.25;
+        color: var(--color-text);
     }
 
-    p {
-        margin: .5rem 0 !important;
-        font-size: 1.5rem;
+    .marker-card-meta {
+        margin: 0;
+        font-size: 1.3rem;
+        color: var(--color-text-muted);
     }
+
+    .marker-card-link {
+        margin-top: .6rem;
+        font-size: 1.4rem;
+        font-weight: v.$bold;
+        color: var(--color-active-text);
+        text-decoration: underline;
+        text-decoration-thickness: 2px;
+        text-underline-offset: .3rem;
+        &:hover {
+            text-decoration-color: var(--color-accent);
+        }
+    }
+}
+
+// Sitio público (layouts/app: <body class="site">): fondo y texto del tema.
+// Los estilos de arriba ($negro, p de 2rem) quedan solo para el admin, aún sin migrar.
+// :where() deja la especificidad en la de un selector de etiqueta: cualquier componente con clase gana.
+.site {
+    color: var(--color-text);
+    background-color: var(--color-page);
+}
+
+:where(.site) :is(p, li) {
+    color: inherit;
+    font-size: inherit;
+}
+
+:where(.site) :is(h1, h2, h3, h4) {
+    color: var(--color-text);
 }

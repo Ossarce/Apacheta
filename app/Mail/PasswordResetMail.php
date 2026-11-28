@@ -15,6 +15,7 @@ class PasswordResetMail extends Mailable
 
     public $token;
     public $email;
+    public int $expiresMinutes; // vigencia del token (config/auth.php), dicha en el correo
 
     /**
      * Create a new message instance.
@@ -26,6 +27,7 @@ class PasswordResetMail extends Mailable
 
         $this->token = $token;
         $this->email = $email;
+        $this->expiresMinutes = (int) config('auth.passwords.users.expire', 60);
     }
 
     /**
@@ -34,7 +36,7 @@ class PasswordResetMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Recupera tu contraseña',
+            subject: 'Restablece tu contraseña de Apacheta',
         );
     }
 
@@ -45,6 +47,7 @@ class PasswordResetMail extends Mailable
     {
         return new Content(
             view: 'emails.reset-password',
+            text: 'emails.text.reset-password',
         );
     }
 

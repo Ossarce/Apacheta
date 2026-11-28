@@ -1,0 +1,849 @@
+@use '../base/variables' as v;
+@use '../base/mixins' as m;
+
+// Panel /admin con el diseño nuevo (layouts/panel.blade.php): sidebar de secciones + contenido.
+// Prefijo .panel-* para no chocar con el admin legacy (.sidebar, .admin-content en layout/admin/).
+// En móvil y tablet la sidebar es un botón que despliega las secciones; desde desktop, columna fija.
+// Listas y tarjetas de comentarios reutilizan .moderation-* (_moderation.scss) y los filtros .blog-tags.
+
+.panel-shell {
+    display: flex;
+    flex-direction: column;
+    gap: 2.4rem;
+    max-width: 128rem;
+
+    @include m.desktop {
+        display: grid;
+        grid-template-columns: 24rem minmax(0, 1fr);
+        align-items: start;
+        gap: 4rem;
+    }
+}
+
+.panel-content {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    min-width: 0;
+}
+
+// --- Sidebar ---
+// Móvil/tablet: botón con la sección actual que despliega la lista completa en vertical (todas las
+// secciones a la vista, nada que desplazar). Desktop (1024px): columna fija, siempre abierta.
+
+.panel-nav {
+    display: flex;
+    flex-direction: column;
+    gap: .8rem;
+
+    // Móvil: una línea separa el menú del contenido (el título de la página no se lee como parte del menú)
+    @media (max-width: #{v.$desktop - 1px}) {
+        padding-bottom: 2rem;
+        border-bottom: 1px solid var(--color-border);
+    }
+
+    @include m.desktop {
+        position: sticky;
+        top: calc(var(--header-offset, 0px) + 2.4rem);
+        padding: 1.6rem;
+        background-color: var(--color-surface);
+        border: 1px solid var(--color-border);
+        border-radius: 1.6rem;
+        box-shadow: var(--shadow-card);
+    }
+}
+
+.panel-nav-toggle {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    width: 100%;
+    min-height: 5.6rem;
+    padding: .8rem 1.4rem;
+    font-family: v.$fuente_principal;
+    font-size: 1.6rem;
+    font-weight: v.$bold;
+    text-align: left;
+    color: var(--color-text);
+    background-color: var(--color-surface);
+    border: 1.5px solid var(--color-border);
+    border-radius: 1.2rem;
+    cursor: pointer;
+    transition: background-color .2s v.$ease-out;
+
+    .material-symbols-rounded {
+        font-size: 2.2rem;
+        color: var(--color-active-text);
+    }
+    &:hover {
+        background-color: var(--color-surface-2);
+    }
+    &:focus-visible {
+        outline: 2px solid var(--color-accent);
+        outline-offset: 2px;
+    }
+    &[aria-expanded="true"] .panel-nav-toggle-chevron {
+        transform: rotate(180deg);
+    }
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+    }
+
+    @include m.desktop {
+        display: none;
+    }
+}
+
+// Dos líneas: "Menú de administración" y, debajo, "Estás en: Usuarios"
+.panel-nav-toggle-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: .1rem;
+    min-width: 0;
+}
+
+.panel-nav-toggle-title {
+    font-size: 1.6rem;
+    font-weight: v.$bold;
+    line-height: 1.25;
+}
+
+.panel-nav-toggle-current {
+    font-size: 1.3rem;
+    font-weight: 400;
+    color: var(--color-text-muted);
+}
+
+.panel-nav-toggle .panel-nav-toggle-chevron {
+    color: var(--color-text-muted);
+    transition: transform .2s v.$ease-out;
+
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+    }
+}
+
+.panel-nav-menu {
+    display: flex;
+    flex-direction: column;
+    gap: .8rem;
+    padding: .8rem;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 1.6rem;
+    box-shadow: var(--shadow-card);
+
+    // Con JS el menú móvil nace cerrado; sin JS queda abierto
+    @media (max-width: #{v.$desktop - 1px}) {
+        .panel-nav.is-ready:not(.is-open) & {
+            display: none;
+        }
+    }
+
+    @include m.desktop {
+        padding: 0;
+        background: none;
+        border: 0;
+        box-shadow: none;
+    }
+}
+
+.panel-nav-title {
+    display: none;
+
+    @include m.desktop {
+        display: flex;
+        align-items: center;
+        gap: .8rem;
+        margin: 0 0 .4rem;
+        padding: .4rem .8rem;
+        font-size: 1.5rem;
+        font-weight: v.$bold;
+        color: var(--color-text);
+
+        .material-symbols-rounded {
+            font-size: 2.2rem;
+            color: var(--color-active-text);
+        }
+    }
+}
+
+.panel-nav-list {
+    display: flex;
+    flex-direction: column;
+    gap: .2rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.panel-nav-list--footer {
+    padding-top: .8rem;
+    border-top: 1px solid var(--color-border);
+}
+
+.panel-nav-heading {
+    margin: .8rem 0 0;
+    padding: 0 1.2rem;
+    font-size: 1.2rem;
+    font-weight: v.$bold;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+}
+
+.panel-nav-link {
+    display: flex;
+    align-items: center;
+    gap: .8rem;
+    min-height: 4.4rem;
+    padding: .7rem 1.2rem;
+    font-size: 1.5rem;
+    font-weight: v.$bold;
+    color: var(--color-text);
+    border-radius: 1rem;
+    transition: color .2s v.$ease-out, background-color .2s v.$ease-out;
+
+    .material-symbols-rounded {
+        font-size: 2rem;
+        color: var(--color-text-muted);
+    }
+    // Hover = activo (guía, sección 6)
+    &:hover,
+    &.is-active {
+        color: var(--color-active-text);
+        background-color: var(--color-active-bg);
+
+        .material-symbols-rounded {
+            color: inherit;
+        }
+    }
+    &:focus-visible {
+        outline: 2px solid var(--color-accent);
+        outline-offset: 2px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+    }
+}
+
+.panel-nav-list--sub .panel-nav-link {
+    font-weight: 400;
+
+    @include m.desktop {
+        min-height: 4rem;
+        font-size: 1.4rem;
+    }
+}
+
+// --- Cabecera de cada sección ---
+
+.panel-header {
+    display: flex;
+    flex-direction: column;
+    gap: .6rem;
+}
+
+.panel-title {
+    margin: 0;
+    font-size: 2.8rem;
+    font-weight: v.$bold; // los h1 globales vienen en 300: igual que el resto de títulos del sitio
+    line-height: 1.2;
+    text-align: left; // los h1 globales vienen centrados
+    color: var(--color-text);
+    overflow-wrap: anywhere;
+
+    @include m.tablet {
+        font-size: 3.2rem;
+    }
+}
+
+.panel-lead {
+    margin: 0;
+    font-size: 1.6rem;
+    line-height: 1.5;
+    color: var(--color-text-muted);
+
+    a {
+        color: var(--color-active-text);
+        text-decoration: underline;
+        text-underline-offset: .3rem;
+    }
+}
+
+.panel-back {
+    margin: 0;
+
+    a {
+        display: inline-flex;
+        align-items: center;
+        gap: .2rem;
+        min-height: 4.4rem;
+        font-size: 1.5rem;
+        font-weight: v.$bold;
+        color: var(--color-active-text);
+
+        &:hover {
+            text-decoration: underline;
+            text-underline-offset: .3rem;
+        }
+        &:focus-visible {
+            outline: 2px solid var(--color-accent);
+            outline-offset: 2px;
+        }
+    }
+}
+
+// --- Tarjetas de resumen (dashboard y detalle de usuario). Sin lift en hover ---
+
+.panel-stats {
+    display: grid;
+    gap: 1.6rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    @include m.telefono {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    @include m.wide-desktop {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+.panel-stats--compact {
+    @include m.tablet {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+.panel-stat {
+    display: flex;
+    flex-direction: column;
+    gap: .8rem;
+    padding: 2rem;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 1.6rem;
+    box-shadow: var(--shadow-card);
+
+    &.is-alert {
+        border-color: var(--color-danger);
+
+        .panel-stat-icon {
+            color: var(--color-danger-text);
+            background-color: var(--color-danger-bg);
+        }
+    }
+}
+
+// Anidado: la hoja de Material Symbols carga después y pisaría display/font-size de una clase suelta
+.panel-stat .panel-stat-icon {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 4.4rem;
+    height: 4.4rem;
+    font-size: 2.4rem;
+    line-height: 1;
+    color: var(--color-active-text);
+    background-color: var(--color-active-bg);
+    border-radius: 1.2rem;
+}
+
+.panel-stat-value {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    font-size: 3.2rem;
+    font-weight: v.$bold;
+    line-height: 1.1;
+    color: var(--color-text);
+
+    span {
+        font-size: 1.5rem;
+        font-weight: 400;
+        color: var(--color-text-muted);
+    }
+}
+
+.panel-stat-link {
+    margin-top: auto;
+    padding-top: .4rem;
+    font-size: 1.5rem;
+    font-weight: v.$bold;
+    color: var(--color-active-text);
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: .3rem;
+    transition: text-decoration-color .2s v.$ease-out;
+
+    &:hover {
+        text-decoration-color: currentColor;
+    }
+    &:focus-visible {
+        outline: 2px solid var(--color-accent);
+        outline-offset: 2px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+    }
+}
+
+// --- Búsqueda y filtros ---
+
+.panel-search {
+    display: flex;
+    gap: .8rem;
+    align-items: flex-end;
+
+    .button-outline,
+    .button-primary {
+        display: inline-flex;
+        flex-shrink: 0;
+        gap: .6rem;
+        align-items: center;
+        min-height: 4.6rem;
+        font-family: v.$fuente_principal;
+        cursor: pointer;
+    }
+
+    @media (max-width: 40em) {
+        flex-wrap: wrap;
+
+        .panel-search-field {
+            flex-basis: 100%;
+        }
+    }
+}
+
+.panel-search-field {
+    flex: 1;
+    min-width: 0;
+}
+
+.panel-search-control {
+    position: relative;
+
+    .material-symbols-rounded {
+        position: absolute;
+        top: 50%;
+        left: 1.4rem;
+        font-size: 2.2rem;
+        color: var(--color-text-muted);
+        transform: translateY(-50%);
+        pointer-events: none;
+    }
+    input {
+        padding-left: 4.6rem;
+    }
+}
+
+.panel-filters {
+    display: flex;
+    flex-direction: column;
+    gap: .8rem;
+}
+
+// .blog-tags trae margen propio pensado para el blog
+.panel-content .moderation-filters {
+    margin: 0;
+}
+
+// En el panel los filtros (chips de .blog-tags) van a la izquierda, alineados con su etiqueta y el contenido
+.panel-content .blog-tags ul {
+    justify-content: flex-start;
+}
+
+// --- Tabla (usuarios): tarjetas apiladas en móvil, tabla desde tablet ---
+
+// Desde tablet la tabla va dentro de una tarjeta; en móvil cada fila es su propia tarjeta (ver .panel-table)
+.panel-table-wrap {
+    @include m.tablet {
+        background-color: var(--color-surface);
+        border: 1px solid var(--color-border);
+        border-radius: 1.6rem;
+        box-shadow: var(--shadow-card);
+        overflow: hidden;
+    }
+}
+
+.panel-table {
+    width: 100%;
+    font-size: 1.5rem;
+    color: var(--color-text);
+    border-collapse: collapse;
+
+    th {
+        padding: 1.2rem 1.6rem;
+        font-size: 1.3rem;
+        font-weight: v.$bold;
+        text-align: left;
+        color: var(--color-text-muted);
+        background-color: var(--color-surface-2);
+    }
+    td {
+        padding: 1.4rem 1.6rem;
+        vertical-align: top;
+        line-height: 1.4;
+        border-top: 1px solid var(--color-border);
+    }
+
+    @media (max-width: #{v.$tablet - 1px}) {
+        &,
+        tbody {
+            display: block;
+        }
+        thead {
+            display: none;
+        }
+        tbody {
+            display: flex;
+            flex-direction: column;
+            gap: 1.6rem;
+        }
+        tr {
+            display: flex;
+            flex-direction: column;
+            gap: 1.6rem;
+            padding: 2rem;
+            background-color: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 1.6rem;
+            box-shadow: var(--shadow-card);
+        }
+        td {
+            display: flex;
+            flex-direction: column;
+            gap: .4rem;
+            padding: 0;
+            border: 0;
+
+            &::before {
+                content: attr(data-label);
+                font-size: 1.3rem;
+                font-weight: v.$bold;
+                color: var(--color-text-muted);
+            }
+        }
+        // Celda sin contenido (p. ej. "Acciones" de un tipo base): no se muestra la etiqueta sola
+        td.is-empty {
+            display: none;
+        }
+    }
+}
+
+.panel-table-title {
+    font-weight: v.$bold;
+    color: var(--color-text);
+    text-decoration: underline;
+    text-decoration-color: var(--color-border);
+    text-underline-offset: .3rem;
+    overflow-wrap: anywhere;
+
+    &:hover {
+        color: var(--color-active-text);
+        text-decoration-color: currentColor;
+    }
+    &:focus-visible {
+        outline: 2px solid var(--color-accent);
+        outline-offset: 2px;
+    }
+}
+
+.panel-table-sub {
+    display: block;
+    font-size: 1.3rem;
+    color: var(--color-text-muted);
+    overflow-wrap: anywhere;
+}
+
+// Badge de rol
+.panel-role {
+    display: inline-block;
+    padding: .3rem 1rem;
+    font-size: 1.2rem;
+    font-weight: v.$bold;
+    color: var(--color-text-muted);
+    background-color: var(--color-surface-2);
+    border-radius: v.$radio-pill;
+
+    &.is-moderator {
+        color: var(--color-active-text);
+        background-color: var(--color-active-bg);
+    }
+    &.is-superuser {
+        color: var(--color-accent-ink);
+        background-color: var(--color-accent);
+    }
+}
+
+// --- Tarjetas de contenido (detalle de usuario) ---
+
+.panel-card {
+    display: flex;
+    flex-direction: column;
+    gap: 1.4rem;
+    padding: 2rem;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 1.6rem;
+    box-shadow: var(--shadow-card);
+
+    @include m.tablet {
+        padding: 2.4rem;
+    }
+}
+
+.panel-card-title {
+    margin: 0;
+    font-size: 2rem;
+    text-align: left; // los h2 globales vienen centrados
+    color: var(--color-text);
+}
+
+.panel-card-text {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.5;
+    color: var(--color-text-muted);
+
+    strong {
+        color: var(--color-text);
+    }
+}
+
+.panel-user {
+    @include m.tablet {
+        flex-direction: row;
+        align-items: flex-start;
+        gap: 2.4rem;
+    }
+}
+
+.panel-user-avatar {
+    width: 9.6rem;
+    height: 9.6rem;
+    object-fit: cover;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.panel-user-body {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+    min-width: 0;
+}
+
+.panel-facts {
+    display: grid;
+    gap: .8rem;
+    margin: 0;
+    font-size: 1.5rem;
+
+    div {
+        display: grid;
+        gap: .2rem;
+
+        @include m.tablet {
+            grid-template-columns: 11rem 1fr;
+            gap: 1.2rem;
+        }
+    }
+    dt {
+        font-weight: v.$bold;
+        color: var(--color-text-muted);
+    }
+    dd {
+        margin: 0;
+        color: var(--color-text);
+        overflow-wrap: anywhere;
+    }
+}
+
+.panel-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .8rem;
+}
+
+.panel-note {
+    display: flex;
+    align-items: flex-start;
+    gap: .8rem;
+    margin: 0;
+    padding: 1.2rem 1.4rem;
+    font-size: 1.5rem;
+    line-height: 1.5;
+    color: var(--color-text);
+    background-color: var(--color-surface-2);
+    border-radius: .8rem;
+
+    .material-symbols-rounded {
+        font-size: 2rem;
+        color: var(--color-text-muted);
+    }
+}
+
+.panel-role-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+
+    .button-primary {
+        min-height: 4.6rem;
+        font-family: v.$fuente_principal;
+        cursor: pointer;
+
+        &:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+        }
+    }
+
+    @include m.tablet {
+        flex-direction: row;
+        align-items: flex-end;
+
+        .field {
+            flex: 0 1 28rem;
+        }
+    }
+}
+
+// Rol en cada fila del listado: badge + "Editar rol" (abre partials/role-dialog)
+.panel-role-cell {
+    display: grid;
+    grid-template-columns: 10.5rem auto; // columna fija para el badge: el botón queda alineado en todas las filas
+    justify-content: start;
+    align-items: center;
+    gap: .6rem .8rem;
+
+    // Motivo por el que no se puede editar (propio rol, único superusuario): ocupa el ancho completo
+    .panel-table-sub {
+        grid-column: 1 / -1;
+    }
+    .panel-role {
+        justify-self: start;
+    }
+}
+
+// Diálogo "Editar rol": caja de .confirm-dialog + cabecera y acciones de .report-dialog (_dialog.scss)
+.role-dialog {
+    width: min(44rem, calc(100% - 3.2rem));
+
+    .report-dialog-actions button {
+        min-height: 4.4rem;
+        font-family: v.$fuente_principal;
+        cursor: pointer;
+    }
+}
+
+// Permisos del rol: un bloque por grupo (título + nota + checkboxes en columna)
+.permission-groups {
+    display: flex;
+    flex-direction: column;
+    gap: 1.6rem;
+}
+
+.permission-groups-title {
+    margin: 0;
+    font-size: 1.4rem;
+    font-weight: v.$bold;
+    color: var(--color-text);
+}
+
+.permission-group {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: .8rem;
+    margin: 0;
+    padding: 1.4rem 0 0;
+    border: 0;
+    border-top: 1px solid var(--color-border);
+
+    legend {
+        float: left; // el legend entra al flujo del fieldset (sin cortar el borde superior)
+        width: 100%;
+        margin: 0;
+        padding: 0;
+        font-size: 1.3rem;
+        font-weight: v.$bold;
+        letter-spacing: .02em;
+        text-transform: uppercase;
+        color: var(--color-text-muted);
+    }
+}
+
+.permission-group-hint {
+    margin: -.4rem 0 .2rem;
+    font-size: 1.3rem;
+    line-height: 1.4;
+    color: var(--color-text-muted);
+}
+
+// --- Comentarios (sobre .moderation-card) ---
+
+.moderation-card-meta .panel-inline-icon {
+    font-size: 1.8rem;
+    vertical-align: -.35rem;
+}
+
+// --- Catálogos: acciones por fila (editar / eliminar) ---
+
+.panel-row-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .8rem;
+    align-items: center;
+
+    .button-small {
+        min-height: 4.4rem;
+        font-family: v.$fuente_principal;
+        cursor: pointer;
+    }
+
+    form {
+        margin: 0;
+    }
+}
+
+.button-danger-outline {
+    color: var(--color-danger);
+    border-color: var(--color-danger);
+
+    &:hover {
+        color: #fff;
+        background-color: var(--color-danger);
+    }
+}
+
+// Varias filas de chips de filtro (grados): cada una con su etiqueta a la izquierda
+.panel-filters {
+    display: grid;
+    gap: .4rem;
+    margin-bottom: 2.4rem;
+
+    .blog-tags {
+        margin: 0;
+    }
+    .has-label {
+        display: grid;
+        gap: .2rem;
+
+        @include m.tablet {
+            grid-template-columns: 9.6rem minmax(0, 1fr);
+            align-items: center;
+            gap: 1.2rem;
+        }
+    }
+}
+
+.filter-chips-label {
+    font-size: 1.3rem;
+    font-weight: v.$bold;
+    color: var(--color-text-muted);
+}

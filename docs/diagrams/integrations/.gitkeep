@@ -1,0 +1,10 @@
+# Diagramas de Integraciones
+
+Coloca aquí los diagramas de integraciones con servicios externos.
+
+## Archivos esperados:
+- `google-services-integration.drawio` - GTM, OAuth, Maps
+- `microsoft-services-integration.drawio` - Azure AD, Clarity, Power BI
+- `external-apis-overview.drawio` - Vista general de APIs externas
+
+Exporta también en PNG para la documentación.

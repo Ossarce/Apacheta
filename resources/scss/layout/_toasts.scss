@@ -1,0 +1,113 @@
+@use '../base/variables' as v;
+
+// Notificaciones (partial resources/views/partials/toasts.blade.php + showToast() en app.js).
+// Arriba al centro, justo bajo el navbar (--header-offset lo mide toggleStickyHeader en app.js).
+// Invertidas respecto del tema (carbón en claro, hueso en oscuro) para resaltar sobre cualquier fondo.
+.toast-region {
+    position: fixed;
+    top: calc(var(--header-offset, 0px) + 1.2rem);
+    left: 50%;
+    z-index: 1100; // sobre el header, el mapa (Leaflet) y el sidebar del admin
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .8rem;
+    width: min(44rem, calc(100% - 3.2rem));
+    transform: translateX(-50%);
+    pointer-events: none;
+}
+
+.toast {
+    --toast-accent: var(--toast-info);
+
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 1.2rem;
+    width: 100%;
+    padding: 1rem 1rem 1rem 1.4rem;
+    color: var(--toast-text);
+    background-color: var(--toast-bg);
+    border-left: 4px solid var(--toast-accent);
+    border-radius: 1.2rem;
+    box-shadow: 0 1.2rem 3.2rem rgba(0, 0, 0, .28);
+    pointer-events: auto;
+    animation: toast-in .25s v.$ease-out;
+    transition: opacity .2s v.$ease-out, transform .2s v.$ease-out;
+
+    &.is-leaving {
+        opacity: 0;
+        transform: translateY(-.8rem);
+    }
+
+    &--success { --toast-accent: var(--toast-success); }
+    &--error   { --toast-accent: var(--toast-error); }
+    &--warning { --toast-accent: var(--toast-warning); }
+    &--info    { --toast-accent: var(--toast-info); }
+
+    @media (prefers-reduced-motion: reduce) {
+        animation: none;
+        transition: none;
+        &.is-leaving {
+            transform: none;
+        }
+    }
+}
+
+.toast-icon {
+    font-size: 2.4rem;
+    color: var(--toast-accent);
+    // Íconos de estado rellenos: se leen mejor a este tamaño
+    font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+
+.toast-message {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.4;
+    color: var(--toast-text);
+}
+
+.toast-close {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 3.2rem;
+    height: 3.2rem;
+    padding: 0;
+    color: var(--toast-text);
+    background: transparent;
+    opacity: .75;
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: background-color .2s v.$ease-out, opacity .2s v.$ease-out;
+
+    // Área táctil de 4.4rem sin agrandar el botón
+    &::before {
+        content: '';
+        position: absolute;
+        inset: -.6rem;
+    }
+    .material-symbols-rounded {
+        font-size: 2rem;
+    }
+    &:hover {
+        opacity: 1;
+        background-color: color-mix(in srgb, var(--toast-text) 14%, transparent);
+    }
+    &:focus-visible {
+        outline: 2px solid var(--toast-text); // el ocre no contrasta sobre el toast hueso
+        outline-offset: 2px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+    }
+}
+
+@keyframes toast-in {
+    from {
+        opacity: 0;
+        transform: translateY(-.8rem);
+    }
+}

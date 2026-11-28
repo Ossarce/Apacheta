@@ -1,33 +1,25 @@
 @extends('layouts.app')
 
+{{-- Los errores se muestran en el formulario, no como toast --}}
+@section('inline-errors', 'true')
+
 @section('content')
 
-
-<main class="contenedor seccion contenido-centrado">
-    <h1 class="section-title">Bienvenido a Summit Horns!</h1>
-    <form method="POST" action="{{ route('register') }}">
+<x-form-card title="Únete a Apacheta" lead="Suma y corrige sectores, guarda tus favoritos y comparte tu beta con otros escaladores.">
+    <form method="POST" class="form-card-form" action="{{ route('register') }}" novalidate>
         @csrf
-        <div class="beauty-form">
-            <label for="username">Nombre de Usuario</label>
-            <x-text-input id="username" type="text" name="username" :value="old('username')" autofocus />
+        <x-field name="username" label="Nombre de usuario" required autofocus autocomplete="username" maxlength="30"
+            hint="Así te verán los demás (@usuario): 3 a 30 letras, números, - o _, sin espacios." />
+        <x-field name="email" label="Correo" type="email" required autocomplete="email" />
+        <x-field name="password" label="Contraseña" type="password" required autocomplete="new-password" hint="Mínimo 8 caracteres." />
+        <x-field name="password_confirmation" label="Confirma tu contraseña" type="password" required autocomplete="new-password" />
 
-
-            <label for="email">Correo</label>
-            <x-text-input id="email" type="email" name="email" :value="old('email')" />
-
-            <label for="password">Contraseña</label>
-            <x-text-input id="password" type="password" name="password" />
-
-            <label for="password_confirmation">Confirma Contraseña</label>
-            <x-text-input id="password_confirmation" type="password" name="password_confirmation" />
-
-            <div class="auth-section">
-                <a href="{{route('login')}}">Ya eres usuario? Inicia Sesión</a>
-            </div>
-
-            <input type="submit" value="Crear Cuenta" class="button blue-button">
-        </div>
+        <button type="submit" class="button-primary form-card-submit">Crear cuenta</button>
     </form>
-</main>
+
+    <x-slot:links>
+        <span>¿Ya tienes cuenta? <a href="{{ route('login') }}">Inicia sesión</a></span>
+    </x-slot:links>
+</x-form-card>
 
 @endsection

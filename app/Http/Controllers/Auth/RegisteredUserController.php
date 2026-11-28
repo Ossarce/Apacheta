@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules;
 use Illuminate\View\View;
+use Illuminate\Support\Str;
 
 class RegisteredUserController extends Controller
 {
@@ -32,8 +33,17 @@ class RegisteredUserController extends Controller
      * @throws \Illuminate\Validation\ValidationException
      */
     public function store(Request $request): RedirectResponse {
+        // Correo en minúscula: en Postgres la comparación distingue mayúsculas (A@x.cl ≠ a@x.cl)
+        $request->merge(['email' => Str::lower((string) $request->input('email'))]);
+
         $request->validate([
-            'username' => ['required', 'string', 'max:255', 'unique:users'],
+            // Se muestra como @usuario en perfiles, comentarios y cards: sin espacios ni símbolos, 3–30 caracteres,
+            // y único sin distinguir mayúsculas ("Ossvrc" y "ossvrc" serían la misma persona a la vista)
+            'username' => ['required', 'string', 'min:3', 'max:30', 'alpha_dash:ascii', function ($attribute, $value, $fail) {
+                if (User::whereRaw('lower(username) = ?', [mb_strtolower($value)])->exists()) {
+                    $fail(__('validation.custom.username.unique'));
+                }
+            }],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
@@ -41,7 +51,7 @@ class RegisteredUserController extends Controller
         DB::transaction(function () use ($request) {
             $user = User::create([
                 'username' => $request->username,
-                'email' => strtolower($request->email),
+                'email' => $request->email,
                 'password' => Hash::make($request->password),
             ]);
 

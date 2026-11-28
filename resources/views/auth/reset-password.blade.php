@@ -1,24 +1,22 @@
 @extends('layouts.app')
 
+{{-- Los errores se muestran en el formulario, no como toast --}}
+@section('inline-errors', 'true')
+
 @section('content')
 
-<main class="contenedor seccion contenido-centrado">
-    <h1 class="section-title">Reseta tu contraseña</h1>
-    <form method="POST" action="{{ route('password.store') }}">
+<x-form-card title="Restablece tu contraseña" lead="Elige una contraseña nueva para tu cuenta.">
+    <form method="POST" class="form-card-form" action="{{ route('password.store') }}" novalidate>
         @csrf
         <input type="hidden" name="token" value="{{ $request->route('token') }}">
-        <input type="hidden" name="email" value="{{ old('email', $request->email) }}">
+        {{-- Visible (solo lectura): se ve qué cuenta se restablece y su error tiene dónde mostrarse --}}
+        <x-field name="email" label="Correo" type="email" :value="$request->email" readonly autocomplete="username" />
 
-        <div class="beauty-form">
-            <label for="password">Contraseña</label>
-            <x-text-input id="password" type="password" name="password" />
+        <x-field name="password" label="Contraseña nueva" type="password" required autofocus autocomplete="new-password" hint="Mínimo 8 caracteres." />
+        <x-field name="password_confirmation" label="Confirma tu contraseña" type="password" required autocomplete="new-password" />
 
-            <label for="password_confirmation">Confirmar Contraseña</label>
-            <x-text-input id="password_confirmation" type="password" name="password_confirmation" />
-
-            <input type="submit" value="Cambiar Contraseña" class="button blue-button">
-        </div>
+        <button type="submit" class="button-primary form-card-submit">Cambiar contraseña</button>
     </form>
-</main>
+</x-form-card>
 
 @endsection

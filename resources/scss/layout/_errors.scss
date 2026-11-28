@@ -1,0 +1,146 @@
+@use '../base/variables' as v;
+@use '../base/mixins' as m;
+
+// Páginas de error (hoy la 404): foto a pantalla con el velo de .cta-band.
+// El texto va siempre sobre la foto oscurecida: colores fijos claros en ambos temas.
+.error-page {
+    display: flex;
+    align-items: center;
+    min-height: 70vh;
+    padding: 6.4rem 0;
+    background-image:
+        radial-gradient(ellipse at center, rgba(26, 28, 24, .55) 0%, rgba(26, 28, 24, 0) 70%),
+        linear-gradient(rgba(26, 28, 24, .6), rgba(26, 28, 24, .6)),
+        url('/public/images/base/encuentra.webp');
+    background-position: center, center, 45% center;
+    background-size: cover;
+}
+
+.error-content {
+    max-width: 60rem;
+    margin: 0 auto;
+    text-align: center;
+
+    h1 {
+        margin: 0 0 1.2rem;
+        font-size: 3.2rem;
+        font-weight: v.$bold;
+        line-height: 1.15;
+        color: #fffcfa;
+        @include m.tablet {
+            font-size: 4.8rem;
+        }
+    }
+}
+
+.error-code {
+    display: inline-block;
+    margin: 0 0 1.6rem;
+    padding: .4rem 1.4rem;
+    font-size: 1.4rem;
+    font-weight: v.$bold;
+    letter-spacing: .04em;
+    color: #fffcfa;
+    background-color: rgba(255, 252, 250, .15);
+    border: 1px solid rgba(255, 252, 250, .35);
+    border-radius: v.$radio-pill;
+}
+
+.error-lead {
+    max-width: 48rem;
+    margin: 0 auto 3.2rem;
+    font-size: 1.7rem;
+    line-height: 1.5;
+    color: #ece8dc;
+}
+
+// Buscador: input opaco claro para que se lea sobre la foto
+.error-search {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    max-width: 48rem;
+    margin: 0 auto 2.4rem;
+
+    @include m.tablet {
+        flex-direction: row;
+    }
+
+    .button-primary {
+        min-height: 4.8rem;
+        font-family: v.$fuente_principal;
+        cursor: pointer;
+    }
+}
+
+.error-search-control {
+    position: relative;
+    flex: 1;
+
+    .material-symbols-rounded {
+        position: absolute;
+        top: 50%;
+        left: 1.6rem;
+        font-size: 2.2rem;
+        color: #66675b;
+        transform: translateY(-50%);
+        pointer-events: none;
+    }
+
+    input {
+        width: 100%;
+        min-height: 4.8rem;
+        padding: 1rem 1.6rem 1rem 4.8rem;
+        font-family: v.$fuente_principal;
+        font-size: 1.6rem;
+        color: #262721;
+        background-color: #faf8f3;
+        border: 1.5px solid transparent;
+        border-radius: v.$radio-pill;
+
+        &::placeholder {
+            color: #66675b;
+        }
+        &:focus {
+            outline: none;
+        }
+        &:focus-visible {
+            border-color: var(--color-accent);
+            outline: 2px solid #fffcfa;
+            outline-offset: 2px;
+        }
+    }
+}
+
+// Links como botones outline claros (sobre la foto)
+.error-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem;
+}
+
+.error-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 4.4rem;
+    padding: .9rem 2.2rem;
+    font-size: 1.5rem;
+    font-weight: v.$bold;
+    color: #fffcfa;
+    border: 1.5px solid rgba(255, 252, 250, .6);
+    border-radius: v.$radio-pill;
+    transition: background-color .2s v.$ease-out;
+
+    &:hover {
+        color: #fffcfa;
+        background-color: rgba(255, 252, 250, .15);
+    }
+    &:focus-visible {
+        outline: 2px solid #fffcfa;
+        outline-offset: 2px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+    }
+}
