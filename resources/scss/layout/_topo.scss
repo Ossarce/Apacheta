@@ -6,6 +6,8 @@
 // no se leería). Van sobre la foto, iguales en claro y oscuro, y siempre con un borde oscuro (casing).
 
 .topo {
+    --topo-max-width: min(100%, calc(70svh * var(--topo-ratio, 1.5)));
+
     // Los números y marcas se dibujan a escala de la foto (1 % del lado mayor): en un teléfono quedarían de ~9 px.
     // En pantallas angostas se agrandan sobre su propio centro (sin moverse de la línea) para leerlos en la roca.
     --topo-mark-scale: 1;
@@ -43,6 +45,10 @@
 // Zona pública: foto (img con srcset) y SVG de líneas superpuesto, con la misma proporción
 .topo-frame {
     position: relative;
+    // Alto máximo de 70svh sin recortar (las líneas necesitan la foto completa): una foto vertical se angosta y
+    // se centra en vez de ocupar varias pantallas. --topo-ratio = ancho / alto, en el <figure> (partials/topo)
+    max-width: var(--topo-max-width);
+    margin-inline: auto;
     overflow: hidden;
     background-color: var(--color-surface-2);
     border-radius: 1.6rem;
@@ -874,7 +880,8 @@
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    margin-top: .8rem;
+    max-width: var(--topo-max-width); // mismo ancho que la foto (angosta y centrada si es vertical)
+    margin: .8rem auto 0;
 
     .topo-caption {
         margin: 0;
