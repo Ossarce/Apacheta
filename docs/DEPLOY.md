@@ -8,10 +8,10 @@ Las fotos siguen en Cloudflare R2: el servidor no guarda imágenes.
 | Instalación del servidor (una vez) | `deploy/server-setup.sh` |
 | Deploy (cada vez) | `.github/workflows/deploy.yml` → `deploy/remote-deploy.sh` en el servidor |
 | `.env` de producción | plantilla en `deploy/env.production.example` |
-| Respaldo diario de MySQL a R2 | `deploy/backup-db.sh` (cron 04:30 UTC) |
+| Respaldo diario de PostgreSQL a R2 | `deploy/backup-db.sh` (cron 04:30 UTC) |
 
 **Cómo queda el servidor:** Nginx → PHP-FPM 8.4 (pool `apacheta`, corre como el usuario `deploy`, modo
-`ondemand`, máx. 4 procesos) → MySQL afinado (~150–200 MB). El worker de la cola corre en supervisor. Hay 2 GB de
+`ondemand`, máx. 4 procesos) → PostgreSQL 17 afinado (~150 MB). El worker de la cola corre en supervisor. Hay 2 GB de
 swap, firewall (solo SSH, HTTP y HTTPS), SSL de Let's Encrypt y actualizaciones de seguridad automáticas.
 En reposo usa unos 500–600 MB de los 1 GB.
 
@@ -22,12 +22,6 @@ resultado por `rsync`. Con 1 GB, compilar en el servidor se acerca al límite de
 
 ## 0. Antes de empezar
 
-- **Prueba las migraciones de la 2.0 sobre una copia de la base de DomCloud.** Algunas transforman datos
-  (`unify_grades`, `sanitize_existing_rich_text`). En tu PC:
-  1. Exporta la base de DomCloud (phpMyAdmin → Exportar → SQL, o `mysqldump` por SSH).
-  2. Crea una base aparte, por ejemplo `apacheta_prueba`, e importa el respaldo ahí. **No uses tu base de desarrollo.**
-  3. Apunta temporalmente `DB_DATABASE=apacheta_prueba` en tu `.env`, corre `php artisan migrate` y revisa el sitio.
-  4. Vuelve a dejar tu `DB_DATABASE` como estaba.
 - **Ten a mano:** las credenciales de R2 de tu `.env` actual, un SMTP para los correos y la llave de MapTiler.
 
 ## 1. Crear el servidor
@@ -97,22 +91,21 @@ gh secret set DEPLOY_SSH_KEY < ~/.ssh/apacheta_deploy
 ssh-keyscan -t ed25519 203.0.113.10 | gh secret set DEPLOY_KNOWN_HOSTS
 ```
 
-## 5. Traer la base de DomCloud
+## 5. La base de datos
 
-Antes del primer deploy, para que las migraciones de la 2.0 se apliquen sobre tus datos reales:
+Parte vacía: el primer deploy (paso 6) crea las tablas, y las migraciones ya cargan los roles, los sistemas de
+grados y los permisos. **No corras `db:seed`:** `UserSeeder` crea un administrador de prueba con la contraseña
+`password`.
+
+Después del primer deploy, regístrate en el sitio y hazte superusuario:
 
 ```bash
-scp respaldo-domcloud.sql deploy@203.0.113.10:~
-ssh root@203.0.113.10 "mysql apacheta < /home/deploy/respaldo-domcloud.sql && rm /home/deploy/respaldo-domcloud.sql"
+ssh deploy@203.0.113.10 "cd /var/www/apacheta && php8.4 artisan user:role tu@correo.cl superusuario"
 ```
-
-Si prefieres empezar con la base vacía, sáltate este paso: el deploy crea las tablas. Después carga solo los roles y
-los grados: `php8.4 artisan db:seed --class=RoleSeeder --force` y `--class=GradeSeeder`, desde `/var/www/apacheta`.
-**No corras `db:seed` completo:** `UserSeeder` crea un administrador de prueba con la contraseña `password`.
 
 ## 6. Primer deploy
 
-En GitHub: **Actions → Deploy (Vultr) → Run workflow**. Elige la rama: puede ser `feat/actualizacion-estilos`
+En GitHub: **Actions → Deploy (Vultr) → Run workflow**. Elige la rama: puede ser `feat/apacheta-2.0`
 para la marcha blanca, antes del merge.
 
 Cuando termine, genera las versiones livianas de las fotos de topo ya subidas (una sola vez):
@@ -141,7 +134,9 @@ ssh deploy@203.0.113.10 "cd /var/www/apacheta && php8.4 artisan topos:small-imag
 servidor con `scp` y:
 
 ```bash
-gunzip -c apacheta-2026-11-20_0430.sql.gz | sudo mysql apacheta
+# Sobre una base vacía: si ya tiene tablas, primero sudo -u postgres dropdb apacheta y vuelve a correr server-setup.sh
+gunzip -c apacheta-2026-11-20_0430.sql.gz \
+    | PGPASSWORD="$(sudo cat /root/apacheta-db-password)" psql -h 127.0.0.1 -U apacheta -v ON_ERROR_STOP=1 apacheta
 ```
 
 ## 8. Deploys siguientes

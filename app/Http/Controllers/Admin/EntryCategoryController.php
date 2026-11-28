@@ -22,7 +22,7 @@ class EntryCategoryController extends Controller
 
         $tags = EntryCategory::query()
             ->withCount('entries')
-            ->when($slug !== '', fn ($q) => $q->where('slug', 'like', "%{$slug}%"))
+            ->when($slug !== '', fn ($q) => $q->whereSearch('slug', $slug))
             ->when($unused, fn ($q) => $q->doesntHave('entries'))
             ->orderBy('category_name')
             ->paginate(30)

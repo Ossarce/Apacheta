@@ -505,7 +505,7 @@ jobs:
 - No corre tests ni Pint antes de desplegar.
 - No compila los assets (`npm run build`): `public/build` está en `.gitignore` y no está confirmado que el servidor tenga Node. Ver el TODO en `deploy.yml`.
 
-> **Antes de mergear `feat/actualizacion-estilos`:** esta rama sube a Laravel 12 y agrega varias migraciones (moderación, permisos, unificación de grados, soft deletes, saneo del HTML existente). El deploy las corre solo con `migrate --force`. **Respalda la base antes del merge:** `unify_grades` re-mapea los grados existentes y no se puede deshacer del todo.
+> **Antes de mergear `feat/apacheta-2.0`:** esta rama sube a Laravel 12 y agrega varias migraciones (moderación, permisos, unificación de grados, soft deletes, saneo del HTML existente). El deploy las corre solo con `migrate --force`. **Respalda la base antes del merge:** `unify_grades` re-mapea los grados existentes y no se puede deshacer del todo.
 
 ### 6.3 Deploy Manual
 
@@ -540,7 +540,7 @@ php artisan queue:restart        # para que el worker tome el código nuevo
 Flujo simplificado (trunk-based con branches cortas):
 ```
 main  ← producción (deploy automático)
-├── feat/actualizacion-estilos
+├── feat/apacheta-2.0
 ├── feat/filtros-spots
 └── fix/posicion-boton-borrar-comentario
 ```

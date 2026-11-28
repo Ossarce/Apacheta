@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Rules\UniqueIgnoringCase;
 use App\Models\Grade;
 use App\Models\GradeSystem;
 use Illuminate\Http\Request;
@@ -29,7 +30,7 @@ class GradeController extends Controller
 
         $base = fn () => Grade::query()
             ->when($retired, fn ($q) => $q->onlyTrashed())
-            ->when($search !== '', fn ($q) => $q->where('grades.name', 'like', "%{$search}%"));
+            ->when($search !== '', fn ($q) => $q->whereSearch('grades.name', $search));
 
         $grades = $base()
             ->when($discipline, fn ($q) => $q->whereHas('system', fn ($s) => $s->where('discipline', $discipline)))
@@ -116,9 +117,9 @@ class GradeController extends Controller
                 ->where(fn ($q) => $q->whereNull('deleted_at')->orWhere('id', $grade?->grade_system_id))],
             'name' => [
                 'required', 'string', 'max:20',
-                Rule::unique('grades', 'name')->where('grade_system_id', $systemId)->ignore($grade?->id)->whereNull('deleted_at'),
+                (new UniqueIgnoringCase('grades'))->where('grade_system_id', $systemId)->ignore($grade?->id),
                 function ($attribute, $value, $fail) use ($systemId) {
-                    if (Grade::onlyTrashed()->where('grade_system_id', $systemId)->where('name', $value)->exists()) {
+                    if (Grade::onlyTrashed()->where('grade_system_id', $systemId)->whereRaw('lower(name) = ?', [mb_strtolower($value)])->exists()) {
                         $fail('Hay un grado retirado con ese nombre en este sistema: restáuralo desde «Retirados».');
                     }
                 },

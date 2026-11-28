@@ -29,6 +29,9 @@ class NewPasswordController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
+        // Correo en minúscula: en Postgres la comparación distingue mayúsculas (A@x.cl ≠ a@x.cl)
+        $request->merge(['email' => Str::lower((string) $request->input('email'))]);
+
         $request->validate([
             'token' => ['required'],
             'email' => ['required', 'email'],

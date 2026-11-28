@@ -32,7 +32,7 @@ class EntryController extends Controller
 
         $entries = Entry::query()
             ->unless($all, fn ($q) => $q->where('user_id', $user->id))
-            ->when($search !== '', fn ($q) => $q->where('title', 'like', "%{$search}%"))
+            ->when($search !== '', fn ($q) => $q->whereSearch('title', $search))
             ->with(['tags', 'user'])
             ->withCount('comments')
             ->latest()
@@ -135,7 +135,7 @@ class EntryController extends Controller
         $slug = EntryCategory::keyFor($term);
 
         $matches = EntryCategory::query()
-            ->when($slug !== '', fn ($q) => $q->where('slug', 'like', "%{$slug}%"))
+            ->when($slug !== '', fn ($q) => $q->whereSearch('slug', $slug))
             ->withCount('entries')
             ->orderByDesc('entries_count')
             ->orderBy('category_name')

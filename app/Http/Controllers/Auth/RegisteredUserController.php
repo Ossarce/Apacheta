@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules;
 use Illuminate\View\View;
+use Illuminate\Support\Str;
 
 class RegisteredUserController extends Controller
 {
@@ -32,6 +33,9 @@ class RegisteredUserController extends Controller
      * @throws \Illuminate\Validation\ValidationException
      */
     public function store(Request $request): RedirectResponse {
+        // Correo en minúscula: en Postgres la comparación distingue mayúsculas (A@x.cl ≠ a@x.cl)
+        $request->merge(['email' => Str::lower((string) $request->input('email'))]);
+
         $request->validate([
             // Se muestra como @usuario en perfiles, comentarios y cards: sin espacios ni símbolos, 3–30 caracteres,
             // y único sin distinguir mayúsculas ("Ossvrc" y "ossvrc" serían la misma persona a la vista)
@@ -47,7 +51,7 @@ class RegisteredUserController extends Controller
         DB::transaction(function () use ($request) {
             $user = User::create([
                 'username' => $request->username,
-                'email' => strtolower($request->email),
+                'email' => $request->email,
                 'password' => Hash::make($request->password),
             ]);
 

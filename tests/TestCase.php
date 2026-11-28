@@ -8,6 +8,25 @@ use Illuminate\Support\Facades\Schema;
 
 abstract class TestCase extends BaseTestCase
 {
+    /**
+     * Freno antes de que RefreshDatabase vacíe la base: solo SQLite en memoria o una base llamada "testing".
+     * Así los tests nunca borran la base de desarrollo, aunque cambie phpunit.xml o el .env.
+     * Va en setUpTraits (de la clase base) y no en beforeRefreshingDatabase: ese lo define el trait, y el método
+     * del trait reemplazaría a este sin avisar.
+     */
+    protected function setUpTraits()
+    {
+        $connection = config('database.default');
+        $database = config("database.connections.{$connection}.database");
+
+        if (! ($connection === 'sqlite' && $database === ':memory:') && $database !== 'testing') {
+            fwrite(STDERR, "\nTests detenidos: apuntan a la base «{$database}» ({$connection}). Solo se permite SQLite en memoria o «testing».\n");
+            exit(1);
+        }
+
+        return parent::setUpTraits();
+    }
+
     protected function setUp(): void
     {
         parent::setUp();

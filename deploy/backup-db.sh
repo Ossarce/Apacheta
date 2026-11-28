@@ -27,8 +27,8 @@ FILE="${DB}-$(date -u +%Y-%m-%d_%H%M).sql.gz"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
-# root entra a MySQL por socket, sin contraseña. --single-transaction: copia consistente sin bloquear el sitio
-mysqldump --single-transaction --quick --routines --no-tablespaces "$DB" | gzip -9 > "${TMP}/${FILE}"
+# Como el usuario postgres (entra por socket, sin contraseña). pg_dump ya es una copia consistente sin bloquear el sitio
+runuser -u postgres -- pg_dump --no-owner --no-privileges "$DB" | gzip -9 > "${TMP}/${FILE}"
 
 export RCLONE_CONFIG_R2_TYPE=s3
 export RCLONE_CONFIG_R2_PROVIDER=Cloudflare

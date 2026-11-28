@@ -1,6 +1,6 @@
 # Apacheta
 
-Plataforma web para descubrir lugares de escalada: sectores, zonas, boulders y vías deportivas con su grado, más un blog sobre escalada. Monolito **Laravel 12** con vistas Blade, SCSS compilado con Vite y MySQL.
+Plataforma web para descubrir lugares de escalada: sectores, zonas, boulders y vías deportivas con su grado, más un blog sobre escalada. Monolito **Laravel 12** con vistas Blade, SCSS compilado con Vite y PostgreSQL.
 
 Esta guía explica cómo levantar el proyecto en local. Para estructura, convenciones, testing y deploy, ver la [Guía de Desarrollador](docs/templates/PLANTILLA_DEVELOPER_GUIDE.md).
 
@@ -8,15 +8,15 @@ Esta guía explica cómo levantar el proyecto en local. Para estructura, convenc
 
 ## Con Docker (recomendado)
 
-El proyecto trae un entorno de [Laravel Sail](https://laravel.com/docs/sail) (`compose.yaml`) con **PHP 8.4 y MySQL 8.0**, las mismas versiones que producción. Así el proyecto no depende de las versiones que tenga tu sistema. Solo necesitas Docker con Compose.
+El proyecto trae un entorno de [Laravel Sail](https://laravel.com/docs/sail) (`compose.yaml`) con **PHP 8.4 y PostgreSQL 17**, las mismas versiones que producción. Así el proyecto no depende de las versiones que tenga tu sistema. Solo necesitas Docker con Compose.
 
 ```bash
-cp .env.example .env               # ya trae DB_HOST=mysql y los puertos de Sail
+cp .env.example .env               # ya trae DB_HOST=pgsql y los puertos de Sail
 docker run --rm -u "$(id -u):$(id -g)" -v "$(pwd):/var/www/html:z" -w /var/www/html \
     laravelsail/php84-composer:latest composer install --ignore-platform-reqs   # solo la primera vez, si no tienes PHP
 alias sail='sh $([ -f sail ] && echo sail || echo vendor/bin/sail)'
 
-sail up -d                         # levanta la app (http://localhost:8080) y MySQL (puerto 3307 en el host)
+sail up -d                         # levanta la app (http://localhost:8080) y PostgreSQL (puerto 5433 en el host)
 sail artisan key:generate
 sail artisan migrate --seed
 sail npm install
@@ -29,9 +29,9 @@ sail npm run dev                   # Vite con recarga en caliente (puerto 5174)
 sail artisan queue:work            # cola de correos
 ```
 
-Todo comando de PHP, Composer o npm va con `sail` delante: `sail artisan ...`, `sail composer ...`, `sail npm ...`, `sail test`. Para apagar: `sail down` (los datos de MySQL se guardan en el volumen `sail-mysql`).
+Todo comando de PHP, Composer o npm va con `sail` delante: `sail artisan ...`, `sail composer ...`, `sail npm ...`, `sail test`. Para apagar: `sail down` (los datos de la base se guardan en el volumen `sail-pgsql`).
 
-Para conectarte a la base desde el host (DBeaver, por ejemplo): `127.0.0.1:3307`, usuario `sail`, contraseña `password`.
+Para conectarte a la base desde el host (DBeaver, por ejemplo): `127.0.0.1:5433`, base `apacheta`, usuario `sail`, contraseña `password`.
 
 Las secciones siguientes explican cómo instalarlo **sin Docker**.
 
@@ -41,17 +41,18 @@ Las secciones siguientes explican cómo instalarlo **sin Docker**.
 
 | Herramienta | Versión | Notas |
 |-------------|---------|-------|
-| PHP | 8.4 o superior | Extensiones `gd`, `pdo_mysql`, `mbstring`, `xml`, `curl`, `fileinfo`, `zip` |
+| PHP | 8.4 o superior | Extensiones `gd`, `pdo_pgsql`, `mbstring`, `xml`, `curl`, `fileinfo`, `zip` |
 | Composer | 2.x | |
 | Node.js + npm | 18 o superior | Lo exige Vite 5 |
-| MySQL | 8.x (o MariaDB compatible) | |
+| PostgreSQL | 17 (16 o superior) | Con la extensión `unaccent` (viene en `postgresql-contrib`): las búsquedas ignoran tildes |
 | Git | 2.x | |
 
 Ejemplo en Fedora:
 
 ```bash
-sudo dnf install php php-cli php-gd php-mysqlnd php-mbstring php-xml php-zip composer nodejs npm mysql-server
-sudo systemctl enable --now mysqld
+sudo dnf install php php-cli php-gd php-pgsql php-mbstring php-xml php-zip composer nodejs npm postgresql-server postgresql-contrib
+sudo postgresql-setup --initdb
+sudo systemctl enable --now postgresql
 ```
 
 ---
@@ -81,12 +82,12 @@ Revisa en `.env`:
 APP_NAME=Apacheta
 APP_URL=http://localhost:8000
 
-DB_CONNECTION=mysql
+DB_CONNECTION=pgsql
 DB_HOST=127.0.0.1
-DB_PORT=3306
+DB_PORT=5432
 DB_DATABASE=apacheta
-DB_USERNAME=root
-DB_PASSWORD=
+DB_USERNAME=apacheta
+DB_PASSWORD=una-contraseña
 
 # En local los correos se escriben en storage/logs/laravel.log
 MAIL_MAILER=log
@@ -112,7 +113,9 @@ Sin las credenciales de R2 el sitio funciona, pero falla la subida de imágenes 
 
 ```bash
 # Crear la base de datos
-mysql -u root -p -e "CREATE DATABASE apacheta CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+# Usuario dueño de la base (puede activar unaccent) y orden alfabético en español
+sudo -u postgres psql -c "CREATE ROLE apacheta LOGIN PASSWORD 'una-contraseña';"
+sudo -u postgres createdb --owner=apacheta --template=template0 --locale-provider=icu --icu-locale=es-CL --locale=C.UTF-8 apacheta
 
 # Migrar y poblar
 php artisan migrate --seed
@@ -146,7 +149,7 @@ npx concurrently "php artisan serve" "npm run dev" "php artisan queue:work"
 
 Abre <http://localhost:8000> e inicia sesión con el usuario de prueba para entrar al panel en `/admin`.
 
-> Asegúrate de que MySQL esté corriendo (`sudo systemctl start mysqld`).
+> Asegúrate de que PostgreSQL esté corriendo (`sudo systemctl start postgresql`).
 
 ### Verificar la instalación
 
@@ -166,7 +169,13 @@ php artisan test             # Pest
 ./vendor/bin/pint --test     # solo verifica
 ```
 
-`phpunit.xml` fuerza SQLite en memoria, así que los tests **no tocan** tu base de datos MySQL. No quites esa configuración: los Feature tests usan `RefreshDatabase` y, contra MySQL, borrarían la base de desarrollo.
+`phpunit.xml` fuerza SQLite en memoria, así que los tests **no tocan** tu base de desarrollo: los Feature tests usan `RefreshDatabase`, que vacía la base. Para correrlos contra Postgres (como en producción) usa la base `testing` que crea Sail:
+
+```bash
+sail test -c phpunit.pgsql.xml
+```
+
+Como protección extra, `tests/TestCase.php` detiene los tests si la base no es SQLite en memoria ni `testing`.
 
 ---
 
