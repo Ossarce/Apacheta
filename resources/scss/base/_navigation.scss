@@ -21,3 +21,13 @@ html .turbo-progress-bar {
         animation: none;
     }
 }
+
+
+// iPhone/iPad y Android con notch o barra de gestos (viewport-fit=cover en el layout): nada queda bajo el notch en
+// horizontal ni bajo la barra de inicio. Sin notch, env() vale 0 y no cambia nada.
+body {
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+}
+
+// El header fijo, el footer, los avisos y el panel de filtros ajustan lo suyo en sus archivos de layout/

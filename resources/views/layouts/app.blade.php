@@ -2,7 +2,7 @@
 <html lang="es">
     <head>
         <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
         <meta name="csrf-token" content="{{ csrf_token() }}">
         {{-- Lo lee el JS (favoritos). En el head: con navegación sin recarga el head se actualiza en cada página --}}
         <meta name="logged-in" content="{{ Auth::check() ? 'true' : 'false' }}">
@@ -19,24 +19,29 @@
         <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('images/base/favicon/apple-touch-icon.png') }}">
         <link rel="icon" sizes="192x192" href="{{ asset('images/base/favicon/android-chrome-192x192.png') }}">
         <link rel="icon" sizes="512x512" href="{{ asset('images/base/favicon/android-chrome-512x512.png') }}">
-        {{-- Tema elegido a mano (light/dark), aplicado antes de pintar para evitar parpadeo.
-             Vale solo mientras el sistema siga en el modo que tenía al elegir (theme-system):
-             si el sistema cambió, se descarta y se sigue al sistema. Misma lógica en app.js. --}}
+        {{-- App instalable (PWA): manifest para Android y escritorio; metas propios de iOS/iPadOS, que no leen todo
+             el manifest. theme-color = color del header en cada tema (pinta la barra del sistema) --}}
+        <link rel="manifest" href="/manifest.json">
+        <meta name="color-scheme" content="light dark">
+        <meta name="theme-color" content="#faf8f3" media="(prefers-color-scheme: light)">
+        <meta name="theme-color" content="#24271f" media="(prefers-color-scheme: dark)">
+        <meta name="mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="Apacheta">
+        <meta name="apple-mobile-web-app-status-bar-style" content="default">
+        {{-- Tema elegido (claro u oscuro; sin elección = automático, sigue al sistema), aplicado antes de pintar para
+             evitar parpadeo. Misma lógica en initThemeToggle (app.js). --}}
         <script>
             try {
+                // Automático (sin valor) / Claro / Oscuro: ver initThemeToggle en app.js
                 const theme = localStorage.getItem('theme');
-                const system = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-                if ((theme === 'light' || theme === 'dark') && localStorage.getItem('theme-system') === system) {
-                    document.documentElement.dataset.theme = theme;
-                } else {
-                    localStorage.removeItem('theme');
-                    localStorage.removeItem('theme-system');
-                }
+                if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+                localStorage.removeItem('theme-system'); // de la versión anterior del botón
             } catch (e) {}
         </script>
         @vite('resources/scss/app.scss')
         {{-- Material Symbols: solo los íconos usados (icon_names en orden alfabético; agregar aquí al migrar) --}}
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=add,add_photo_alternate,admin_panel_settings,archive,arrow_back,arrow_downward,arrow_upward,article,category,check,check_circle,chevron_left,chevron_right,close,dark_mode,dashboard,delete,delete_sweep,directions,directions_bike,directions_bus,directions_car,edit,edit_note,error,expand_more,favorite,filter_alt_off,fit_screen,flag,forum,group,history,home,inbox,info,landscape,light_mode,link,location_on,lock,logout,menu,merge,person,photo_camera,redo,remove,reply,restart_alt,restore_from_trash,save,schedule,search,sell,shield_person,signal_cellular_alt,straighten,task_alt,touch_app,tune,undo,visibility,visibility_off,warning,zoom_in,zoom_out&display=block">
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=add,add_photo_alternate,admin_panel_settings,archive,arrow_back,arrow_downward,arrow_upward,article,category,check,check_circle,chevron_left,chevron_right,close,contrast,dark_mode,dashboard,delete,delete_sweep,directions,directions_bike,directions_bus,directions_car,edit,edit_note,error,expand_more,favorite,filter_alt_off,fit_screen,flag,forum,group,history,home,inbox,info,install_mobile,landscape,light_mode,link,location_on,lock,logout,menu,merge,person,photo_camera,redo,remove,reply,restart_alt,restore_from_trash,save,schedule,search,sell,shield_person,signal_cellular_alt,straighten,task_alt,touch_app,tune,undo,visibility,visibility_off,warning,zoom_in,zoom_out&display=block">
         {{-- Sin Boxicons, jQuery, DataTables, Quill ni SweetAlert: el sitio público ya no los usa (siguen en layouts/admin) --}}
         {{-- Estilos o scripts propios de una página. Leaflet y Quill ya no van aquí: los carga app.js cuando la página los usa --}}
         @stack('styles')
@@ -106,6 +111,8 @@
                     <a href="{{ route('public.blog') }}">Blog</a>
                     <a href="{{ route('public.us') }}#contacto">Contacto</a>
                     <a href="{{ route('public.us') }}">Nosotros</a>
+                    {{-- Lo muestra initInstallApp (app.js) solo si no se está usando ya como app instalada --}}
+                    <button type="button" class="footer-install" data-install-app hidden>Instalar la app</button>
                 </nav>
                 <p class="footer-legal">&copy; {{ date('Y') }} Apacheta · OSSVRC</p>
             </div>
@@ -114,6 +121,7 @@
         </footer>
 
         @include('partials.toasts')
+        @include('partials.install-dialog')
         @stack('scripts')
         @vite('resources/js/app.js')
     </body>

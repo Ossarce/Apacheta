@@ -5,7 +5,7 @@
 // Invertidas respecto del tema (carbón en claro, hueso en oscuro) para resaltar sobre cualquier fondo.
 .toast-region {
     position: fixed;
-    top: calc(var(--header-offset, 0px) + 1.2rem);
+    top: calc(var(--header-offset, 0px) + 1.2rem + env(safe-area-inset-top));
     left: 50%;
     z-index: 1100; // sobre el header, el mapa (Leaflet) y el sidebar del admin
     display: flex;

@@ -1,8 +1,9 @@
 import { cropAvatar } from './profile/avatar-cropper.js';
 import { downscaleImage } from './images/downscale.js';
-import { onPage, listen } from './lifecycle.js';
+import { onPage, listen, pageSignal } from './lifecycle.js';
 import { loadLeaflet, loadQuill } from './vendor/loaders.js';
 import * as Turbo from '@hotwired/turbo';
+import { standalone, canInstall, promptInstall, installSteps, onInstallChange } from './pwa.js';
 
 onPage(function(signal) {
     eventListeners();
@@ -31,6 +32,7 @@ onPage(function(signal) {
     initPasswordToggles();
     initSubmitOnce();
     initForgotPasswordEmail();
+    initInstallApp();
 });
 
 // Login: "¿Olvidaste tu contraseña?" lleva el correo al formulario de restablecimiento si ya es válido
@@ -55,6 +57,37 @@ function initHomeMap(signal) {
 function initTopoEditorPage() {
     if (!document.getElementById('topo-editor-data')) return;
     import('./topo/editor.js').then(({ initTopoEditor }) => initTopoEditor());
+}
+
+// "Instalar la app" (footer): con aviso del navegador (Android, Chrome/Edge) lo abre; si no (iPhone/iPad, Firefox,
+// Safari en Mac) muestra los pasos para ese equipo. Oculto si ya se usa como app instalada.
+function initInstallApp() {
+    const button = document.querySelector('[data-install-app]');
+    const dialog = document.querySelector('[data-install-dialog]');
+    if (!button || !dialog || standalone()) return;
+
+    button.hidden = false;
+    button.addEventListener('click', async () => {
+        if (canInstall()) {
+            await promptInstall();
+            return;
+        }
+        const steps = dialog.querySelector('[data-install-steps]');
+        steps.replaceChildren(...installSteps().map((part) => {
+            if (!Array.isArray(part)) return document.createTextNode(part);
+            const strong = document.createElement('strong');
+            strong.textContent = part[0];
+            return strong;
+        }));
+        dialog.showModal();
+    });
+    // Clic fuera de la caja = cerrar
+    dialog.addEventListener('click', (event) => {
+        if (event.target === dialog) dialog.close();
+    });
+    // Instalada desde el menú del navegador mientras la página estaba abierta: ya no hace falta el botón
+    const stop = onInstallChange(() => { if (standalone()) button.hidden = true; });
+    pageSignal()?.addEventListener('abort', stop, { once: true });
 }
 
 // URL nueva sin recargar (filtros por fetch). Con Turbo y no con history.pushState: así la entrada es de Turbo y al
@@ -224,50 +257,53 @@ function responsiveNav() {
     toggleBtn.setAttribute('aria-label', isOpen ? 'Cerrar menú' : 'Abrir menú');
 }
 
-// Tema claro/oscuro. Sin elección guardada sigue al sistema; al hacer clic se guarda la elección
-// junto con el modo que tenía el sistema en ese momento. Si después el sistema cambia (con la página
-// abierta o entre visitas), la elección se descarta y se vuelve a seguir al sistema.
-// El <head> aplica la elección vigente antes de pintar. El ícono muestra el modo al que se cambia.
-const THEME_TOGGLE = {
-    light: { icon: 'dark_mode', label: 'Activar modo oscuro' },
-    dark: { icon: 'light_mode', label: 'Activar modo claro' },
+// Tema: Automático (sigue al sistema) → Claro → Oscuro. La elección se recuerda en el equipo
+// (localStorage "theme"; sin valor = automático). El <head> la aplica antes de pintar para que no parpadee.
+// El ícono muestra el modo activo; la etiqueta dice también a cuál se cambia.
+const THEME_ORDER = ['auto', 'light', 'dark'];
+const THEME_INFO = {
+    auto: { icon: 'contrast', label: 'Automático' },
+    light: { icon: 'light_mode', label: 'Claro' },
+    dark: { icon: 'dark_mode', label: 'Oscuro' },
 };
+// Color de la barra del sistema (Android, app instalada) = color del header en cada tema
+const THEME_COLORS = { light: '#faf8f3', dark: '#24271f' };
 const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
-let chosenTheme = null; // null = sin elección, sigue al sistema
 
-function systemTheme() {
-    return systemDark.matches ? 'dark' : 'light';
-}
-
-function getStoredTheme() {
+function storedTheme() {
     try {
         const theme = localStorage.getItem('theme');
-        const system = localStorage.getItem('theme-system');
-        return THEME_TOGGLE[theme] && system === systemTheme() ? theme : null;
+        return theme === 'light' || theme === 'dark' ? theme : 'auto';
     } catch (e) {
-        return null;
+        return 'auto';
     }
 }
 
-function clearChosenTheme() {
-    chosenTheme = null;
-    delete document.documentElement.dataset.theme;
-    try {
-        localStorage.removeItem('theme');
-        localStorage.removeItem('theme-system');
-    } catch (e) {}
+function effectiveTheme(mode = storedTheme()) {
+    return mode === 'auto' ? (systemDark.matches ? 'dark' : 'light') : mode;
 }
 
-function currentTheme() {
-    return chosenTheme ?? (systemDark.matches ? 'dark' : 'light');
+function applyTheme(mode) {
+    if (mode === 'auto') delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = mode;
+    // Sin elección, cada meta vale para su modo del sistema (media en el layout); con elección, ambos la siguen
+    document.querySelectorAll('meta[name="theme-color"]').forEach(meta => {
+        const own = meta.media.includes('dark') ? 'dark' : 'light';
+        meta.content = THEME_COLORS[mode === 'auto' ? own : mode];
+    });
+    updateThemeButtons(mode);
 }
 
-function updateThemeButtons() {
-    const { icon, label } = THEME_TOGGLE[currentTheme()];
+function updateThemeButtons(mode = storedTheme()) {
+    const next = THEME_ORDER[(THEME_ORDER.indexOf(mode) + 1) % THEME_ORDER.length];
+    const now = mode === 'auto'
+        ? `Automático (ahora ${effectiveTheme(mode) === 'dark' ? 'oscuro' : 'claro'})`
+        : THEME_INFO[mode].label;
+    const label = `Tema: ${now}. Cambiar a ${THEME_INFO[next].label.toLowerCase()}`;
     document.querySelectorAll('[data-theme-toggle]').forEach(button => {
-        button.querySelector('.material-symbols-rounded').textContent = icon;
+        button.querySelector('.material-symbols-rounded').textContent = THEME_INFO[mode].icon;
         button.setAttribute('aria-label', label);
-        button.title = label;
+        button.title = `Tema: ${now}`;
     });
 }
 
@@ -275,29 +311,23 @@ function initThemeToggle() {
     const buttons = document.querySelectorAll('[data-theme-toggle]');
     if (!buttons.length) return;
 
-    chosenTheme = getStoredTheme();
-    if (!chosenTheme) clearChosenTheme(); // elección vieja o de otro modo del sistema
-    updateThemeButtons();
+    applyTheme(storedTheme());
 
-    // El usuario cambió el modo de su sistema: manda el sistema
-    listen(systemDark, 'change', function() {
-        clearChosenTheme();
-        updateThemeButtons();
-    });
+    // En automático, el sistema cambió de modo: solo cambia la etiqueta ("ahora oscuro"); el CSS ya lo sigue solo
+    listen(systemDark, 'change', () => updateThemeButtons());
 
     buttons.forEach(button => {
         button.addEventListener('click', function() {
-            chosenTheme = currentTheme() === 'dark' ? 'light' : 'dark';
-            document.documentElement.dataset.theme = chosenTheme;
+            const mode = storedTheme();
+            const next = THEME_ORDER[(THEME_ORDER.indexOf(mode) + 1) % THEME_ORDER.length];
             try {
-                localStorage.setItem('theme', chosenTheme);
-                localStorage.setItem('theme-system', systemTheme());
-            } catch (e) {}
-            updateThemeButtons();
+                if (next === 'auto') localStorage.removeItem('theme');
+                else localStorage.setItem('theme', next);
+            } catch (e) {} // modo privado: cambia igual, sin recordarse
+            applyTheme(next);
         });
     });
 }
-
 
 function toggleStickyHeader() {
     const header = document.querySelector('.header');
