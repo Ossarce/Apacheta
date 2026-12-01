@@ -84,4 +84,4 @@ jobs:
           webhook_url: https://my.domcloud.co/api/githubdeploy
           webhook_secret: ${{ secrets.WEBHOOK_SECRET }}
           webhook_auth: ${{ secrets.WEBHOOK_AUTH }}
-          data: '{"commands":["php artisan down --retry=15 || true","git pull","composer install --no-dev --optimize-autoloader --no-interaction --no-progress","npm ci","npm run build","rm -f public/hot","php artisan migrate --force","php artisan optimize","php artisan up"]}'
+          data: '{"commands":["php artisan down --render=errors::503 --retry=15 --refresh=15 || true","git pull","composer install --no-dev --optimize-autoloader --no-interaction --no-progress","npm ci","npm run build","rm -f public/hot","php artisan migrate --force","php artisan optimize","php artisan up"]}'
