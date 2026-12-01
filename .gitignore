@@ -25,3 +25,7 @@ yarn-error.log
 /.github/hooks/
 /.impeccable/*
 !/.impeccable/design.json
+
+# Intents (docs/intent/): notas de trabajo para alinear qué se construye. Quedan solo en local, no son
+# documentación del proyecto (esa va en docs/ y docs/adr/)
+/docs/intent/
