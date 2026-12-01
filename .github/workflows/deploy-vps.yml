@@ -1,20 +1,15 @@
-name: Deploy (Vultr)
+name: Deploy (VPS, a mano)
 
-# Compila aquí (composer sin dev + npm run build) y sube el resultado por rsync al VPS: el servidor de 1 GB no
-# corre composer ni npm. Después, en el servidor, deploy/remote-deploy.sh migra, cachea y reinicia el worker.
+# Alternativa a DOM Cloud (hoy el sitio está en DOM Cloud: .github/workflows/domcloud.yml). Sirve si algún día se
+# pasa a un VPS propio (Vultr, Hetzner…) instalado con deploy/server-setup.sh: ver docs/DEPLOY.md.
 #
-# Por ahora solo a mano: Actions → «Deploy (Vultr)» → Run workflow, eligiendo la rama (sirve para la marcha
-# blanca antes del merge). Cuando el servidor esté probado, descomenta `push` para desplegar con cada push a main.
+# Compila aquí (composer sin dev + npm run build) y sube el resultado por rsync al VPS. Después, en el servidor,
+# deploy/remote-deploy.sh migra, cachea y reinicia el worker. Solo a mano: Actions → «Deploy (VPS, a mano)».
 #
-# Secrets del repo (Settings → Secrets and variables → Actions), ver docs/DEPLOY.md, paso 4:
-#   DEPLOY_HOST         IP del servidor
-#   DEPLOY_SSH_KEY      llave privada del usuario deploy (solo para GitHub Actions)
-#   DEPLOY_KNOWN_HOSTS  salida de `ssh-keyscan -t ed25519 <IP>` (evita conectarse a un servidor impostor)
+# Secrets del repo (docs/DEPLOY.md, paso 4): DEPLOY_HOST, DEPLOY_SSH_KEY, DEPLOY_KNOWN_HOSTS
 
 on:
   workflow_dispatch:
-  # push:
-  #   branches: [main]
 
 # Nunca dos deploys a la vez
 concurrency:
