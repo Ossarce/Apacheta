@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<!--
+    Página sin conexión. La guarda el service worker (public/sw.js) al instalarse y la muestra cuando se abre una página
+    sin red. Autocontenida (estilos en línea, sin Vite ni sesión), con el lenguaje del 503 y la 404: foto con velo de
+    basalto, texto claro y voz de escalador. La foto y el logo también los guarda el service worker.
+-->
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#1a1c18">
+    <meta name="robots" content="noindex">
+    <title>Sin señal · Apacheta</title>
+    <link rel="icon" type="image/svg+xml" href="/images/base/favicon/favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <!-- Misma hoja que el sitio (scss/base/_variables): así el service worker ya la tiene guardada -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Lato:300,400,700,900">
+    <style>
+        * { box-sizing: border-box; }
+        html { font-size: 62.5%; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            font-family: Lato, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            color: #fffcfa;
+            background-color: #1a1c18;
+            background-image:
+                radial-gradient(ellipse at center, rgba(26, 28, 24, .55) 0%, rgba(26, 28, 24, 0) 70%),
+                linear-gradient(rgba(26, 28, 24, .6), rgba(26, 28, 24, .6)),
+                url('/images/base/encuentra.webp');
+            background-position: center, center, 45% center;
+            background-size: cover;
+        }
+        header { padding: calc(2.4rem + env(safe-area-inset-top)) calc(2rem + env(safe-area-inset-right)) 0 calc(2rem + env(safe-area-inset-left)); }
+        header img { display: block; width: 15rem; height: auto; }
+        main {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4.8rem calc(2rem + env(safe-area-inset-right)) calc(6.4rem + env(safe-area-inset-bottom)) calc(2rem + env(safe-area-inset-left));
+            text-align: center;
+        }
+        .contenido { max-width: 60rem; }
+        h1 {
+            margin: 0 0 1.2rem;
+            font-size: 3.2rem;
+            font-weight: 700;
+            line-height: 1.15;
+            text-wrap: balance;
+        }
+        ::selection { color: #262721; background-color: #e4e9d6; }
+        p.bajada {
+            max-width: 48rem;
+            margin: 0 auto;
+            font-size: 1.7rem;
+            line-height: 1.5;
+            color: #ece8dc;
+            text-wrap: balance;
+        }
+        .reintentar {
+            margin-top: 3.2rem;
+            min-height: 4.8rem;
+            padding: 1.2rem 3.2rem;
+            font: inherit;
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #262721;
+            background-color: #c98a2b;
+            border: 0;
+            border-radius: 999px;
+            cursor: pointer;
+        }
+        .reintentar:hover { background-color: #d69a3e; }
+        .reintentar:focus-visible { outline: 2px solid #fffcfa; outline-offset: 3px; }
+        @media (min-width: 768px) {
+            header { padding: calc(3.2rem + env(safe-area-inset-top)) 4rem 0; }
+            h1 { font-size: 4.8rem; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <img src="/images/base/logo.svg" alt="Apacheta" width="715" height="135">
+    </header>
+    <main>
+        <div class="contenido">
+            <h1>Estás sin señal</h1>
+            <p class="bajada">Esta página no está guardada en tu teléfono. Cuando vuelva la conexión se carga sola.</p>
+            <button type="button" class="reintentar" data-reintentar>Reintentar</button>
+        </div>
+    </main>
+    <script>
+        // Volvió la señal o se pidió reintentar: se recarga la misma dirección que se quería abrir
+        window.addEventListener('online', () => location.reload());
+        document.querySelector('[data-reintentar]').addEventListener('click', () => location.reload());
+    </script>
+</body>
+</html>

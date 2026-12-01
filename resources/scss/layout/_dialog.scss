@@ -485,3 +485,9 @@
         display: none;
     }
 }
+
+// Instalar la app (partials/install-dialog): los pasos y, debajo, una nota más chica
+.install-dialog .install-dialog-note {
+    margin-top: -.8rem;
+    font-size: 1.4rem;
+}
