@@ -1,0 +1,23 @@
+// Navegación sin recarga (Turbo Drive). Ver docs/intent/navegacion-fluida-pwa.md.
+
+// Barra de progreso: Turbo la muestra si la página nueva tarda más de medio segundo. Ocre de la marca (como el botón
+// principal), arriba de todo; Turbo trae su propio estilo azul y este lo pisa por especificidad.
+html .turbo-progress-bar {
+    height: .3rem;
+    background-color: var(--color-accent);
+}
+
+// Transición entre páginas (meta view-transition): un fundido corto, solo donde el navegador la soporta. Sin
+// movimiento para quien pidió menos animación.
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation-duration: 160ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+        animation: none;
+    }
+}

@@ -9,5 +9,11 @@
         "laravel-vite-plugin": "^3.2.1",
         "sass": "^1.80.3",
         "vite": "^8.4.0"
+    },
+    "dependencies": {
+        "@hotwired/turbo": "^8.0.23",
+        "leaflet": "^1.9.4",
+        "leaflet.markercluster": "^1.5.3",
+        "quill": "^2.0.3"
     }
 }

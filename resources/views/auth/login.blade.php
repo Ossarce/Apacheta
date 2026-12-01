@@ -27,14 +27,3 @@
 
 @endsection
 
-@push('scripts')
-    {{-- Lleva el correo al formulario de restablecimiento si ya es válido en el login --}}
-    <script>
-        document.getElementById('forgot-password-link').addEventListener('click', function () {
-            const email = document.getElementById('email');
-            if (email.value && email.checkValidity()) {
-                this.href = this.href.split('?')[0] + '?email=' + encodeURIComponent(email.value);
-            }
-        });
-    </script>
-@endpush

@@ -21,6 +21,7 @@ use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Mail\Events\MessageSending;
@@ -42,6 +43,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Navegación sin recarga (Turbo): si tras un deploy cambian los assets compilados, la próxima visita recarga
+        // la página entera en vez de seguir con el JS y el CSS viejos
+        Vite::useScriptTagAttributes(['data-turbo-track' => 'reload']);
+        Vite::useStyleTagAttributes(['data-turbo-track' => 'reload']);
+
         // Catálogo en caché (mapa de la portada, filtros de /spots): se vacía cuando cambia algo de lo que muestra
         foreach ([Spot::class, Zone::class, ClimbingRoute::class, Boulder::class, ClimbingType::class] as $model) {
             foreach (['saved', 'deleted', 'restored', 'forceDeleted'] as $event) {
