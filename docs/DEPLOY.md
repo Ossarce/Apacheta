@@ -1,4 +1,7 @@
-# Puesta en marcha en Vultr
+# Puesta en marcha en un VPS (alternativa)
+
+> **Hoy el sitio está en DOM Cloud:** ver [DEPLOY-DOMCLOUD.md](DEPLOY-DOMCLOUD.md). Esta guía queda para el día en
+> que se pase a un VPS propio; el workflow es `.github/workflows/deploy-vps.yml` (solo a mano).
 
 Guía para dejar Apacheta en un VPS chico (Vultr, 1 GB, Santiago) sin panel y con deploy desde GitHub Actions.
 Las fotos siguen en Cloudflare R2: el servidor no guarda imágenes.
@@ -6,7 +9,7 @@ Las fotos siguen en Cloudflare R2: el servidor no guarda imágenes.
 | Pieza | Dónde |
 |---|---|
 | Instalación del servidor (una vez) | `deploy/server-setup.sh` |
-| Deploy (cada vez) | `.github/workflows/deploy.yml` → `deploy/remote-deploy.sh` en el servidor |
+| Deploy (cada vez) | `.github/workflows/deploy-vps.yml` → `deploy/remote-deploy.sh` en el servidor |
 | `.env` de producción | plantilla en `deploy/env.production.example` |
 | Respaldo diario de PostgreSQL a R2 | `deploy/backup-db.sh` (cron 04:30 UTC) |
 
@@ -105,8 +108,7 @@ ssh deploy@203.0.113.10 "cd /var/www/apacheta && php8.4 artisan user:role tu@cor
 
 ## 6. Primer deploy
 
-En GitHub: **Actions → Deploy (Vultr) → Run workflow**. Elige la rama: puede ser `feat/apacheta-2.0`
-para la marcha blanca, antes del merge.
+En GitHub: **Actions → Deploy (VPS, a mano) → Run workflow**. Elige la rama: normalmente `main`.
 
 Cuando termine, genera las versiones livianas de las fotos de topo ya subidas (una sola vez):
 
@@ -141,8 +143,8 @@ gunzip -c apacheta-2026-11-20_0430.sql.gz \
 
 ## 8. Deploys siguientes
 
-- **A mano:** Actions → Deploy (Vultr) → Run workflow.
-- **Automático con cada push a `main`:** descomenta el bloque `push` en `.github/workflows/deploy.yml`.
+- **A mano:** Actions → Deploy (VPS, a mano) → Run workflow.
+- **Automático con cada push a `main`:** agrega `push: branches: [main]` en `on:` de `.github/workflows/deploy-vps.yml` (y quita el workflow de DOM Cloud, para no desplegar en los dos).
 
 Cada deploy pone el sitio en mantenimiento unos segundos. Si algo falla, queda en mantenimiento a propósito, para no
 mostrar un sitio a medias. Revisa el log del workflow, corrige y vuelve a desplegar, o súbelo a mano con

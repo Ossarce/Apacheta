@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Segunda mitad del deploy, en el servidor y como el usuario deploy. La llama .github/workflows/deploy.yml después
+# Segunda mitad del deploy, en el servidor y como el usuario deploy. La llama .github/workflows/deploy-vps.yml después
 # de subir el código ya compilado (vendor/ y public/build/ vienen hechos desde GitHub Actions: el servidor no corre
 # composer ni npm, que con 1 GB de RAM se quedarían cortos).
 #
