@@ -117,7 +117,7 @@ El archivo queda en `apacheta-respaldos/db/`; cada vez que lo corres se borran l
 **Restaurar un respaldo de `db:backup`:** descárgalo de R2, súbelo por WebSSH o Filestash, y:
 
 ```bash
-cd ~/public_html && php artisan down
+cd ~/public_html && php artisan down --render=errors::503 --refresh=15
 PGPASSWORD='<contraseña de la base>' pg_restore --clean --if-exists --no-owner -h localhost -U apacheta -d <base> apacheta-….dump
 php artisan up
 ```

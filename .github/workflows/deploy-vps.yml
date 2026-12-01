@@ -59,7 +59,7 @@ jobs:
 
       # Mantenimiento antes de cambiar archivos (la primera vez no hay app todavía y se salta)
       - name: Sitio en mantenimiento
-        run: ssh apacheta "cd $APP_DIR && if [ -f artisan ] && [ -f .env ]; then $PHP_BIN artisan down --retry=15 || true; fi"
+        run: ssh apacheta "cd $APP_DIR && if [ -f artisan ] && [ -f .env ]; then $PHP_BIN artisan down --render=errors::503 --retry=15 --refresh=15 || true; fi"
 
       # storage/ y .env viven solo en el servidor: excluidos, rsync tampoco los borra
       - name: Subir código
