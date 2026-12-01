@@ -54,14 +54,15 @@
             text-wrap: balance;
         }
         ::selection { color: #262721; background-color: #e4e9d6; }
-        p.bajada {
+        .bajada {
             max-width: 48rem;
             margin: 0 auto;
             font-size: 1.7rem;
-            line-height: 1.5;
+            line-height: 1.6;
             color: #ece8dc;
-            text-wrap: balance;
         }
+        .bajada p { margin: 0; text-wrap: pretty; }
+        .bajada p + p { margin-top: .4rem; }
         @media (min-width: 768px) {
             header { padding: 3.2rem 4rem 0; }
             h1 { font-size: 4.8rem; }
@@ -75,7 +76,12 @@
     <main>
         <div class="contenido">
             <h1>Estamos reequipando la vía</h1>
-            <p class="bajada">Subimos una versión nueva de Apacheta. Tarda un par de minutos y la página se recarga sola; lo que ya guardaste está a salvo.</p>
+            {{-- Una idea por línea: así los cortes no parten una frase a la mitad --}}
+            <div class="bajada">
+                <p>Subimos una versión nueva de Apacheta.</p>
+                <p>En un par de minutos la página se recarga sola.</p>
+                <p>Lo que ya guardaste está a salvo.</p>
+            </div>
         </div>
     </main>
 </body>

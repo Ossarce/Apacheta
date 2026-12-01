@@ -53,14 +53,15 @@
             text-wrap: balance;
         }
         ::selection { color: #262721; background-color: #e4e9d6; }
-        p.bajada {
+        .bajada {
             max-width: 48rem;
             margin: 0 auto;
             font-size: 1.7rem;
-            line-height: 1.5;
+            line-height: 1.6;
             color: #ece8dc;
-            text-wrap: balance;
         }
+        .bajada p { margin: 0; text-wrap: pretty; }
+        .bajada p + p { margin-top: .4rem; }
         .reintentar {
             margin-top: 3.2rem;
             min-height: 4.8rem;
@@ -89,7 +90,11 @@
     <main>
         <div class="contenido">
             <h1>Estás sin señal</h1>
-            <p class="bajada">Esta página no está guardada en tu teléfono. Cuando vuelva la conexión se carga sola.</p>
+            <!-- Una idea por línea: así los cortes no parten una frase a la mitad -->
+            <div class="bajada">
+                <p>Esta página no está guardada en tu teléfono.</p>
+                <p>Cuando vuelva la conexión, se carga sola.</p>
+            </div>
             <button type="button" class="reintentar" data-reintentar>Reintentar</button>
         </div>
     </main>

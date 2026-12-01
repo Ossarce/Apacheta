@@ -77,7 +77,9 @@ export function installSteps() {
 // Una sola vez por documento (no por página)
 if (supported) {
     window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js').catch((error) => console.warn('No se pudo registrar el service worker:', error));
+        // updateViaCache 'none': DOM Cloud sirve los .js con caché de 7 días; el navegador igual revisa sw.js en cada
+        // visita, así una versión nueva del service worker llega en la siguiente carga
+        navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).catch((error) => console.warn('No se pudo registrar el service worker:', error));
     });
 }
 window.addEventListener('beforeinstallprompt', (event) => {
