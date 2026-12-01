@@ -1,0 +1,87 @@
+name: Deploy (DOM Cloud)
+
+# Con cada push a main: corre los tests y, si pasan, pide a DOM Cloud que actualice el sitio por webhook.
+# El servidor hace git pull, instala, compila, migra y cachea (lista "commands" de abajo). El primer deploy se hace
+# a mano con deploy/domcloud.yml (docs/DEPLOY-DOMCLOUD.md).
+#
+# Secrets del repo (los genera el botón «Setup Webhook» de la pestaña Despliegue en DOM Cloud):
+#   WEBHOOK_SECRET  WEBHOOK_AUTH
+#
+# El webhook solo encola el deploy: el resultado se ve en DOM Cloud (Despliegue → historial). Límite: 50 por día.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Nunca dos deploys a la vez; uno nuevo espera a que termine el anterior
+concurrency:
+  group: domcloud-production
+  cancel-in-progress: false
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: PHP 8.4
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: gd, intl, bcmath, zip, pdo_sqlite
+          tools: composer:v2
+          coverage: none
+
+      - name: Dependencias PHP
+        run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      # Las vistas usan @vite: los tests necesitan el manifest compilado
+      - name: Assets (Vite)
+        run: |
+          npm ci
+          npm run build
+
+      # phpunit.xml fuerza SQLite en memoria: no hace falta una base
+      - name: Tests
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+          php artisan test
+
+  deploy:
+    needs: tests
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # Sin los secretos (sitio aún no conectado) se omite el deploy con un aviso, sin marcar error
+      - name: ¿Webhook configurado?
+        id: webhook
+        env:
+          WEBHOOK_SECRET: ${{ secrets.WEBHOOK_SECRET }}
+          WEBHOOK_AUTH: ${{ secrets.WEBHOOK_AUTH }}
+        run: |
+          if [ -n "$WEBHOOK_SECRET" ] && [ -n "$WEBHOOK_AUTH" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Faltan WEBHOOK_SECRET y WEBHOOK_AUTH: deploy omitido (docs/DEPLOY-DOMCLOUD.md, paso 6)"
+          fi
+
+      # Mantenimiento mientras se actualiza; si algo falla, queda en mantenimiento a propósito (revisar el log en
+      # DOM Cloud y luego correr php artisan up por WebSSH)
+      - name: Deploy en DOM Cloud
+        if: steps.webhook.outputs.ready == 'true'
+        uses: distributhor/workflow-webhook@v2
+        env:
+          webhook_url: https://my.domcloud.co/api/githubdeploy
+          webhook_secret: ${{ secrets.WEBHOOK_SECRET }}
+          webhook_auth: ${{ secrets.WEBHOOK_AUTH }}
+          data: '{"commands":["php artisan down --retry=15 || true","git pull","composer install --no-dev --optimize-autoloader --no-interaction --no-progress","npm ci","npm run build","rm -f public/hot","php artisan migrate --force","php artisan optimize","php artisan up"]}'
