@@ -247,6 +247,10 @@
 </div>
 @endsection
 
-@push('scripts')
-    @vite('resources/js/topo/editor.js')
-@endpush
+@once
+    @push('head')
+        {{-- Editor montado por JS: sin copia en la caché de Turbo (al volver atrás se carga de nuevo) --}}
+        <meta name="turbo-cache-control" content="no-cache">
+    @endpush
+@endonce
+

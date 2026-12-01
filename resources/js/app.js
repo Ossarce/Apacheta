@@ -1,7 +1,11 @@
 import { cropAvatar } from './profile/avatar-cropper.js';
 import { downscaleImage } from './images/downscale.js';
+import { onPage, listen, pageSignal } from './lifecycle.js';
+import { loadLeaflet, loadQuill } from './vendor/loaders.js';
+import * as Turbo from '@hotwired/turbo';
+import { standalone, canInstall, promptInstall, installSteps, onInstallChange } from './pwa.js';
 
-document.addEventListener('DOMContentLoaded', function() {
+onPage(function(signal) {
     eventListeners();
     toggleStickyHeader();
     initThemeToggle();
@@ -22,11 +26,96 @@ document.addEventListener('DOMContentLoaded', function() {
     initUserMenu();
     initRichText();
     initImagePreview();
-    initLocationPicker();
-    initIconFallback();
+    initLocationPicker(signal);
+    initHomeMap(signal);
+    initTopoEditorPage();
     initPasswordToggles();
     initSubmitOnce();
+    initForgotPasswordEmail();
+    initInstallApp();
 });
+
+// Login: "¿Olvidaste tu contraseña?" lleva el correo al formulario de restablecimiento si ya es válido
+function initForgotPasswordEmail() {
+    const link = document.getElementById('forgot-password-link');
+    const email = document.getElementById('email');
+    if (!link || !email) return;
+    link.addEventListener('click', function () {
+        if (email.value && email.checkValidity()) {
+            this.href = this.href.split('?')[0] + '?email=' + encodeURIComponent(email.value);
+        }
+    });
+}
+
+// Mapa de sectores de la portada: el módulo (y Leaflet) solo se descargan si la página lo tiene
+function initHomeMap(signal) {
+    if (!document.getElementById('home-map-data')) return;
+    import('./map/home-map.js').then(({ initHomeMap }) => initHomeMap(signal));
+}
+
+// Editor de topos: se descarga solo en su página
+function initTopoEditorPage() {
+    if (!document.getElementById('topo-editor-data')) return;
+    import('./topo/editor.js').then(({ initTopoEditor }) => initTopoEditor());
+}
+
+// "Instalar la app" (footer): con aviso del navegador (Android, Chrome/Edge) lo abre; si no (iPhone/iPad, Firefox,
+// Safari en Mac) muestra los pasos para ese equipo. Oculto si ya se usa como app instalada.
+function initInstallApp() {
+    const button = document.querySelector('[data-install-app]');
+    const dialog = document.querySelector('[data-install-dialog]');
+    if (!button || !dialog || standalone()) return;
+
+    button.hidden = false;
+    button.addEventListener('click', async () => {
+        if (canInstall()) {
+            await promptInstall();
+            return;
+        }
+        const steps = dialog.querySelector('[data-install-steps]');
+        steps.replaceChildren(...installSteps().map((part) => {
+            if (!Array.isArray(part)) return document.createTextNode(part);
+            const strong = document.createElement('strong');
+            strong.textContent = part[0];
+            return strong;
+        }));
+        dialog.showModal();
+    });
+    // Clic fuera de la caja = cerrar
+    dialog.addEventListener('click', (event) => {
+        if (event.target === dialog) dialog.close();
+    });
+    // Instalada desde el menú del navegador mientras la página estaba abierta: ya no hace falta el botón
+    const stop = onInstallChange(() => { if (standalone()) button.hidden = true; });
+    pageSignal()?.addEventListener('abort', stop, { once: true });
+}
+
+// URL nueva sin recargar (filtros por fetch). Con Turbo y no con history.pushState: así la entrada es de Turbo y al
+// volver atrás o adelante Turbo restaura la página que corresponde (con pushState directo cambiaba solo la URL)
+function pushHistory(url) {
+    Turbo.navigator.history.push(new URL(url, window.location.href));
+}
+
+// Antes de que Turbo guarde la página en su caché (para mostrarla al volver atrás): sin menús ni diálogos abiertos,
+// sin avisos ya vistos y con los formularios de envío único listos para volver a usarse
+document.addEventListener('turbo:before-cache', () => {
+    const nav = document.querySelector('.nav-bar.show');
+    if (nav) responsiveNav();
+    document.querySelectorAll('[data-user-menu].is-open').forEach(menu => menu.classList.remove('is-open'));
+    document.querySelectorAll('dialog[open]').forEach(dialog => dialog.close());
+    document.querySelectorAll('.toast-region > *').forEach(toast => toast.remove());
+    document.querySelectorAll('form[data-submit-once][data-submitting]').forEach((form) => {
+        delete form.dataset.submitting;
+        const button = form.querySelector('[type="submit"]');
+        if (button) {
+            button.disabled = false;
+            button.removeAttribute('aria-busy');
+        }
+    });
+});
+
+// Una sola vez por carga del documento (no por página): espera el evento load
+initIconFallback();
 
 // Formularios lentos (subida de fotos): form[data-submit-once] desactiva su botón al enviar para que un doble clic
 // no lo mande dos veces. data-busy-text en el botón = texto mientras se envía.
@@ -47,7 +136,7 @@ function initSubmitOnce() {
     });
 
     // Volver con el botón "atrás" (bfcache) no debe dejar el formulario bloqueado
-    window.addEventListener('pageshow', (event) => {
+    listen(window, 'pageshow', (event) => {
         if (!event.persisted) return;
         document.querySelectorAll('form[data-submit-once][data-submitting]').forEach((form) => {
             delete form.dataset.submitting;
@@ -98,19 +187,19 @@ function eventListeners() {
 
         // Menú móvil abierto: Escape lo cierra (y el foco vuelve a la hamburguesa); tocar fuera del header también
         const isNavOpen = () => document.querySelector('.nav-bar')?.classList.contains('show');
-        document.addEventListener('keydown', function(e) {
+        listen(document, 'keydown', function(e) {
             if (e.key === 'Escape' && isNavOpen()) {
                 responsiveNav();
                 mobileMenu.focus();
             }
         });
-        document.addEventListener('click', function(e) {
+        listen(document, 'click', function(e) {
             if (isNavOpen() && !e.target.closest('.header')) responsiveNav();
         });
     }
 
     // Delegación: las cards de /spots se re-renderizan por fetch al filtrar
-    document.addEventListener('click', function(e) {
+    listen(document, 'click', function(e) {
         const likeButton = e.target.closest('.like-icon');
         if (likeButton) {
             toggleSpotLikeButton(likeButton);
@@ -168,50 +257,53 @@ function responsiveNav() {
     toggleBtn.setAttribute('aria-label', isOpen ? 'Cerrar menú' : 'Abrir menú');
 }
 
-// Tema claro/oscuro. Sin elección guardada sigue al sistema; al hacer clic se guarda la elección
-// junto con el modo que tenía el sistema en ese momento. Si después el sistema cambia (con la página
-// abierta o entre visitas), la elección se descarta y se vuelve a seguir al sistema.
-// El <head> aplica la elección vigente antes de pintar. El ícono muestra el modo al que se cambia.
-const THEME_TOGGLE = {
-    light: { icon: 'dark_mode', label: 'Activar modo oscuro' },
-    dark: { icon: 'light_mode', label: 'Activar modo claro' },
+// Tema: Automático (sigue al sistema) → Claro → Oscuro. La elección se recuerda en el equipo
+// (localStorage "theme"; sin valor = automático). El <head> la aplica antes de pintar para que no parpadee.
+// El ícono muestra el modo activo; la etiqueta dice también a cuál se cambia.
+const THEME_ORDER = ['auto', 'light', 'dark'];
+const THEME_INFO = {
+    auto: { icon: 'contrast', label: 'Automático' },
+    light: { icon: 'light_mode', label: 'Claro' },
+    dark: { icon: 'dark_mode', label: 'Oscuro' },
 };
+// Color de la barra del sistema (Android, app instalada) = color del header en cada tema
+const THEME_COLORS = { light: '#faf8f3', dark: '#24271f' };
 const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
-let chosenTheme = null; // null = sin elección, sigue al sistema
 
-function systemTheme() {
-    return systemDark.matches ? 'dark' : 'light';
-}
-
-function getStoredTheme() {
+function storedTheme() {
     try {
         const theme = localStorage.getItem('theme');
-        const system = localStorage.getItem('theme-system');
-        return THEME_TOGGLE[theme] && system === systemTheme() ? theme : null;
+        return theme === 'light' || theme === 'dark' ? theme : 'auto';
     } catch (e) {
-        return null;
+        return 'auto';
     }
 }
 
-function clearChosenTheme() {
-    chosenTheme = null;
-    delete document.documentElement.dataset.theme;
-    try {
-        localStorage.removeItem('theme');
-        localStorage.removeItem('theme-system');
-    } catch (e) {}
+function effectiveTheme(mode = storedTheme()) {
+    return mode === 'auto' ? (systemDark.matches ? 'dark' : 'light') : mode;
 }
 
-function currentTheme() {
-    return chosenTheme ?? (systemDark.matches ? 'dark' : 'light');
+function applyTheme(mode) {
+    if (mode === 'auto') delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = mode;
+    // Sin elección, cada meta vale para su modo del sistema (media en el layout); con elección, ambos la siguen
+    document.querySelectorAll('meta[name="theme-color"]').forEach(meta => {
+        const own = meta.media.includes('dark') ? 'dark' : 'light';
+        meta.content = THEME_COLORS[mode === 'auto' ? own : mode];
+    });
+    updateThemeButtons(mode);
 }
 
-function updateThemeButtons() {
-    const { icon, label } = THEME_TOGGLE[currentTheme()];
+function updateThemeButtons(mode = storedTheme()) {
+    const next = THEME_ORDER[(THEME_ORDER.indexOf(mode) + 1) % THEME_ORDER.length];
+    const now = mode === 'auto'
+        ? `Automático (ahora ${effectiveTheme(mode) === 'dark' ? 'oscuro' : 'claro'})`
+        : THEME_INFO[mode].label;
+    const label = `Tema: ${now}. Cambiar a ${THEME_INFO[next].label.toLowerCase()}`;
     document.querySelectorAll('[data-theme-toggle]').forEach(button => {
-        button.querySelector('.material-symbols-rounded').textContent = icon;
+        button.querySelector('.material-symbols-rounded').textContent = THEME_INFO[mode].icon;
         button.setAttribute('aria-label', label);
-        button.title = label;
+        button.title = `Tema: ${now}`;
     });
 }
 
@@ -219,86 +311,23 @@ function initThemeToggle() {
     const buttons = document.querySelectorAll('[data-theme-toggle]');
     if (!buttons.length) return;
 
-    chosenTheme = getStoredTheme();
-    if (!chosenTheme) clearChosenTheme(); // elección vieja o de otro modo del sistema
-    updateThemeButtons();
+    applyTheme(storedTheme());
 
-    // El usuario cambió el modo de su sistema: manda el sistema
-    systemDark.addEventListener('change', function() {
-        clearChosenTheme();
-        updateThemeButtons();
-    });
+    // En automático, el sistema cambió de modo: solo cambia la etiqueta ("ahora oscuro"); el CSS ya lo sigue solo
+    listen(systemDark, 'change', () => updateThemeButtons());
 
     buttons.forEach(button => {
         button.addEventListener('click', function() {
-            chosenTheme = currentTheme() === 'dark' ? 'light' : 'dark';
-            document.documentElement.dataset.theme = chosenTheme;
+            const mode = storedTheme();
+            const next = THEME_ORDER[(THEME_ORDER.indexOf(mode) + 1) % THEME_ORDER.length];
             try {
-                localStorage.setItem('theme', chosenTheme);
-                localStorage.setItem('theme-system', systemTheme());
-            } catch (e) {}
-            updateThemeButtons();
+                if (next === 'auto') localStorage.removeItem('theme');
+                else localStorage.setItem('theme', next);
+            } catch (e) {} // modo privado: cambia igual, sin recordarse
+            applyTheme(next);
         });
     });
 }
-
-// Mapa Leaflet bloqueado hasta un clic/toque: evita quedar "pegado" al hacer scroll sobre él.
-// Se vuelve a bloquear al tocar fuera, al sacar el mouse o con Escape.
-const MAP_HANDLERS = ['scrollWheelZoom', 'dragging', 'touchZoom', 'doubleClickZoom', 'boxZoom', 'keyboard'];
-
-window.lockMapUntilClick = function(map, card) {
-    if (!map || !card) return;
-    const unlockBtn = card.querySelector('.map-unlock');
-
-    function setLocked(locked) {
-        MAP_HANDLERS.forEach(name => map[name]?.[locked ? 'disable' : 'enable']());
-        // El CSS oculta .map-unlock (visibility) cuando no está bloqueado
-        card.classList.toggle('is-locked', locked);
-    }
-
-    setLocked(true);
-
-    unlockBtn?.addEventListener('click', function() {
-        setLocked(false);
-        map.getContainer().focus({ preventScroll: true });
-
-        // Móvil: el mapa arranca bajo para no tapar los sectores y crece al explorarlo (una sola vez,
-        // no se encoge al bloquear: cambiar el alto bajo el dedo del usuario desorienta). En tablet+ el
-        // CSS no cambia el alto, así que esto no hace nada.
-        if (!card.classList.contains('is-expanded')) {
-            card.classList.add('is-expanded');
-            const container = map.getContainer();
-            const refresh = () => map.invalidateSize({ pan: false });
-            container.addEventListener('transitionend', refresh, { once: true });
-            // Sin transición (reduced motion o tablet+) no hay transitionend
-            requestAnimationFrame(refresh);
-        }
-    });
-
-    // Móvil: "Reducir mapa" deshace la expansión de forma explícita (nunca se encoge solo bajo el dedo)
-    card.querySelector('.map-collapse')?.addEventListener('click', function() {
-        card.classList.remove('is-expanded');
-        setLocked(true);
-        const container = map.getContainer();
-        const refresh = () => map.invalidateSize({ pan: false });
-        container.addEventListener('transitionend', refresh, { once: true });
-        requestAnimationFrame(refresh);
-        unlockBtn?.focus({ preventScroll: true });
-    });
-
-    document.addEventListener('pointerdown', function(e) {
-        if (!card.classList.contains('is-locked') && !card.contains(e.target)) setLocked(true);
-    });
-    card.addEventListener('mouseleave', function() {
-        if (!card.classList.contains('is-locked')) setLocked(true);
-    });
-    card.addEventListener('keydown', function(e) {
-        if (e.key === 'Escape' && !card.classList.contains('is-locked')) {
-            setLocked(true);
-            unlockBtn?.focus();
-        }
-    });
-};
 
 function toggleStickyHeader() {
     const header = document.querySelector('.header');
@@ -347,8 +376,8 @@ function toggleStickyHeader() {
     if(header) {
         updateStickyHeader();
         syncStickyOffset();
-        window.addEventListener('scroll', updateStickyHeader);
-        window.addEventListener('resize', syncStickyOffset);
+        listen(window, 'scroll', updateStickyHeader);
+        listen(window, 'resize', syncStickyOffset);
         // El padding del header se anima al fijarse: re-medir al terminar
         header.addEventListener('transitionend', function(e) {
             if (e.target === header && e.propertyName.startsWith('padding')) syncStickyOffset();
@@ -660,8 +689,12 @@ function syncLikePressed(button) {
     }
 }
 
+function isLoggedIn() {
+    return document.querySelector('meta[name="logged-in"]')?.content === 'true';
+}
+
 function toggleSpotLikeButton(Button) {
-    if (!isLoggedIn) {
+    if (!isLoggedIn()) {
         console.log('User not logged in!');
         showToast('Inicia sesión para guardar tus sectores favoritos.', 'warning');
 
@@ -730,7 +763,7 @@ function initSpotsFilters() {
         applyButton.hidden = desktopQuery.matches;
     }
     syncApplyButton();
-    desktopQuery.addEventListener('change', syncApplyButton);
+    listen(desktopQuery, 'change', syncApplyButton);
 
     // Panel: en escritorio va fijo a la izquierda (sticky); en móvil es un
     // sidebar que entra desde la izquierda con fondo oscuro
@@ -779,14 +812,14 @@ function initSpotsFilters() {
     backdrop.addEventListener('click', function() {
         closePanel();
     });
-    document.addEventListener('keydown', function(e) {
+    listen(document, 'keydown', function(e) {
         if (e.key === 'Escape' && panel.classList.contains('is-open')) {
             closePanel();
         }
     });
 
     // Al pasar a escritorio el sidebar deja de existir: limpiar su estado
-    desktopQuery.addEventListener('change', function(e) {
+    listen(desktopQuery, 'change', function(e) {
         if (e.matches && panel.classList.contains('is-open')) {
             closePanel(false);
         }
@@ -835,7 +868,7 @@ function initSpotsFilters() {
             .then(data => {
                 results.innerHTML = data.html;
                 resultsCount.textContent = totalText(data.total);
-                if (pushState) history.pushState(null, '', url);
+                if (pushState) pushHistory(url);
                 updateFilterState();
                 // Al paginar, el link clickeado se reemplaza: el foco pasa al conteo para no caer al inicio
                 if (focusResults) resultsCount.focus({ preventScroll: true });
@@ -895,14 +928,12 @@ function initSpotsFilters() {
         resultsContainer.scrollIntoView({ block: 'start' });
     });
 
-    // Botón atrás/adelante: restaurar el formulario desde la URL
-    window.addEventListener('popstate', function() {
-        const params = new URLSearchParams(window.location.search);
-        searchInput.value = params.get('q') ?? '';
-        form.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
-            checkbox.checked = params.getAll(checkbox.name).includes(checkbox.value);
-        });
-        loadResults(window.location.href, false);
+    // Atrás/adelante lo maneja Turbo (cada filtro queda como una entrada suya del historial). Al volver, la página
+    // puede venir de su caché: el formulario se alinea con la URL, que es la fuente de verdad
+    const params = new URLSearchParams(window.location.search);
+    searchInput.value = params.get('q') ?? '';
+    form.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
+        checkbox.checked = params.getAll(checkbox.name).includes(checkbox.value);
     });
 
     updateFilterState();
@@ -948,7 +979,7 @@ function initBlogTags() {
                 results.innerHTML = data.html;
                 count.textContent = data.status;
                 syncActiveTag(url);
-                if (pushState) history.pushState(null, '', url);
+                if (pushState) pushHistory(url);
                 if (scroll) container.scrollIntoView({ block: 'start' });
                 // Al paginar, el link clickeado se reemplaza: el foco pasa al conteo para no caer al inicio
                 if (focus) count.focus({ preventScroll: true });
@@ -981,11 +1012,7 @@ function initBlogTags() {
         e.preventDefault();
         loadEntries(pageLink.href, { scroll: true, focus: true });
     });
-
-    // Atrás / adelante
-    window.addEventListener('popstate', function() {
-        loadEntries(window.location.href, { pushState: false });
-    });
+    // Atrás/adelante lo maneja Turbo: cada etiqueta o página queda como una entrada suya del historial
 }
 
 // Lista de vías/boulders de una zona: buscar por nombre, filtrar por rango de grado y por banda de dificultad
@@ -1110,7 +1137,7 @@ function initCommentDelete() {
         if (label) label.textContent = remaining === 1 ? ' Ver 1 respuesta ' : ` Ver ${remaining} respuestas `;
     }
 
-    document.addEventListener('click', async function(e) {
+    listen(document, 'click', async function(e) {
         const button = e.target.closest('.delete-comment-btn, .delete-reply-btn');
         if (!button) return;
         e.preventDefault();
@@ -1191,7 +1218,7 @@ function openConfirmDialog({ heading, body, action, icon = 'delete', tone = 'dan
 
 // Formularios que piden confirmación (p. ej. enviar a la papelera): <form data-confirm data-confirm-title=…>
 function initConfirmForms() {
-    document.addEventListener('submit', async function(e) {
+    listen(document, 'submit', async function(e) {
         const form = e.target.closest('form[data-confirm]');
         if (!form || form.dataset.confirmed === 'true') return;
         e.preventDefault();
@@ -1255,7 +1282,7 @@ function initUserMenu() {
 
     toggle.addEventListener('click', () => setOpen(!isOpen()));
 
-    document.addEventListener('click', e => {
+    listen(document, 'click', e => {
         if (isOpen() && !menu.contains(e.target)) setOpen(false);
     });
     menu.addEventListener('focusout', e => {
@@ -1291,7 +1318,7 @@ function initRoleDialog() {
     const form = dialog.querySelector('[data-role-form]');
     const select = dialog.querySelector('[data-role-select]');
 
-    document.addEventListener('click', function(e) {
+    listen(document, 'click', function(e) {
         const button = e.target.closest('[data-role-edit]');
         if (!button) return;
         e.preventDefault();
@@ -1319,7 +1346,7 @@ function initTagMergeDialog() {
     const form = dialog.querySelector('[data-tag-merge-form]');
     const select = dialog.querySelector('[data-tag-merge-select]');
 
-    document.addEventListener('click', function(e) {
+    listen(document, 'click', function(e) {
         const button = e.target.closest('[data-tag-merge]');
         if (!button) return;
         e.preventDefault();
@@ -1604,7 +1631,7 @@ function initRevertDialog() {
         submit.disabled = !content.querySelector('[data-revert-field]:checked');
     };
 
-    document.addEventListener('click', function(e) {
+    listen(document, 'click', function(e) {
         const button = e.target.closest('[data-revert-open]');
         if (!button) return;
         e.preventDefault();
@@ -1662,7 +1689,7 @@ function initCatalogDialog() {
         fields.forEach(field => field.removeAttribute('aria-invalid'));
     };
 
-    document.addEventListener('click', function(e) {
+    listen(document, 'click', function(e) {
         const button = e.target.closest('[data-catalog-new], [data-catalog-edit]');
         if (!button) return;
         e.preventDefault();
@@ -1730,7 +1757,7 @@ function initReportDialog() {
     };
 
     // Delegación: los botones de reportar están en listas que se re-renderizan (vías, comentarios)
-    document.addEventListener('click', function(e) {
+    listen(document, 'click', function(e) {
         const button = e.target.closest('[data-report-url]');
         if (!button) return;
         e.preventDefault();
@@ -1775,10 +1802,18 @@ function initReportDialog() {
 }
 
 // Editor de texto enriquecido (Quill 2, solo en los formularios de edición comunitaria).
-// Sin Quill (no cargó o sin JS) queda el textarea normal.
-function initRichText() {
+// Sin Quill (no cargó o sin JS) queda el textarea normal. Quill se descarga solo en las páginas que lo usan.
+async function initRichText() {
     const fields = document.querySelectorAll('[data-rich-text]');
-    if (!fields.length || typeof Quill === 'undefined') return;
+    if (!fields.length) return;
+
+    let Quill;
+    try {
+        Quill = await loadQuill();
+    } catch (error) {
+        console.error('No se pudo cargar el editor de texto:', error);
+        return;
+    }
 
     fields.forEach(field => {
         const editorEl = field.querySelector('[data-rich-text-editor]');
@@ -1911,9 +1946,18 @@ function initImagePreview() {
 
 // Ubicación del sector: mapa Leaflet con marcador arrastrable, búsqueda de lugares (Nominatim)
 // y región por geocodificación inversa (MapTiler). La región queda editable por si viene mal.
-function initLocationPicker() {
+async function initLocationPicker(signal) {
     const picker = document.querySelector('[data-location-picker]');
-    if (!picker || typeof L === 'undefined') return;
+    if (!picker) return;
+
+    let L;
+    try {
+        L = await loadLeaflet();
+    } catch (error) {
+        console.error('No se pudo cargar el mapa:', error);
+        return;
+    }
+    if (signal?.aborted || !picker.isConnected) return;
 
     const latInput = picker.querySelector('[data-location-lat]');
     const lngInput = picker.querySelector('[data-location-lng]');
@@ -1925,6 +1969,7 @@ function initLocationPicker() {
     const start = hasPoint ? [Number(latInput.value), Number(lngInput.value)] : [-33.45, -70.66];
 
     const map = L.map(picker.querySelector('[data-location-map]')).setView(start, hasPoint ? 13 : 6);
+    signal?.addEventListener('abort', () => map.remove(), { once: true });
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '© OpenStreetMap contributors',
     }).addTo(map);

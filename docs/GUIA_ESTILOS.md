@@ -30,11 +30,11 @@
 - El **modo oscuro** se activa de dos formas:
   - `@media (prefers-color-scheme: dark)` → `:root:not([data-theme="light"])`, que sigue al sistema salvo que el usuario elija claro.
   - `:root[data-theme="dark"]`, que lo fuerza el usuario.
-- **Botón de tema** (`[data-theme-toggle]`): dos estados, **claro ↔ oscuro**. No hay opción "automático" visible, porque mucha gente no la entiende.
-  - Mientras el usuario no elija, el sitio sigue al sistema (en vivo) y el botón se ajusta solo.
-  - Al hacer clic se cambia al modo opuesto, se guarda `theme` (la elección) y `theme-system` (el modo que tenía el sistema en ese momento) en `localStorage`, y se pone `data-theme` en `<html>`.
-  - **La elección vale mientras el sistema no cambie.** Si el usuario cambia el modo de su sistema (con la página abierta o entre visitas), la elección se descarta y se vuelve a seguir al sistema: el cambio del sistema es la señal más reciente. Antes, un clic viejo dejaba el sitio "pegado" en un modo aunque el sistema cambiara.
-  - **El ícono muestra el modo al que se cambia:** luna (`dark_mode`) en modo claro, sol (`light_mode`) en modo oscuro. `aria-label`: "Activar modo oscuro/claro".
+- **Botón de tema** (`[data-theme-toggle]`): tres estados en ciclo, **Automático → Claro → Oscuro**.
+  - **Automático** (por defecto) sigue al sistema en vivo. Claro y Oscuro lo fijan aunque el sistema cambie.
+  - La elección se guarda en `localStorage` (`theme`: `light` o `dark`; sin valor = automático) y se pone `data-theme` en `<html>`.
+  - **El ícono muestra el modo activo:** `contrast` (automático), `light_mode` (claro), `dark_mode` (oscuro). El `aria-label` dice el modo actual y a cuál se cambia ("Tema: Automático (ahora oscuro). Cambiar a claro"); el `title`, el modo actual.
+  - El color de la barra del sistema (`theme-color`: Android, app instalada) sigue al tema elegido.
   - Ubicación: al final del navbar en escritorio (`.theme-toggle--desktop`) y en la esquina superior derecha, a la altura del logo, en móvil (`.theme-toggle--mobile`).
   - Un script en el `<head>` (antes del CSS) aplica la preferencia guardada para evitar el parpadeo al cargar.
   - Lógica en `resources/js/app.js` (`initThemeToggle`). Si `localStorage` está bloqueado, el botón funciona igual pero no recuerda la elección.

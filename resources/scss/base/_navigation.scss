@@ -1,0 +1,33 @@
+// Navegación sin recarga (Turbo Drive). Ver docs/intent/navegacion-fluida-pwa.md.
+
+// Barra de progreso: Turbo la muestra si la página nueva tarda más de medio segundo. Ocre de la marca (como el botón
+// principal), arriba de todo; Turbo trae su propio estilo azul y este lo pisa por especificidad.
+html .turbo-progress-bar {
+    height: .3rem;
+    background-color: var(--color-accent);
+}
+
+// Transición entre páginas (meta view-transition): un fundido corto, solo donde el navegador la soporta. Sin
+// movimiento para quien pidió menos animación.
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation-duration: 160ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+        animation: none;
+    }
+}
+
+
+// iPhone/iPad y Android con notch o barra de gestos (viewport-fit=cover en el layout): nada queda bajo el notch en
+// horizontal ni bajo la barra de inicio. Sin notch, env() vale 0 y no cambia nada.
+body {
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+}
+
+// El header fijo, el footer, los avisos y el panel de filtros ajustan lo suyo en sus archivos de layout/

@@ -1,5 +1,4 @@
 @extends('layouts.app')
-@include('partials.leaflet-assets', ['cluster' => true])
 
 @section('content')
 {{-- Hero: la barra (header.inicio) flota encima hasta que se vuelve fija. Foto con dirección de arte:
@@ -86,67 +85,6 @@
 
 {{-- Cierre de la portada: invitación a aportar --}}
 @include('partials.invite-band', ['title' => '¿Conoces un sector que no está en el mapa?'])
-<script>
-// DOMContentLoaded: así app.js (módulo diferido) ya definió lockMapUntilClick
-document.addEventListener('DOMContentLoaded', function() {
-    if (!document.getElementById('map')) return; // sin sectores no se dibuja el mapa
-    const spots = @json($clusterSpots);
-    // Crear el mapa
-    const map = L.map('map').setView([-33.4372, -70.6506], 4);
-
-    // Bloqueado hasta un clic, para no quedar "pegado" al hacer scroll
-    lockMapUntilClick(map, document.querySelector('[data-map-lock]'));
-
-    // Agregar tiles de OpenStreetMap. Si no carga ninguno (sin señal), se muestra .map-error
-    let tilesLoaded = false;
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '© OpenStreetMap contributors',
-    })
-        .on('tileload', () => { tilesLoaded = true; })
-        .on('tileerror', () => {
-            if (!tilesLoaded) document.querySelector('.map-error')?.removeAttribute('hidden');
-        })
-        .addTo(map);
-
-    // Crear el grupo de clusters
-    const markers = L.markerClusterGroup();
-
-    // Agregar los marcadores al cluster. El popup se arma con nodos (textContent), no con HTML:
-    // así un nombre con caracteres especiales no puede inyectar marcado.
-    spots.forEach(spot => {
-        const card = document.createElement('div');
-        card.className = 'marker-card';
-        const name = document.createElement('p');
-        name.className = 'marker-card-name';
-        name.textContent = spot.name;
-        const meta = document.createElement('p');
-        meta.className = 'marker-card-meta';
-        meta.textContent = [spot.climbingTypeName, spot.lines].filter(Boolean).join(' · ');
-        const region = document.createElement('p');
-        region.className = 'marker-card-meta';
-        region.textContent = spot.region || '';
-        const link = document.createElement('a');
-        link.className = 'marker-card-link';
-        link.href = spot.url;
-        link.textContent = 'Ver sector';
-        card.append(name, ...(spot.region ? [region] : []), meta, link);
-
-        const marker = L.marker([spot.latitude, spot.longitude]).bindPopup(card);
-        markers.addLayer(marker);
-    });
-
-    // Agregar el grupo de clusters al mapa
-    map.addLayer(markers);
-
-    // Encuadrar los sectores (sin datos queda la vista general). Margen extra abajo: ahí va la
-    // píldora "explorar el mapa", que así no tapa ningún marcador
-    if (spots.length) {
-        map.fitBounds(markers.getBounds(), {
-            paddingTopLeft: [40, 40],
-            paddingBottomRight: [40, 96],
-            maxZoom: 10,
-        });
-    }
-});
-</script>
+{{-- Datos del mapa de sectores (los dibuja resources/js/map/home-map.js) --}}
+<script type="application/json" id="home-map-data">@json($clusterSpots)</script>
 @endsection

@@ -2,6 +2,7 @@
 // Estado: una línea por vía ({points, markers, label, branch_of}), en coordenadas normalizadas 0–1 de la foto.
 // Se guarda todo junto (PUT a urls.sync, TopoLineController@sync) con la versión que se recibió al abrir.
 import { geometry, nearestSegment } from './geometry.js';
+import { listen } from '../lifecycle.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const HANDLE_PX = 8;        // radio visible de los puntos en pantalla
@@ -15,12 +16,14 @@ const TAP_TOLERANCE = { mouse: 6, pen: 8, touch: 14 };
 const LONG_PRESS_MS = 550;  // mantener pulsado un punto (táctil) lo borra
 const MAX_ZOOM = 8;
 
-document.addEventListener('DOMContentLoaded', () => {
+// Lo llama app.js en cada página que trae el editor. Los listeners de document/window van con listen(): se quitan
+// solos al salir de la página.
+export function initTopoEditor() {
     const root = document.querySelector('[data-topo-editor]');
     const dataEl = document.getElementById('topo-editor-data');
     if (!root || !dataEl) return;
     createEditor(root, JSON.parse(dataEl.textContent));
-});
+}
 
 function createEditor(root, data) {
     const { topo, urls, noun } = data;
@@ -638,7 +641,7 @@ function createEditor(root, data) {
 
     // Barra espaciadora mantenida = mano para mover la foto con el mouse (como en editores de imagen)
     let spaceHeld = false;
-    document.addEventListener('keydown', (event) => {
+    listen(document, 'keydown', (event) => {
         if (event.code !== 'Space' || event.target.closest('input, select, textarea, button, a, [contenteditable]')) return;
         event.preventDefault(); // sin bajar la página
         if (!spaceHeld) {
@@ -646,12 +649,12 @@ function createEditor(root, data) {
             canvas.classList.add('can-pan');
         }
     });
-    document.addEventListener('keyup', (event) => {
+    listen(document, 'keyup', (event) => {
         if (event.code !== 'Space') return;
         spaceHeld = false;
         canvas.classList.remove('can-pan');
     });
-    window.addEventListener('blur', () => {
+    listen(window, 'blur', () => {
         spaceHeld = false;
         canvas.classList.remove('can-pan', 'is-panning');
     });
@@ -667,7 +670,7 @@ function createEditor(root, data) {
         }
     }));
 
-    window.addEventListener('resize', renderHandles);
+    listen(window, 'resize', renderHandles);
 
     // --- Panel lateral ---
 
@@ -730,7 +733,7 @@ function createEditor(root, data) {
 
     // --- Teclado ---
 
-    document.addEventListener('keydown', (event) => {
+    listen(document, 'keydown', (event) => {
         const typing = event.target.closest('input, select, textarea, [contenteditable]');
         const mod = event.ctrlKey || event.metaKey;
 
@@ -949,10 +952,17 @@ function createEditor(root, data) {
 
     ui.save.addEventListener('click', save);
 
-    window.addEventListener('beforeunload', (event) => {
+    // Cambios sin guardar: al cerrar o recargar la pestaña (beforeunload) y al navegar dentro del sitio sin recargar
+    // (turbo:before-visit, que no dispara beforeunload)
+    listen(window, 'beforeunload', (event) => {
         if (isDirty()) {
             event.preventDefault();
             event.returnValue = '';
+        }
+    });
+    listen(document, 'turbo:before-visit', (event) => {
+        if (isDirty() && !window.confirm('Tienes cambios sin guardar en el topo. ¿Salir igual y perderlos?')) {
+            event.preventDefault();
         }
     });
 
