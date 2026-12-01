@@ -4,7 +4,6 @@
      Los errores se muestran en el formulario, no como toast --}}
 @section('inline-errors', 'true')
 
-@include('community.partials.rich-text-assets')
 
 @section('content')
 @php
