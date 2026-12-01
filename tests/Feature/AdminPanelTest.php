@@ -50,9 +50,10 @@ test('el menú de usuario muestra el acceso al panel solo con permisos de panel'
 // --- Usuarios ---
 
 test('el listado de usuarios busca por nombre o correo y filtra por rol', function () {
-    $superuser = User::factory()->superuser()->create(['username' => 'jefa']);
+    // Correos fijos: uno aleatorio (faker) puede contener "ana" (mariana@…) y aparecer en la búsqueda por correo
+    $superuser = User::factory()->superuser()->create(['username' => 'jefa', 'email' => 'jefa@example.org']);
     User::factory()->create(['username' => 'ana_escala', 'email' => 'ana@example.com']);
-    User::factory()->moderator()->create(['username' => 'beto_mod']);
+    User::factory()->moderator()->create(['username' => 'beto_mod', 'email' => 'beto@example.org']);
 
     $this->actingAs($superuser)->get('/admin/usuarios?q=ana')
         ->assertOk()->assertSee('ana_escala')->assertDontSee('beto_mod');
