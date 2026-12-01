@@ -5,7 +5,7 @@
 #
 # Cada comando va entre comillas simples: el validador de DOM Cloud es estricto con el YAML.
 
-source: 'https://github.com/Ossarce/Summithorns_Laravel'
+source: 'https://github.com/Ossarce/Apacheta'
 features:
   - 'php latest'
   - 'node lts'

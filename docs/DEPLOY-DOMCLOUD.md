@@ -137,6 +137,36 @@ Los datos de la base están en **Gestione** (usuario, contraseña PostgreSQL) y 
 Desde ahí, cada push a `main` actualiza el sitio solo. Mientras no existan los secretos, el workflow corre los tests y
 omite el deploy con un aviso. DOM Cloud permite 50 webhooks por día.
 
+## 7. Repositorio privado (deploy key)
+
+`deploy/domcloud.yml` clona por https, así que el primer deploy necesita el repo **público**. Después se puede pasar a
+privado: el `git pull` de cada deploy usa una deploy key, una llave SSH de solo lectura que da acceso a este
+repositorio y a ningún otro.
+
+Por WebSSH, en el sitio:
+
+```bash
+ssh-keygen -t ed25519 -f ~/.ssh/id_github_com -N '' -C apacheta-domcloud
+printf 'Host github.com\n  IdentityFile ~/.ssh/id_github_com\n' >> ~/.ssh/config
+cat ~/.ssh/id_github_com.pub
+```
+
+1. En GitHub: **Settings → Deploy keys → Add deploy key**. Título `DOM Cloud apacheta`, pega la línea `ssh-ed25519 …`
+   y deja **sin marcar** *Allow write access*.
+2. En el servidor:
+   ```bash
+   cd ~/public_html
+   git remote set-url origin git@github.com:Ossarce/Apacheta.git
+   git pull     # la primera vez pregunta si confías en github.com: yes
+   ```
+   Debe responder `Already up to date.`
+3. GitHub: **Settings → General → Change visibility → Private**.
+
+Actions en un repo privado tiene 2.000 minutos gratis al mes; cada deploy usa alrededor de uno.
+
+**Recrear el sitio con el repo privado:** vuelve a hacerlo público mientras corre el primer deploy, o clona a mano por
+WebSSH con la deploy key antes de correr los `commands` del script.
+
 ## Si algo falla
 
 - **El sitio quedó en mantenimiento:** un deploy falló a la mitad y quedó en `php artisan down` a propósito. Revisa
