@@ -62,8 +62,8 @@ sudo systemctl enable --now postgresql
 ### 2.1 Clonar e instalar dependencias
 
 ```bash
-git clone https://github.com/Ossarce/Summithorns_Laravel.git
-cd Summithorns_Laravel
+git clone https://github.com/Ossarce/Apacheta.git
+cd Apacheta
 
 composer install
 npm install
