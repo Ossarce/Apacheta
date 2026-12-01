@@ -1,0 +1,32 @@
+# Primer deploy de Apacheta en DOM Cloud (pestaña Despliegue del sitio). Se corre UNA vez, con el sitio recién
+# creado: clona el repositorio, crea el .env, instala, compila, migra y cachea.
+# Los deploys siguientes los hace GitHub Actions por webhook (.github/workflows/domcloud.yml).
+# Guía completa: docs/DEPLOY-DOMCLOUD.md
+#
+# Cada comando va entre comillas simples: el validador de DOM Cloud es estricto con el YAML.
+
+source: 'https://github.com/Ossarce/Summithorns_Laravel'
+features:
+  - 'php latest'
+  - 'node lts'
+  - 'postgresql'
+  - 'ssl'
+nginx:
+  root: 'public_html/public'
+  fastcgi: 'on'
+  locations:
+    - match: '/'
+      try_files: '$uri $uri/ /index.php$is_args$args'
+    - match: '~ \.[^\/]+(?<!\.php)$'
+      try_files: '$uri =404'
+commands:
+  - 'php deploy/domcloud-env.php "$DOMAIN" "$DATABASE" "$USERNAME" "$PGPASSWD"'
+  - 'composer install --no-dev --optimize-autoloader --no-interaction --no-progress'
+  # Solo si APP_KEY está vacía: una clave nueva cerraría la sesión de todos
+  - 'grep -q "^APP_KEY=base64:" .env || php artisan key:generate --force'
+  - 'npm ci'
+  - 'npm run build'
+  - 'rm -f public/hot'
+  - 'php artisan migrate --force'
+  - 'php artisan optimize'
+  - 'chmod 0750 -R storage bootstrap/cache || true'

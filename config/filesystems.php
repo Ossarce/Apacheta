@@ -60,6 +60,20 @@ return [
             'throw' => false,
         ],
 
+        // Respaldos de la base (php artisan db:backup): bucket PRIVADO de R2, distinto del de las fotos, con un token
+        // que solo tenga acceso a ese bucket. El endpoint es el mismo host de R2 si no se indica otro
+        'backups' => [
+            'driver' => 's3',
+            'key' => env('BACKUP_AWS_ACCESS_KEY_ID'),
+            'secret' => env('BACKUP_AWS_SECRET_ACCESS_KEY'),
+            'region' => env('AWS_DEFAULT_REGION', 'auto'),
+            'bucket' => env('BACKUP_AWS_BUCKET'),
+            'endpoint' => env('BACKUP_AWS_ENDPOINT') ?: env('AWS_ENDPOINT'),
+            'use_path_style_endpoint' => true,
+            'visibility' => 'private',
+            'throw' => true,
+        ],
+
     ],
 
     /*
