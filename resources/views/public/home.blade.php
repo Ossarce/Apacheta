@@ -4,9 +4,14 @@
 {{-- Hero: la barra (header.inicio) flota encima hasta que se vuelve fija. Foto con dirección de arte:
      4:5 en móvil, 16:9 en tablet+ (recortes del original resources/images/originals/hero-original.jpg, fuera de public/). Decorativa: el mensaje va en el texto. --}}
 <section class="home-hero" aria-labelledby="home-title">
+    {{-- AVIF primero: ~40 % más liviano; WebP para los navegadores que no lo soportan --}}
     <picture class="home-hero-photo">
+        <source media="(min-width: 768px)" type="image/avif"
+            srcset="{{ asset('images/base/hero-1280.avif') }} 1280w, {{ asset('images/base/hero-1920.avif') }} 1920w" sizes="100vw">
         <source media="(min-width: 768px)" type="image/webp"
             srcset="{{ asset('images/base/hero-1280.webp') }} 1280w, {{ asset('images/base/hero-1920.webp') }} 1920w" sizes="100vw">
+        <source type="image/avif"
+            srcset="{{ asset('images/base/hero-m-800.avif') }} 800w, {{ asset('images/base/hero-m-1200.avif') }} 1200w" sizes="100vw">
         <img src="{{ asset('images/base/hero-m-800.webp') }}"
             srcset="{{ asset('images/base/hero-m-800.webp') }} 800w, {{ asset('images/base/hero-m-1200.webp') }} 1200w" sizes="100vw"
             width="800" height="1000" alt="" fetchpriority="high">

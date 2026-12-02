@@ -1,0 +1,25 @@
+// Lato servida por el sitio (npm @fontsource/lato), solo el alfabeto latino básico (incluye á, ñ, ü) y los pesos
+// que se usan. Sin Google: un dominio menos y sin la cadena CSS → CSS de Google → fuente antes de pintar.
+@font-face {
+    font-family: 'Lato';
+    font-style: normal;
+    font-display: swap;
+    font-weight: 300;
+    src: url('@fontsource/lato/files/lato-latin-300-normal.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Lato';
+    font-style: normal;
+    font-display: swap;
+    font-weight: 400;
+    src: url('@fontsource/lato/files/lato-latin-400-normal.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Lato';
+    font-style: normal;
+    font-display: swap;
+    font-weight: 700;
+    src: url('@fontsource/lato/files/lato-latin-700-normal.woff2') format('woff2');
+}

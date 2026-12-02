@@ -35,8 +35,12 @@
             } catch (e) {}
         </script>
         @vite('resources/scss/app.scss')
-        {{-- Material Symbols: solo los íconos usados (icon_names en orden alfabético; agregar aquí al migrar) --}}
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=add,add_photo_alternate,admin_panel_settings,archive,arrow_back,arrow_downward,arrow_upward,article,category,check,check_circle,chevron_left,chevron_right,close,contrast,dark_mode,dashboard,delete,delete_sweep,directions,directions_bike,directions_bus,directions_car,edit,edit_note,error,expand_more,favorite,filter_alt_off,fit_screen,flag,forum,group,history,home,inbox,info,install_mobile,landscape,light_mode,link,location_on,lock,logout,menu,merge,person,photo_camera,redo,remove,reply,restart_alt,restore_from_trash,save,schedule,search,sell,shield_person,signal_cellular_alt,straighten,task_alt,touch_app,tune,undo,visibility,visibility_off,warning,zoom_in,zoom_out&display=block">
+        {{-- Sin preload, el navegador recién pide la fuente al ver el CSS aplicado: el texto aparece más tarde --}}
+        <link rel="preload" as="font" type="font/woff2" crossorigin href="{{ Vite::asset('node_modules/@fontsource/lato/files/lato-latin-400-normal.woff2') }}">
+        <link rel="preload" as="font" type="font/woff2" crossorigin href="{{ Vite::asset('node_modules/@fontsource/lato/files/lato-latin-700-normal.woff2') }}">
+        {{-- Material Symbols: solo los íconos usados (icon_names en orden alfabético; agregar aquí al migrar) y solo los
+             ejes que usa el CSS (opsz 20–24, wght 400, FILL 0–1, GRAD 0): otro valor en font-variation-settings no se verá --}}
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..24,400,0..1,0&icon_names=add,add_photo_alternate,admin_panel_settings,archive,arrow_back,arrow_downward,arrow_upward,article,category,check,check_circle,chevron_left,chevron_right,close,contrast,dark_mode,dashboard,delete,delete_sweep,directions,directions_bike,directions_bus,directions_car,edit,edit_note,error,expand_more,favorite,filter_alt_off,fit_screen,flag,forum,group,history,home,inbox,info,install_mobile,landscape,light_mode,link,location_on,lock,logout,menu,merge,person,photo_camera,redo,remove,reply,restart_alt,restore_from_trash,save,schedule,search,sell,shield_person,signal_cellular_alt,straighten,task_alt,touch_app,tune,undo,visibility,visibility_off,warning,zoom_in,zoom_out&display=block">
         {{-- Sin Boxicons, jQuery, DataTables, Quill ni SweetAlert: el sitio público ya no los usa (siguen en layouts/admin) --}}
         @stack('styles')
     </head>

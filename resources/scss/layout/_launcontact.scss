@@ -3,17 +3,33 @@
 
 // Banda con foto y llamado a la acción ("¿Conoces un sector que no está en el mapa?"), centrada.
 // El texto va siempre sobre la foto oscurecida, por eso usa colores fijos claros en ambos temas.
+// Velo de basalto uniforme, un poco más denso al centro donde va el texto
+$cta-veil:
+    radial-gradient(ellipse at center, rgba(26, 28, 24, .55) 0%, rgba(26, 28, 24, 0) 70%),
+    linear-gradient(rgba(26, 28, 24, .6), rgba(26, 28, 24, .6));
+
+// Rutas de public/, sin pasar por Vite (no se duplican en build/). Bajo el velo, una calidad baja no se nota.
+// WebP para todos; AVIF solo dentro de @supports: Safari antes de 17 (iOS 16) descarta entera una declaración con
+// image-set() + type(), y el minificador borraría un respaldo puesto en la misma regla
 .cta-band {
     padding: 6.4rem 0;
-    // Velo de basalto uniforme, un poco más denso al centro donde va el texto
-    background-image:
-        radial-gradient(ellipse at center, rgba(26, 28, 24, .55) 0%, rgba(26, 28, 24, 0) 70%),
-        linear-gradient(rgba(26, 28, 24, .6), rgba(26, 28, 24, .6)),
-        url('/images/base/nosotros.webp'); // de public/, sin pasar por Vite (no se duplica en build/)
+    background-image: $cta-veil, url('/images/base/nosotros-800.webp');
     background-position: center, center, center 40%;
     background-size: cover;
+    @include m.tablet {
+        background-image: $cta-veil, url('/images/base/nosotros.webp');
+    }
     @include m.desktop {
         padding: 8rem 0;
+    }
+}
+
+@supports (background-image: image-set(url('/x.avif') type('image/avif'))) {
+    .cta-band {
+        background-image: $cta-veil, image-set(url('/images/base/nosotros-800.avif') type('image/avif'), url('/images/base/nosotros-800.webp') type('image/webp'));
+        @include m.tablet {
+            background-image: $cta-veil, image-set(url('/images/base/nosotros.avif') type('image/avif'), url('/images/base/nosotros.webp') type('image/webp'));
+        }
     }
 }
 

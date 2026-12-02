@@ -1,12 +1,19 @@
 // Nunca guarda HTML, respuestas de la API ni nada con sesión: las páginas siempre van a la red.
 // Al cambiar este archivo, sube VERSION para que se borren las cachés viejas.
 
-const VERSION = 'v1';
+const VERSION = 'v2';
 const SHELL_CACHE = `apacheta-shell-${VERSION}`;
 const ASSETS_CACHE = 'apacheta-assets';
 const MAX_ASSETS = 80; // tope de archivos en ASSETS_CACHE: cada deploy agrega JS/CSS con hash nuevo
 const OFFLINE_URL = '/offline.html';
-const SHELL = [OFFLINE_URL, '/images/base/logo.svg', '/images/base/encuentra.webp', '/images/base/favicon/favicon.svg'];
+const SHELL = [
+    OFFLINE_URL,
+    '/images/base/logo.svg',
+    '/images/base/encuentra.webp',
+    '/images/base/favicon/favicon.svg',
+    '/fonts/lato-latin-400.woff2',
+    '/fonts/lato-latin-700.woff2',
+];
 
 self.addEventListener('install', (event) => {
     event.waitUntil(

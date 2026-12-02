@@ -46,9 +46,18 @@ function initForgotPasswordEmail() {
     });
 }
 
+// El mapa está bajo el primer pantallazo: Leaflet (~45 KB comprimido) y los tiles se piden al acercarse a él
 function initHomeMap(signal) {
-    if (!document.getElementById('home-map-data')) return;
-    import('./map/home-map.js').then(({ initHomeMap }) => initHomeMap(signal));
+    const container = document.getElementById('map');
+    if (!container || !document.getElementById('home-map-data')) return;
+
+    const observer = new IntersectionObserver((entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        observer.disconnect();
+        import('./map/home-map.js').then(({ initHomeMap }) => initHomeMap(signal));
+    }, { rootMargin: '400px 0px' });
+    observer.observe(container);
+    signal?.addEventListener('abort', () => observer.disconnect(), { once: true });
 }
 
 function initTopoEditorPage() {

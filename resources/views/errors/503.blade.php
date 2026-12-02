@@ -8,9 +8,9 @@
     <meta name="robots" content="noindex">
     <title>Volvemos en un momento · Apacheta</title>
     <link rel="icon" type="image/svg+xml" href="/images/base/favicon/favicon.svg">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&display=swap">
     <style>
+        @font-face { font-family: Lato; font-weight: 400; font-display: swap; src: url('/fonts/lato-latin-400.woff2') format('woff2'); }
+        @font-face { font-family: Lato; font-weight: 700; font-display: swap; src: url('/fonts/lato-latin-700.woff2') format('woff2'); }
         * { box-sizing: border-box; }
         html { font-size: 62.5%; }
         body {
