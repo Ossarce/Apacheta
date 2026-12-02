@@ -1,8 +1,4 @@
-// App instalable (PWA) en Android, iOS/iPadOS y escritorio:
-//  - registra el service worker (public/sw.js);
-//  - guarda el aviso de instalación del navegador (beforeinstallprompt: Chrome, Edge, Samsung en Android y escritorio)
-//    para ofrecerlo desde el botón "Instalar la app";
-//  - donde no existe ese aviso (Safari e iOS/iPadOS, Firefox) da los pasos según el equipo y el navegador.
+// beforeinstallprompt solo existe en Chrome, Edge y Samsung; en Safari (iOS/iPadOS/Mac) y Firefox se dan los pasos.
 
 let installEvent = null;
 const listeners = new Set();
@@ -34,7 +30,6 @@ export async function promptInstall() {
     return outcome === 'accepted';
 }
 
-// Equipo y navegador, para dar los pasos correctos cuando no hay aviso de instalación
 function platform() {
     const ua = navigator.userAgent;
     if (isIos()) {
@@ -54,8 +49,8 @@ function platform() {
     return 'otro';
 }
 
-// Pasos para instalar: lista de trozos [texto, negrita?]. Desde iOS 16.4 cualquier navegador de iPhone/iPad puede
-// agregarla a la pantalla de inicio; cambia dónde está Compartir.
+// Trozos [texto, negrita?]. Desde iOS 16.4 cualquier navegador de iPhone/iPad puede agregarla; cambia dónde está
+// Compartir.
 export function installSteps() {
     const b = (text) => [text, true];
     const addToHome = [' y elige ', b('«Agregar a pantalla de inicio»'), '.'];
@@ -74,11 +69,9 @@ export function installSteps() {
     }
 }
 
-// Una sola vez por documento (no por página)
 if (supported) {
     window.addEventListener('load', () => {
-        // updateViaCache 'none': DOM Cloud sirve los .js con caché de 7 días; el navegador igual revisa sw.js en cada
-        // visita, así una versión nueva del service worker llega en la siguiente carga
+        // DOM Cloud sirve los .js con caché de 7 días: sin esto un service worker nuevo podría tardar en llegar
         navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).catch((error) => console.warn('No se pudo registrar el service worker:', error));
     });
 }

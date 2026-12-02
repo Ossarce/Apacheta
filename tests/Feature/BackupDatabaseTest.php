@@ -6,8 +6,7 @@ use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Facades\Storage;
 
-// php artisan db:backup: pg_dump (simulado) → bucket privado "backups". La suite corre en SQLite, así que se finge
-// una conexión pgsql: el comando solo lee su configuración, no se conecta.
+// La suite corre en SQLite: la conexión pgsql es ficticia, el comando solo lee su configuración.
 
 beforeEach(function () {
     Config::set('database.connections.backup_pg', [
@@ -18,7 +17,6 @@ beforeEach(function () {
     Storage::fake('backups');
 });
 
-// pg_dump falso: escribe un archivo donde le dicen (--file=) y responde según $exitCode
 function fakePgDump(int $exitCode = 0): void
 {
     Process::fake(function (PendingProcess $process) use ($exitCode) {

@@ -1,9 +1,5 @@
 <!DOCTYPE html>
-<!--
-    Página sin conexión. La guarda el service worker (public/sw.js) al instalarse y la muestra cuando se abre una página
-    sin red. Autocontenida (estilos en línea, sin Vite ni sesión), con el lenguaje del 503 y la 404: foto con velo de
-    basalto, texto claro y voz de escalador. La foto y el logo también los guarda el service worker.
--->
+<!-- La sirve el service worker sin red: nada de assets compilados (cambian con cada deploy) ni de sesión. -->
 <html lang="es">
 <head>
     <meta charset="UTF-8">
@@ -99,7 +95,6 @@
         </div>
     </main>
     <script>
-        // Volvió la señal o se pidió reintentar: se recarga la misma dirección que se quería abrir
         window.addEventListener('online', () => location.reload());
         document.querySelector('[data-reintentar]').addEventListener('click', () => location.reload());
     </script>

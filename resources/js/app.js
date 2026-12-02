@@ -35,7 +35,6 @@ onPage(function(signal) {
     initInstallApp();
 });
 
-// Login: "¿Olvidaste tu contraseña?" lleva el correo al formulario de restablecimiento si ya es válido
 function initForgotPasswordEmail() {
     const link = document.getElementById('forgot-password-link');
     const email = document.getElementById('email');
@@ -47,20 +46,16 @@ function initForgotPasswordEmail() {
     });
 }
 
-// Mapa de sectores de la portada: el módulo (y Leaflet) solo se descargan si la página lo tiene
 function initHomeMap(signal) {
     if (!document.getElementById('home-map-data')) return;
     import('./map/home-map.js').then(({ initHomeMap }) => initHomeMap(signal));
 }
 
-// Editor de topos: se descarga solo en su página
 function initTopoEditorPage() {
     if (!document.getElementById('topo-editor-data')) return;
     import('./topo/editor.js').then(({ initTopoEditor }) => initTopoEditor());
 }
 
-// "Instalar la app" (footer): con aviso del navegador (Android, Chrome/Edge) lo abre; si no (iPhone/iPad, Firefox,
-// Safari en Mac) muestra los pasos para ese equipo. Oculto si ya se usa como app instalada.
 function initInstallApp() {
     const button = document.querySelector('[data-install-app]');
     const dialog = document.querySelector('[data-install-dialog]');
@@ -81,23 +76,19 @@ function initInstallApp() {
         }));
         dialog.showModal();
     });
-    // Clic fuera de la caja = cerrar
     dialog.addEventListener('click', (event) => {
         if (event.target === dialog) dialog.close();
     });
-    // Instalada desde el menú del navegador mientras la página estaba abierta: ya no hace falta el botón
     const stop = onInstallChange(() => { if (standalone()) button.hidden = true; });
     pageSignal()?.addEventListener('abort', stop, { once: true });
 }
 
-// URL nueva sin recargar (filtros por fetch). Con Turbo y no con history.pushState: así la entrada es de Turbo y al
-// volver atrás o adelante Turbo restaura la página que corresponde (con pushState directo cambiaba solo la URL)
+// No history.pushState: Turbo solo restaura al volver atrás las entradas que registró él
 function pushHistory(url) {
     Turbo.navigator.history.push(new URL(url, window.location.href));
 }
 
-// Antes de que Turbo guarde la página en su caché (para mostrarla al volver atrás): sin menús ni diálogos abiertos,
-// sin avisos ya vistos y con los formularios de envío único listos para volver a usarse
+// Turbo muestra esta copia al volver atrás: sin menús abiertos, avisos viejos ni formularios bloqueados
 document.addEventListener('turbo:before-cache', () => {
     const nav = document.querySelector('.nav-bar.show');
     if (nav) responsiveNav();
@@ -114,7 +105,7 @@ document.addEventListener('turbo:before-cache', () => {
     });
 });
 
-// Una sola vez por carga del documento (no por página): espera el evento load
+// Fuera de onPage: el evento load ocurre una sola vez por documento
 initIconFallback();
 
 // Formularios lentos (subida de fotos): form[data-submit-once] desactiva su botón al enviar para que un doble clic
@@ -257,16 +248,14 @@ function responsiveNav() {
     toggleBtn.setAttribute('aria-label', isOpen ? 'Cerrar menú' : 'Abrir menú');
 }
 
-// Tema: Automático (sigue al sistema) → Claro → Oscuro. La elección se recuerda en el equipo
-// (localStorage "theme"; sin valor = automático). El <head> la aplica antes de pintar para que no parpadee.
-// El ícono muestra el modo activo; la etiqueta dice también a cuál se cambia.
+// localStorage "theme": light, dark o sin valor (automático). El script del <head> repite esta lógica antes de pintar.
 const THEME_ORDER = ['auto', 'light', 'dark'];
 const THEME_INFO = {
     auto: { icon: 'contrast', label: 'Automático' },
     light: { icon: 'light_mode', label: 'Claro' },
     dark: { icon: 'dark_mode', label: 'Oscuro' },
 };
-// Color de la barra del sistema (Android, app instalada) = color del header en cada tema
+// Color del header en cada tema: pinta la barra del sistema
 const THEME_COLORS = { light: '#faf8f3', dark: '#24271f' };
 const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
 
@@ -286,7 +275,6 @@ function effectiveTheme(mode = storedTheme()) {
 function applyTheme(mode) {
     if (mode === 'auto') delete document.documentElement.dataset.theme;
     else document.documentElement.dataset.theme = mode;
-    // Sin elección, cada meta vale para su modo del sistema (media en el layout); con elección, ambos la siguen
     document.querySelectorAll('meta[name="theme-color"]').forEach(meta => {
         const own = meta.media.includes('dark') ? 'dark' : 'light';
         meta.content = THEME_COLORS[mode === 'auto' ? own : mode];
@@ -313,7 +301,6 @@ function initThemeToggle() {
 
     applyTheme(storedTheme());
 
-    // En automático, el sistema cambió de modo: solo cambia la etiqueta ("ahora oscuro"); el CSS ya lo sigue solo
     listen(systemDark, 'change', () => updateThemeButtons());
 
     buttons.forEach(button => {
@@ -928,8 +915,7 @@ function initSpotsFilters() {
         resultsContainer.scrollIntoView({ block: 'start' });
     });
 
-    // Atrás/adelante lo maneja Turbo (cada filtro queda como una entrada suya del historial). Al volver, la página
-    // puede venir de su caché: el formulario se alinea con la URL, que es la fuente de verdad
+    // Al volver atrás la página puede venir de la caché de Turbo: el formulario se alinea con la URL
     const params = new URLSearchParams(window.location.search);
     searchInput.value = params.get('q') ?? '';
     form.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
@@ -1012,7 +998,6 @@ function initBlogTags() {
         e.preventDefault();
         loadEntries(pageLink.href, { scroll: true, focus: true });
     });
-    // Atrás/adelante lo maneja Turbo: cada etiqueta o página queda como una entrada suya del historial
 }
 
 // Lista de vías/boulders de una zona: buscar por nombre, filtrar por rango de grado y por banda de dificultad
@@ -1802,7 +1787,7 @@ function initReportDialog() {
 }
 
 // Editor de texto enriquecido (Quill 2, solo en los formularios de edición comunitaria).
-// Sin Quill (no cargó o sin JS) queda el textarea normal. Quill se descarga solo en las páginas que lo usan.
+// Sin Quill (no cargó o sin JS) queda el textarea normal.
 async function initRichText() {
     const fields = document.querySelectorAll('[data-rich-text]');
     if (!fields.length) return;

@@ -61,7 +61,6 @@
         z-index: 98;
         min-height: unset;
         height: auto;
-        // Con notch (viewport-fit=cover): el header fijo baja lo que ocupe la barra de estado; sin notch, .8rem
         padding: calc(.8rem + env(safe-area-inset-top)) 0 .8rem;
 
         .contenido-header.sticky-header {

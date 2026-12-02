@@ -6,7 +6,6 @@
 // Clase propia (.footer-nav): .nav-bar es la navegación del header, colapsada en móvil.
 .site-footer {
     margin: 0;
-    // Abajo, lo que ocupe la barra de inicio del teléfono (viewport-fit=cover); sin ella, 2rem
     padding: 2rem 0 calc(2rem + env(safe-area-inset-bottom));
     background-color: var(--color-surface);
     border-top: 1px solid var(--color-border);
@@ -64,7 +63,7 @@
     }
 }
 
-// "Instalar la app" (botón, initInstallApp en app.js): mismo aspecto que los links del pie
+// Es un botón, pero se ve como los links del pie
 .footer-install {
     padding: .5rem 1.2rem;
     font-family: inherit;

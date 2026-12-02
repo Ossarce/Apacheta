@@ -2,8 +2,7 @@
 
 use Illuminate\Support\Facades\Artisan;
 
-// La página de mantenimiento se prerenderiza al bajar el sitio y se sirve antes de cargar vendor/: no puede
-// depender de assets compilados (el deploy los está recompilando) ni de la sesión o la base.
+// Se sirve antes de cargar vendor/: no puede depender de assets compilados, sesión ni base.
 
 test('la página de mantenimiento es autocontenida', function () {
     $html = view('errors.503')->render();

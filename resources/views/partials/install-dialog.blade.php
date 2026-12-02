@@ -1,6 +1,4 @@
-{{-- Cómo instalar Apacheta cuando el navegador no ofrece su propio aviso (iPhone/iPad, Firefox, Safari en Mac).
-     Lo abre initInstallApp (app.js) y rellena los pasos según el equipo (installSteps en resources/js/pwa.js).
-     Mismo diálogo que la confirmación (scss/layout/_dialog.scss). --}}
+{{-- Para los navegadores sin aviso de instalación propio. Los pasos los rellena initInstallApp (app.js). --}}
 <dialog class="confirm-dialog install-dialog" data-install-dialog aria-labelledby="install-dialog-title" aria-describedby="install-dialog-text">
     <form method="dialog" class="confirm-dialog-body">
         <span class="material-symbols-rounded confirm-dialog-icon is-primary" aria-hidden="true">install_mobile</span>

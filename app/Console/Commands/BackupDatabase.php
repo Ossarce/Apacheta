@@ -8,11 +8,8 @@ use Illuminate\Support\Facades\Storage;
 use Throwable;
 
 /**
- * Respaldo de la base a un bucket PRIVADO de R2 (disco "backups"), distinto del de las fotos: ese es público y la
- * base tiene los correos de los usuarios. Se corre a mano: DOM Cloud (plan Lite) no permite cron, y ya respalda la
- * base cada día por su cuenta (docs/DEPLOY-DOMCLOUD.md, «Respaldos»).
- *
- * Formato custom de pg_dump (ya comprimido). Restaurar: pg_restore --clean --no-owner -d <base> archivo.dump
+ * Bucket privado y distinto del de las fotos: ese es público y la base tiene los correos de los usuarios.
+ * Se corre a mano: DOM Cloud Lite prohíbe cron. Restaurar: pg_restore --clean --no-owner -d <base> archivo.dump
  */
 class BackupDatabase extends Command
 {
@@ -34,7 +31,7 @@ class BackupDatabase extends Command
             return self::FAILURE;
         }
 
-        // Sin bucket configurado no es un error: el sitio puede vivir sin este respaldo (DOM Cloud ya respalda la base)
+        // No es un error: DOM Cloud ya respalda la base por su cuenta
         if (! config('filesystems.disks.backups.bucket')) {
             $this->warn('Falta BACKUP_AWS_BUCKET: respaldo omitido.');
 
@@ -45,7 +42,7 @@ class BackupDatabase extends Command
         $tmp = tempnam(sys_get_temp_dir(), 'apacheta-backup-');
 
         try {
-            // La contraseña va por variable de entorno, nunca en los argumentos (se verían en la lista de procesos)
+            // Por variable de entorno: en los argumentos se vería en la lista de procesos
             $result = Process::timeout(600)
                 ->env(['PGPASSWORD' => (string) $connection['password']])
                 ->run([
@@ -80,7 +77,6 @@ class BackupDatabase extends Command
         return $this->prune((int) $this->option('keep'));
     }
 
-    // Borra los respaldos con más de $days días. Un respaldo pesa unos pocos MB y R2 regala 10 GB
     private function prune(int $days): int
     {
         $disk = Storage::disk('backups');

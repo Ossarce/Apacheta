@@ -3,8 +3,6 @@
 use App\Models\User;
 use Illuminate\Support\Facades\Storage;
 
-// Navegación sin recarga (Turbo). Ver docs/intent/navegacion-fluida-pwa.md.
-
 test('el layout trae lo que necesita la navegación sin recarga', function () {
     $html = $this->get('/')->assertOk()->getContent();
 

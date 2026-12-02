@@ -1,12 +1,10 @@
-// Librerías pesadas que solo usan algunas páginas: se descargan la primera vez que una página las pide (import()) y
-// quedan en memoria para las siguientes. Antes venían de CDNs al final del body.
+// Librerías que solo usan algunas páginas: se descargan la primera vez que se piden.
 
 let leafletPromise = null;
 let clusterPromise = null;
 let quillPromise = null;
 
-// Leaflet 1.9.4. Con un bundler, Leaflet no encuentra las imágenes del marcador por defecto (las busca junto a su
-// CSS): se le pasan las URLs que genera Vite.
+// Con un bundler, Leaflet no encuentra las imágenes del marcador por defecto (las busca junto a su CSS)
 export function loadLeaflet() {
     leafletPromise ??= (async () => {
         const [{ default: L }, icon, icon2x, shadow] = await Promise.all([
@@ -18,14 +16,13 @@ export function loadLeaflet() {
         ]);
         delete L.Icon.Default.prototype._getIconUrl;
         L.Icon.Default.mergeOptions({ iconUrl: icon.default, iconRetinaUrl: icon2x.default, shadowUrl: shadow.default });
-        // Leaflet.markercluster es un plugin clásico: se engancha a la variable global L
+        // markercluster es un plugin clásico: se engancha a la variable global L
         window.L = L;
         return L;
     })();
     return leafletPromise;
 }
 
-// Leaflet + Leaflet.markercluster 1.5.3 (mapa de la portada)
 export function loadLeafletCluster() {
     clusterPromise ??= loadLeaflet().then(async (L) => {
         await Promise.all([
@@ -38,7 +35,7 @@ export function loadLeafletCluster() {
     return clusterPromise;
 }
 
-// Quill 2.0.3 (la 2.0.2 cambia los espacios por &nbsp; en getSemanticHTML)
+// No bajar de Quill 2.0.3: la 2.0.2 cambia los espacios por &nbsp; en getSemanticHTML
 export function loadQuill() {
     quillPromise ??= Promise.all([import('quill'), import('quill/dist/quill.snow.css')])
         .then(([{ default: Quill }]) => Quill);

@@ -4,11 +4,9 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
         <meta name="csrf-token" content="{{ csrf_token() }}">
-        {{-- Lo lee el JS (favoritos). En el head: con navegación sin recarga el head se actualiza en cada página --}}
+        {{-- En el head y no en un script: Turbo actualiza el head en cada página --}}
         <meta name="logged-in" content="{{ Auth::check() ? 'true' : 'false' }}">
-        {{-- Navegación sin recarga (Turbo): transición entre páginas donde el navegador la soporta. La página puede
-             apagar la caché de Turbo (@push('head'), p. ej. editores); por defecto no se muestra una copia vieja
-             mientras carga la nueva, solo al volver atrás --}}
+        {{-- @stack('head') va antes: Turbo lee el primer turbo-cache-control (las páginas con editor ponen no-cache) --}}
         <meta name="view-transition" content="same-origin">
         @stack('head')
         <meta name="turbo-cache-control" content="no-preview">
@@ -19,8 +17,7 @@
         <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('images/base/favicon/apple-touch-icon.png') }}">
         <link rel="icon" sizes="192x192" href="{{ asset('images/base/favicon/android-chrome-192x192.png') }}">
         <link rel="icon" sizes="512x512" href="{{ asset('images/base/favicon/android-chrome-512x512.png') }}">
-        {{-- App instalable (PWA): manifest para Android y escritorio; metas propios de iOS/iPadOS, que no leen todo
-             el manifest. theme-color = color del header en cada tema (pinta la barra del sistema) --}}
+        {{-- iOS/iPadOS no lee todo el manifest: necesita sus propios metas --}}
         <link rel="manifest" href="/manifest.json">
         <meta name="color-scheme" content="light dark">
         <meta name="theme-color" content="#faf8f3" media="(prefers-color-scheme: light)">
@@ -29,11 +26,9 @@
         <meta name="apple-mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-title" content="Apacheta">
         <meta name="apple-mobile-web-app-status-bar-style" content="default">
-        {{-- Tema elegido (claro u oscuro; sin elección = automático, sigue al sistema), aplicado antes de pintar para
-             evitar parpadeo. Misma lógica en initThemeToggle (app.js). --}}
+        {{-- Antes del CSS, para que no parpadee. Misma lógica en initThemeToggle (app.js) --}}
         <script>
             try {
-                // Automático (sin valor) / Claro / Oscuro: ver initThemeToggle en app.js
                 const theme = localStorage.getItem('theme');
                 if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
                 localStorage.removeItem('theme-system'); // de la versión anterior del botón
@@ -43,7 +38,6 @@
         {{-- Material Symbols: solo los íconos usados (icon_names en orden alfabético; agregar aquí al migrar) --}}
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=add,add_photo_alternate,admin_panel_settings,archive,arrow_back,arrow_downward,arrow_upward,article,category,check,check_circle,chevron_left,chevron_right,close,contrast,dark_mode,dashboard,delete,delete_sweep,directions,directions_bike,directions_bus,directions_car,edit,edit_note,error,expand_more,favorite,filter_alt_off,fit_screen,flag,forum,group,history,home,inbox,info,install_mobile,landscape,light_mode,link,location_on,lock,logout,menu,merge,person,photo_camera,redo,remove,reply,restart_alt,restore_from_trash,save,schedule,search,sell,shield_person,signal_cellular_alt,straighten,task_alt,touch_app,tune,undo,visibility,visibility_off,warning,zoom_in,zoom_out&display=block">
         {{-- Sin Boxicons, jQuery, DataTables, Quill ni SweetAlert: el sitio público ya no los usa (siguen en layouts/admin) --}}
-        {{-- Estilos o scripts propios de una página. Leaflet y Quill ya no van aquí: los carga app.js cuando la página los usa --}}
         @stack('styles')
     </head>
     {{-- .site: tema (fondo y texto base) solo en el sitio público; el admin aún no está migrado --}}
@@ -111,13 +105,11 @@
                     <a href="{{ route('public.blog') }}">Blog</a>
                     <a href="{{ route('public.us') }}#contacto">Contacto</a>
                     <a href="{{ route('public.us') }}">Nosotros</a>
-                    {{-- Lo muestra initInstallApp (app.js) solo si no se está usando ya como app instalada --}}
                     <button type="button" class="footer-install" data-install-app hidden>Instalar la app</button>
                 </nav>
                 <p class="footer-legal">&copy; {{ date('Y') }} Apacheta · OSSVRC</p>
             </div>
-            {{-- Compromiso de PRODUCT.md: la información es comunitaria y referencial; escalar es riesgoso --}}
-            <p class="contenedor footer-note">La información de Apacheta la aporta la comunidad y es referencial. La escalada es una actividad de riesgo: evalúa siempre las condiciones del lugar y usa el equipo adecuado.</p>
+                        <p class="contenedor footer-note">La información de Apacheta la aporta la comunidad y es referencial. La escalada es una actividad de riesgo: evalúa siempre las condiciones del lugar y usa el equipo adecuado.</p>
         </footer>
 
         @include('partials.toasts')

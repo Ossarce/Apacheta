@@ -192,7 +192,7 @@
 
 // Acciones como botones de texto (Responder, Ver respuestas, Eliminar)
 .comment-action {
-    // Se ve de 3.6rem (fila compacta), pero el área táctil llega a 4.4rem (DESIGN.md): el ::after la amplía
+    // Se ve de 3.6rem (fila compacta), pero el área táctil llega a 4.4rem (el mínimo del sitio): el ::after la amplía
     // .4rem por lado sin mover nada. Se usa con el dedo en la roca (lápiz, papelera y reporte de cada vía)
     position: relative;
     display: inline-flex;

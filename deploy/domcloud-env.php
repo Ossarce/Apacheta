@@ -1,13 +1,8 @@
 <?php
 
 /**
- * Crea el .env de producción en DOM Cloud, solo la primera vez. Si .env ya existe, no lo toca: ahí ya están las
- * claves que completaste a mano (R2, correo, MapTiler).
- *
- * Lo llama deploy/domcloud.yml con las variables que DOM Cloud entrega al script:
- *   php deploy/domcloud-env.php "$DOMAIN" "$DATABASE" "$USERNAME" "$PGPASSWD"
- *
- * Es un script en vez de comandos sed para no romperse con contraseñas que tienen símbolos (+, /, &, $).
+ * Crea el .env de producción solo si no existe: un .env existente ya tiene las claves completadas a mano.
+ * Es un script y no sed para no romperse con contraseñas con símbolos (+, /, &, $).
  */
 if (PHP_SAPI !== 'cli') {
     exit(1);
@@ -39,7 +34,7 @@ $values = [
     'DB_DATABASE' => $database,
     'DB_USERNAME' => $username,
     'DB_PASSWORD' => $quote($password),
-    // DOM Cloud (plan Lite) no permite procesos permanentes (worker de la cola): los correos se envían en la misma petición
+    // DOM Cloud Lite no permite un worker de la cola
     'QUEUE_CONNECTION' => 'sync',
 ];
 

@@ -1,11 +1,5 @@
-{{--
-    Página de mantenimiento (503). Se PRERENDERIZA al bajar el sitio (php artisan down --render="errors::503") y se
-    sirve desde storage/framework/down antes de cargar vendor/ o Laravel: así sigue en pie mientras el deploy
-    reinstala dependencias y recompila assets. Por eso es autocontenida: estilos en línea, sin @vite, sin layout,
-    sin sesión ni base de datos. La foto y el logo salen de public/images (archivos fijos, no los toca Vite).
-    Mismo lenguaje que la 404 (scss/layout/_errors.scss): foto con velo de basalto y texto claro (Photo Ink) en
-    ambos temas. Voz de escalador, como la 404 ("Te saliste de la ruta").
---}}
+{{-- Se prerenderiza con `php artisan down --render` y se sirve antes de cargar vendor/, que el deploy está
+     reinstalando: por eso no usa @vite, layout, sesión ni base de datos. --}}
 <!DOCTYPE html>
 <html lang="es">
 <head>

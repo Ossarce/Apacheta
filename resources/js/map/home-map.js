@@ -1,8 +1,6 @@
 import { loadLeafletCluster } from '../vendor/loaders.js';
 import { lockMapUntilClick } from './lock.js';
 
-// Mapa de sectores de la portada. Los datos vienen de <script type="application/json" id="home-map-data">
-// (public/home.blade.php). Al salir de la página (signal) se destruye el mapa.
 export async function initHomeMap(signal) {
     const container = document.getElementById('map');
     const data = document.getElementById('home-map-data');
@@ -14,10 +12,9 @@ export async function initHomeMap(signal) {
 
     const map = L.map(container).setView([-33.4372, -70.6506], 4);
 
-    // Bloqueado hasta un clic, para no quedar "pegado" al hacer scroll
     lockMapUntilClick(map, document.querySelector('[data-map-lock]'));
 
-    // Tiles de OpenStreetMap. Si no carga ninguno (sin señal), se muestra .map-error
+    // Si no carga ningún tile (sin señal), se muestra .map-error
     let tilesLoaded = false;
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '© OpenStreetMap contributors',
@@ -30,8 +27,7 @@ export async function initHomeMap(signal) {
 
     const markers = L.markerClusterGroup();
 
-    // El popup se arma con nodos (textContent), no con HTML: así un nombre con caracteres especiales no puede
-    // inyectar marcado.
+    // textContent y no HTML: un nombre de sector no puede inyectar marcado
     spots.forEach(spot => {
         const card = document.createElement('div');
         card.className = 'marker-card';
@@ -55,21 +51,20 @@ export async function initHomeMap(signal) {
 
     map.addLayer(markers);
 
-    // Al salir de la página: detener animaciones pendientes antes de destruir el mapa (si no, un zoom o un cluster
-    // a medio animar busca su capa ya borrada y lanza un error)
+    // stop() antes de remove(): un zoom o cluster a medio animar busca su capa ya borrada y lanza un error
     signal?.addEventListener('abort', () => {
         map.stop();
         markers.clearLayers();
         map.remove();
     }, { once: true });
 
-    // Encuadrar los sectores. Margen extra abajo: ahí va la píldora "explorar el mapa", que así no tapa ningún marcador
+    // Margen extra abajo: ahí va la píldora "explorar el mapa", que así no tapa ningún marcador
     if (spots.length) {
         map.fitBounds(markers.getBounds(), {
             paddingTopLeft: [40, 40],
             paddingBottomRight: [40, 96],
             maxZoom: 10,
-            animate: false, // primer encuadre sin animación: no hay nada que ver moverse aún
+            animate: false, // si se sale a mitad de la animación, Leaflet lanza un error
         });
     }
 }

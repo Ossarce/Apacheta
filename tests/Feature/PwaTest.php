@@ -1,8 +1,5 @@
 <?php
 
-// App instalable (PWA): manifest, service worker y página sin conexión (public/), y los metas del layout para Android
-// e iOS/iPadOS. Ver docs/GUIA_ESTILOS.md (tema) y public/sw.js.
-
 test('el manifest es válido e instalable', function () {
     $manifest = json_decode(file_get_contents(public_path('manifest.json')), true, flags: JSON_THROW_ON_ERROR);
 

@@ -360,7 +360,6 @@
             left: 0;
             z-index: 1200;
             width: min(32rem, 85vw);
-            // Con notch o barra de gestos (viewport-fit=cover): el contenido no queda debajo
             padding-top: calc(2rem + env(safe-area-inset-top));
             padding-bottom: calc(2rem + env(safe-area-inset-bottom));
             padding-left: calc(2rem + env(safe-area-inset-left));

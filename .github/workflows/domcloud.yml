@@ -1,13 +1,7 @@
 name: Deploy (DOM Cloud)
 
-# Con cada push a main: corre los tests y, si pasan, pide a DOM Cloud que actualice el sitio por webhook.
-# El servidor hace git pull, instala, compila, migra y cachea (lista "commands" de abajo). El primer deploy se hace
-# a mano con deploy/domcloud.yml (docs/DEPLOY-DOMCLOUD.md).
-#
-# Secrets del repo (los genera el botón «Setup Webhook» de la pestaña Despliegue en DOM Cloud):
-#   WEBHOOK_SECRET  WEBHOOK_AUTH
-#
 # El webhook solo encola el deploy: el resultado se ve en DOM Cloud (Despliegue → historial). Límite: 50 por día.
+# Secrets WEBHOOK_SECRET y WEBHOOK_AUTH: botón «Setup Webhook» en DOM Cloud (docs/DEPLOY-DOMCLOUD.md).
 
 on:
   push:
@@ -62,7 +56,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      # Sin los secretos (sitio aún no conectado) se omite el deploy con un aviso, sin marcar error
       - name: ¿Webhook configurado?
         id: webhook
         env:
@@ -75,8 +68,7 @@ jobs:
             echo "::notice::Faltan WEBHOOK_SECRET y WEBHOOK_AUTH: deploy omitido (docs/DEPLOY-DOMCLOUD.md, paso 6)"
           fi
 
-      # Mantenimiento mientras se actualiza; si algo falla, queda en mantenimiento a propósito (revisar el log en
-      # DOM Cloud y luego correr php artisan up por WebSSH)
+      # Si un comando falla, el sitio queda en mantenimiento a propósito: revisar el log y correr php artisan up
       - name: Deploy en DOM Cloud
         if: steps.webhook.outputs.ready == 'true'
         uses: distributhor/workflow-webhook@v2

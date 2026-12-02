@@ -1,14 +1,5 @@
-// Service worker de Apacheta. Hace la app instalable y muestra una página propia sin conexión.
-//
-// Qué guarda en el equipo (y nada más):
-//   - la página sin conexión y lo que usa (logo, foto, ícono), al instalarse;
-//   - /build/assets/*: JS y CSS compilados. Llevan un hash en el nombre, nunca cambian: primero la caché;
-//   - /images/*: fotos y logos fijos del sitio: se muestran de la caché y se actualizan por detrás;
-//   - Google Fonts (Lato y los íconos): públicas; la hoja se revalida por detrás y los archivos de fuente no cambian.
-// Nunca guarda HTML, respuestas de la API ni nada con sesión: las páginas siempre se piden a la red, y si no hay red se
-// muestra offline.html. Guardar sectores para usarlos sin señal es la etapa siguiente.
-//
-// Al cambiar este archivo, sube VERSION: el navegador instala el nuevo y se borran las cachés viejas.
+// Nunca guarda HTML, respuestas de la API ni nada con sesión: las páginas siempre van a la red.
+// Al cambiar este archivo, sube VERSION para que se borren las cachés viejas.
 
 const VERSION = 'v1';
 const SHELL_CACHE = `apacheta-shell-${VERSION}`;
@@ -49,7 +40,7 @@ self.addEventListener('fetch', (event) => {
             : staleWhileRevalidate(event, corsRequest));
         return;
     }
-    if (url.origin !== self.location.origin) return; // R2, mapas y el resto de afuera: los maneja el navegador
+    if (url.origin !== self.location.origin) return;
 
     if (request.mode === 'navigate') {
         event.respondWith(networkOrOffline(event));
@@ -58,10 +49,8 @@ self.addEventListener('fetch', (event) => {
     } else if (url.pathname.startsWith('/images/')) {
         event.respondWith(staleWhileRevalidate(event, request));
     }
-    // Todo lo demás (fetch del sitio, Turbo, /api…) va a la red sin pasar por aquí
 });
 
-// Páginas: siempre de la red (nunca se guardan); sin red, la página sin conexión
 async function networkOrOffline(event) {
     try {
         return (await event.preloadResponse) || (await fetch(event.request));
@@ -93,8 +82,7 @@ async function staleWhileRevalidate(event, request) {
     return network;
 }
 
-// Solo respuestas completas, sin cookies: del propio sitio (basic) o de Google Fonts con CORS (cors). Nunca opacas
-// (de otro sitio sin CORS: no se sabe qué traen ni si son un error)
+// Nunca respuestas opacas: no se sabe qué traen ni si son un error
 async function store(request, response) {
     if (!response.ok || !['basic', 'cors'].includes(response.type) || response.headers.has('Set-Cookie')) return;
     const cache = await caches.open(ASSETS_CACHE);

@@ -16,8 +16,6 @@ const TAP_TOLERANCE = { mouse: 6, pen: 8, touch: 14 };
 const LONG_PRESS_MS = 550;  // mantener pulsado un punto (táctil) lo borra
 const MAX_ZOOM = 8;
 
-// Lo llama app.js en cada página que trae el editor. Los listeners de document/window van con listen(): se quitan
-// solos al salir de la página.
 export function initTopoEditor() {
     const root = document.querySelector('[data-topo-editor]');
     const dataEl = document.getElementById('topo-editor-data');
@@ -952,8 +950,7 @@ function createEditor(root, data) {
 
     ui.save.addEventListener('click', save);
 
-    // Cambios sin guardar: al cerrar o recargar la pestaña (beforeunload) y al navegar dentro del sitio sin recargar
-    // (turbo:before-visit, que no dispara beforeunload)
+    // Navegar con Turbo no dispara beforeunload
     listen(window, 'beforeunload', (event) => {
         if (isDirty()) {
             event.preventDefault();
