@@ -6,6 +6,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex">
+    <meta http-equiv="refresh" content="15">
     <title>Volvemos en un momento · Apacheta</title>
     <link rel="icon" type="image/svg+xml" href="/images/base/favicon/favicon.svg">
     <style>
@@ -78,5 +79,10 @@
             </div>
         </div>
     </main>
+    <script>
+        // Pintada por Turbo dentro de la app (fetch), la cabecera Refresh no se aplica: se recarga como página completa
+        // y desde ahí el navegador la refresca solo. En la carga completa no hay Turbo, así que no se repite.
+        if (window.Turbo) location.reload();
+    </script>
 </body>
 </html>
