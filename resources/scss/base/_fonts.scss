@@ -23,3 +23,13 @@
     font-weight: 700;
     src: url('@fontsource/lato/files/lato-latin-700-normal.woff2') format('woff2');
 }
+
+// Generada con `npm run icons` desde resources/fonts/material-symbols.json. block: mientras carga no se ve el nombre del
+// ícono como texto
+@font-face {
+    font-family: 'Material Symbols Rounded';
+    font-style: normal;
+    font-weight: 400;
+    font-display: block;
+    src: url('../../fonts/material-symbols-rounded.woff2') format('woff2');
+}

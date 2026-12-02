@@ -35,8 +35,10 @@ test('las páginas con editor no se guardan en la caché de Turbo', function () 
         ->and($noCache)->toBeLessThan(strpos($html, '<meta name="turbo-cache-control" content="no-preview">'));
 });
 
-test('los mapas y editores ya no dependen de CDNs', function () {
+test('mapas, editores y fuentes no dependen de servicios externos', function () {
     $html = $this->get('/')->getContent();
 
-    expect($html)->not->toContain('unpkg.com/leaflet')->not->toContain('cdn.jsdelivr.net/npm/quill');
+    expect($html)->not->toContain('unpkg.com/leaflet')
+        ->not->toContain('cdn.jsdelivr.net/npm/quill')
+        ->not->toContain('fonts.googleapis.com');
 });

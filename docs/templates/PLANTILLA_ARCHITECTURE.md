@@ -63,7 +63,7 @@ No cubre servicios externos más allá de su punto de integración (Cloudflare R
 
 ### 1.5 Resumen
 Apacheta es un **monolito Laravel 12** (PHP ^8.2) con renderizado del lado del servidor mediante **Blade**.
-- **Front:** se compila con **Vite** (SCSS + JS vanilla). Leaflet, markercluster y Quill se cargan por CDN solo en las vistas que los usan.
+- **Front:** se compila con **Vite** (SCSS + JS vanilla). Leaflet, markercluster y Quill vienen de npm y se cargan (`import()`) solo en las vistas que los usan.
 - **Datos:** viven en **MySQL**. Sesiones, caché y cola usan el driver `database`.
 - **Acceso:** se controla con **roles y permisos** (`config/permissions.php` + tabla `permission_role`) y con **policies** por modelo.
 - **Catálogo comunitario:** cualquier miembro con correo verificado edita sectores, zonas y líneas. Cada cambio se audita en `activity_log` y la moderación puede revertirlo.
@@ -522,7 +522,7 @@ La aplicación corre en un hosting PHP compartido en **DOM Cloud**. Un push a `m
 **Tipo:** Cliente  
 **Componentes:**
 - HTML Blade y `app.js`/`app.css` (Vite).
-- Por CDN: Leaflet 1.9.4 y markercluster 1.5.3 (mapas), Quill 2.0.3 (formularios con texto enriquecido) y Material Symbols (Google Fonts).
+- Empaquetados con Vite y cargados solo en las páginas que los usan: Leaflet 1.9.4 y markercluster 1.5.3 (mapas) y Quill 2.0.3 (texto enriquecido). Las fuentes (Lato y Material Symbols) las sirve el propio sitio.
 - Tiles de OpenStreetMap y geocodificación inversa de MapTiler (solo en el formulario de sectores).
 
 #### Nodo: GitHub
@@ -557,7 +557,6 @@ flowchart LR
     Q -- SMTP --> Mail[Servidor de correo]
     Browser -- tiles --> OSM[OpenStreetMap]
     Browser -- geocoding --> GEO[MapTiler]
-    Browser -- libs --> CDN[CDNs: unpkg, jsDelivr, Google Fonts]
 ```
 
 ---
@@ -615,14 +614,14 @@ Estructura estándar de Laravel 12. Los estilos se escriben en SCSS (`resources/
 - diálogos de confirmación y de reporte;
 - editor Quill (`initRichText`) y selector de ubicación en el mapa.
 
-**Dependencias:** meta `csrf-token` del layout; Leaflet y Quill por CDN.
+**Dependencias:** meta `csrf-token` del layout; Leaflet y Quill desde npm, cargados al usarse.
 
 ### 8.4 Diagrama de Componentes
 ```mermaid
 flowchart TB
     subgraph Presentación
         Blade[Vistas Blade + componentes]
-        JS[app.js + Leaflet/Quill CDN]
+        JS[app.js + Leaflet/Quill bajo demanda]
         SCSS[SCSS → Vite]
     end
     subgraph Negocio
@@ -811,9 +810,8 @@ erDiagram
 
 ### 10.2 Análisis de Arquitectura
 El monolito con SSR cubre bien las necesidades actuales: pocas piezas, un solo despliegue y hosting barato. Los puntos a vigilar son:
-- **Dependencias por CDN** sin versión empaquetada (Leaflet, Quill): si un CDN falla, fallan el mapa y los editores.
-- **Cola `database`:** depende de que haya un worker activo en producción.
-- **Assets en el deploy:** `public/build` está en `.gitignore` y el deploy no corre `npm run build`. Hay que compilarlos en el servidor o subirlos.
+- **Cola síncrona en DOM Cloud:** el plan Lite no permite worker, así que los correos se envían en la misma petición; con un VPS vuelve a ser `database` con worker.
+- **Assets en el deploy:** `public/build` está en `.gitignore`; el deploy corre `npm run build` en el servidor.
 - **Fotos huérfanas en R2:** las de sectores y zonas reemplazadas no se limpian.
 - **Cobertura de tests:** suite Pest de Feature tests sobre admin, blog, comunidad, grados, moderación, reportes, auth y perfil. No hay tests E2E.
 

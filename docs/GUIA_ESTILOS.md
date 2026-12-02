@@ -142,8 +142,8 @@ Ya aplicado en navbar, footer, portada, `/spots`, Nosotros ("Por qué existe Apa
 ## 4.1 Íconos: Material Symbols Rounded
 
 - Set oficial: **Material Symbols Rounded** de Google (combina con las píldoras). Boxicons queda solo mientras dure la migración.
-- Se cargan desde Google Fonts **solo con los íconos usados** (parámetro `icon_names`, en el `<link>` de `layouts/app.blade.php`):
-  - Al usar un ícono nuevo, agregar su nombre a `icon_names` **en orden alfabético** (si no está en la lista, se ve el texto del nombre).
+- La fuente la sirve el propio sitio (`resources/fonts/material-symbols-rounded.woff2`) **solo con los íconos usados** y los ejes que usa el CSS (`opsz` 20–24, `wght` 400, `FILL` 0–1, `GRAD` 0):
+  - Al usar un ícono nuevo, agregar su nombre a `resources/fonts/material-symbols.json` y correr `npm run icons`, que vuelve a descargar la fuente (si no está en la lista, se ve el texto del nombre).
   - Nombres: buscarlos en <https://fonts.google.com/icons> (estilo *Rounded*).
 - Markup: `<span class="material-symbols-rounded" aria-hidden="true">menu</span>`. Es una ligadura: el texto **es** el ícono, así que para cambiarlo desde JS se cambia `textContent` (no clases).
 - Relleno: clase `icon-fill` (`FILL 1`); por defecto van con contorno. Ej.: usuario logueado `person` relleno, invitado `person` contorno.
@@ -514,7 +514,7 @@ Regla general: **estilos nuevos siempre con scope del componente** (`.header …
 - [ ] Revisado a 375 / 768 / 820 / 1280 / 1440px, con y sin sesión.
 - [ ] `prefers-reduced-motion` respetado.
 - [ ] Clases compartidas y hooks de JS intactos.
-- [ ] Íconos nuevos en Material Symbols (y agregados a `icon_names`).
+- [ ] Íconos nuevos en Material Symbols (agregados a `resources/fonts/material-symbols.json` y con `npm run icons`).
 - [ ] `npm run build` sin errores de Sass.
 
 ---

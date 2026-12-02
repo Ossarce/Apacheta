@@ -1,5 +1,16 @@
-// Material Symbols (la fuente se carga en el layout con icon_names)
+// Material Symbols (@font-face en base/_fonts.scss)
 .material-symbols-rounded {
+    font-family: 'Material Symbols Rounded';
+    font-weight: normal;
+    font-style: normal;
+    font-size: 24px;
+    line-height: 1;
+    letter-spacing: normal;
+    text-transform: none;
+    word-wrap: normal;
+    direction: ltr;
+    font-feature-settings: 'liga';
+    -webkit-font-smoothing: antialiased;
     font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
     user-select: none;
     // Caja de 1em: con señal débil, mientras la fuente no llega (o si falla) el nombre del ícono

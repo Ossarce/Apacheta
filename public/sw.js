@@ -1,7 +1,7 @@
 // Nunca guarda HTML, respuestas de la API ni nada con sesión: las páginas siempre van a la red.
 // Al cambiar este archivo, sube VERSION para que se borren las cachés viejas.
 
-const VERSION = 'v2';
+const VERSION = 'v3';
 const SHELL_CACHE = `apacheta-shell-${VERSION}`;
 const ASSETS_CACHE = 'apacheta-assets';
 const MAX_ASSETS = 80; // tope de archivos en ASSETS_CACHE: cada deploy agrega JS/CSS con hash nuevo
@@ -39,14 +39,6 @@ self.addEventListener('fetch', (event) => {
     if (request.method !== 'GET') return;
 
     const url = new URL(request.url);
-    // Google Fonts: se pide con CORS (la hoja llega por @import o <link> sin CORS, y una respuesta opaca no se guarda)
-    if (url.origin === 'https://fonts.gstatic.com' || url.origin === 'https://fonts.googleapis.com') {
-        const corsRequest = new Request(request.url, { mode: 'cors', credentials: 'omit' });
-        event.respondWith(url.origin === 'https://fonts.gstatic.com'
-            ? cacheFirst(corsRequest)
-            : staleWhileRevalidate(event, corsRequest));
-        return;
-    }
     if (url.origin !== self.location.origin) return;
 
     if (request.mode === 'navigate') {
@@ -89,9 +81,8 @@ async function staleWhileRevalidate(event, request) {
     return network;
 }
 
-// Nunca respuestas opacas: no se sabe qué traen ni si son un error
 async function store(request, response) {
-    if (!response.ok || !['basic', 'cors'].includes(response.type) || response.headers.has('Set-Cookie')) return;
+    if (!response.ok || response.type !== 'basic' || response.headers.has('Set-Cookie')) return;
     const cache = await caches.open(ASSETS_CACHE);
     await cache.put(request, response.clone());
     const keys = await cache.keys();
