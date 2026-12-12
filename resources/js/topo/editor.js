@@ -5,7 +5,11 @@ import { geometry, nearestSegment } from './geometry.js';
 import { listen } from '../lifecycle.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
-const HANDLE_PX = 8;        // radio visible de los puntos en pantalla
+const HANDLE_PX_FINE = 8;   // radio visible de los puntos en pantalla
+const HANDLE_PX_COARSE = 6; // con el dedo el área táctil es aparte: un punto chico deja ver la línea en una foto angosta
+const INSERT_PX = 11;       // un toque sobre el trazo, fuera del punto visible, agrega un punto en medio
+// Radio para agarrar un punto antes que el trazo: un dedo que falla el punto por poco no debe agregar otro
+const GRAB_PX_COARSE = 12;
 const HIT_PX_FINE = 12;     // radio táctil con mouse/lápiz
 const HIT_PX_COARSE = 24;   // radio táctil con el dedo (≥ 44 px de diámetro)
 const SNAP_PX = 14;         // distancia para pegar el primer punto a otra línea
@@ -277,7 +281,7 @@ function createEditor(root, data) {
         if (!line) return;
 
         const scale = pxScale();
-        const r = HANDLE_PX * scale;
+        const r = handlePx() * scale;
         const hit = (coarsePointer.matches ? HIT_PX_COARSE : HIT_PX_FINE) * scale;
         line.points.forEach((p, index) => {
             const [x, y] = toPx(p);
@@ -292,6 +296,8 @@ function createEditor(root, data) {
             }, layers.handles);
         });
     }
+
+    const handlePx = () => (coarsePointer.matches ? HANDLE_PX_COARSE : HANDLE_PX_FINE);
 
     function renderSidebar() {
         // Lista de vías
@@ -475,9 +481,18 @@ function createEditor(root, data) {
             return;
         }
 
+        // Sobre el trazo, aunque caiga en el área táctil de un punto: agregar un punto en medio
+        const touched = target.dataset.point !== undefined ? touchedPoint(event, Number(target.dataset.point)) : null;
+        if (touched === 'segment') {
+            const before = serialize();
+            const index = insertPoint(toNormalized(toImage(event)));
+            gesture = { type: 'point', start: { ...start, moved: true }, index, before, inserted: true };
+            return;
+        }
+
         // Punto de la línea seleccionada: arrastrar (y mantener pulsado en táctil = borrar)
-        if (target.dataset.point !== undefined) {
-            selectedPoint = Number(target.dataset.point);
+        if (touched !== null) {
+            selectedPoint = touched;
             gesture = { type: 'point', start, index: selectedPoint, before: serialize() };
             if (event.pointerType !== 'mouse') startLongPress();
             render();
@@ -511,6 +526,24 @@ function createEditor(root, data) {
             ? { type: 'pick', start, climbId }
             : { type: 'tap', start, tolerance: TAP_TOLERANCE[event.pointerType] ?? TAP_TOLERANCE.mouse };
     });
+
+    // Las áreas táctiles se solapan cuando los puntos están juntos: gana el punto visible bajo el dedo,
+    // luego el trazo (agregar en medio) y, si no, el punto cuya área se tocó
+    function touchedPoint(event, hitIndex) {
+        const line = lines.get(selected);
+        const scale = pxScale();
+        const p = toImage(event);
+        const pointsPx = line.points.map(toPx);
+        let nearest = hitIndex;
+        let nearestDistance = Infinity;
+        pointsPx.forEach(([x, y], index) => {
+            const d = Math.hypot(p[0] - x, p[1] - y);
+            if (d < nearestDistance) [nearest, nearestDistance] = [index, d];
+        });
+        if (nearestDistance <= (coarsePointer.matches ? GRAB_PX_COARSE : handlePx() + 3) * scale) return nearest;
+        if (pointsPx.length >= 2 && nearestSegment(pointsPx, p).distance <= INSERT_PX * scale) return 'segment';
+        return hitIndex;
+    }
 
     svg.addEventListener('pointermove', (event) => {
         if (!pointers.has(event.pointerId) || !gesture) return;
