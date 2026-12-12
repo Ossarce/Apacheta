@@ -294,6 +294,13 @@
     display: grid;
     gap: 1rem;
     min-width: 0;
+
+    // La foto acompaña al bajar por el panel de la línea (inicio, final, datos), que es más largo que ella
+    @include m.desktop {
+        position: sticky;
+        top: calc(var(--header-offset, 0px) + 1.6rem);
+        scroll-margin-top: calc(var(--header-offset, 0px) + 1.6rem);
+    }
 }
 
 .topo-editor-toolbar {
@@ -345,8 +352,20 @@
     border-radius: 1.6rem;
     box-shadow: var(--shadow-card);
 
+    // En el teléfono cada píxel de ancho es alto de foto para dibujar: de borde a borde
+    @media (max-width: #{v.$tablet - 1px}) {
+        margin-inline: -1.6rem;
+        border-radius: 0;
+    }
+
     .topo-svg {
         max-height: 75vh;
+
+        // Que entre completa entre el navbar y el pie fijo (guardar): ahí abajo suele estar el pie de las vías.
+        // 25rem = barra de herramientas, barra del punto, ayuda, leyenda y el pie, con sus separaciones
+        @include m.desktop {
+            max-height: calc(100dvh - var(--header-offset, 0px) - 25rem);
+        }
         background-color: var(--color-surface-2);
         border-radius: 0;
         box-shadow: none;
@@ -404,6 +423,41 @@
 
 .topo-handle-hit:active {
     cursor: grabbing;
+}
+
+.topo-point-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .8rem 1.2rem;
+
+    &[hidden] {
+        display: none;
+    }
+}
+
+.topo-point-status {
+    margin: 0;
+    font-size: 1.4rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text);
+}
+
+.topo-point-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .8rem;
+
+    .button-small {
+        white-space: nowrap;
+    }
+
+    .button-small[aria-pressed="true"] {
+        color: var(--color-active-text);
+        background-color: var(--color-active-bg);
+        border-color: var(--color-active-text);
+    }
 }
 
 .topo-editor-hint {

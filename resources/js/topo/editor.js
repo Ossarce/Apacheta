@@ -50,6 +50,8 @@ function createEditor(root, data) {
         branch: $('[data-editor-branch]'),
         hidden: $('[data-editor-hidden]'),
         deletePoint: $('[data-editor-delete-point]'),
+        pointBar: $('[data-editor-point-bar]'),
+        pointStatus: $('[data-editor-point-status]'),
         resetLabel: $('[data-editor-reset-label]'),
         removeLine: $('[data-editor-remove-line]'),
         climbFields: [...root.querySelectorAll('[data-editor-climb-field]')],
@@ -371,6 +373,14 @@ function createEditor(root, data) {
         const line = selected !== null ? lines.get(selected) : null;
         const hasPoint = line && selectedPoint !== null && line.points[selectedPoint];
         ui.deletePoint.disabled = !hasPoint;
+        ui.pointBar.hidden = !line || line.points.length === 0;
+        if (line && line.points.length) {
+            ui.pointStatus.textContent = hasPoint
+                ? `Punto ${selectedPoint + 1} de ${line.points.length} · ${coarsePointer.matches
+                    ? '«Tramo oculto»: el tramo que sigue pasa por detrás'
+                    : 'flechas para moverlo, Supr para borrarlo'}`
+                : (coarsePointer.matches ? 'Toca un punto para elegirlo.' : 'Haz clic en un punto para elegirlo.');
+        }
         // El tramo oculto empieza en el punto: el último no tiene tramo
         ui.hidden.disabled = !hasPoint || selectedPoint >= line.points.length - 1;
         ui.hidden.setAttribute('aria-pressed', hasPoint && line.points[selectedPoint][2] ? 'true' : 'false');
@@ -679,11 +689,14 @@ function createEditor(root, data) {
         bringCanvasIntoView();
     });
 
+    // Al elegir una vía, la foto completa a la vista: en una columna la lista queda bajo ella; en dos, el pie fijo
+    // (guardar) tapa su borde inferior hasta que la foto se fija arriba al bajar
     function bringCanvasIntoView() {
-        if (!stacked.matches) return;
         const rect = canvas.getBoundingClientRect();
-        if (rect.top >= 0 && rect.bottom <= window.innerHeight) return;
-        canvas.scrollIntoView({ block: 'start', behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+        const footer = root.querySelector('.topo-editor-footer').getBoundingClientRect();
+        if (rect.top >= 0 && rect.bottom <= footer.top) return;
+        const target = stacked.matches ? canvas : canvas.closest('.topo-editor-stage');
+        target.scrollIntoView({ block: 'start', behavior: reducedMotion.matches ? 'auto' : 'smooth' });
     }
 
     [ui.markerStart, ui.markerEnd].forEach((field) => field.addEventListener('change', () => {

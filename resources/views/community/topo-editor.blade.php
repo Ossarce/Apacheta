@@ -83,6 +83,22 @@
                     </svg>
                 </div>
 
+                {{-- Pegada a la foto: en una columna el panel de la línea queda muy abajo para algo que se usa punto a punto --}}
+                <div class="topo-point-bar" role="group" aria-label="Punto seleccionado" data-editor-point-bar hidden>
+                    <p class="topo-point-status" data-editor-point-status></p>
+                    <div class="topo-point-actions">
+                        <button type="button" class="button-outline button-small" data-editor-hidden aria-pressed="false" disabled
+                            title="El tramo que empieza en este punto pasa por detrás de un bloque o arbusto">
+                            <span class="material-symbols-rounded" aria-hidden="true">visibility_off</span>
+                            Tramo oculto
+                        </button>
+                        <button type="button" class="button-outline button-small" data-editor-delete-point disabled>
+                            <span class="material-symbols-rounded" aria-hidden="true">remove</span>
+                            Borrar punto
+                        </button>
+                    </div>
+                </div>
+
                 <p class="topo-editor-hint" id="topo-editor-hint" data-editor-hint aria-live="polite"></p>
                 @include('partials.topo-legend', ['bands' => collect($editorData['climbs'])->pluck('band')->unique()->values()->all(), 'id' => 'editor'])
             </div>
@@ -199,21 +215,6 @@
                             <p class="field-hint">El primer punto se pega a la línea de la que nace.</p>
                         </div>
                     </div>
-
-                    <fieldset class="topo-action-group">
-                        <legend>Punto seleccionado</legend>
-                        <div class="topo-action-buttons">
-                            <button type="button" class="button-outline button-small" data-editor-hidden aria-pressed="false" disabled>
-                                <span class="material-symbols-rounded" aria-hidden="true">visibility_off</span>
-                                Tramo oculto
-                            </button>
-                            <button type="button" class="button-outline button-small" data-editor-delete-point disabled>
-                                <span class="material-symbols-rounded" aria-hidden="true">remove</span>
-                                Borrar punto
-                            </button>
-                        </div>
-                        <p class="field-hint">Toca un punto para elegirlo. «Tramo oculto» marca el tramo que empieza en él. Con teclado: flechas para moverlo y Supr para borrarlo.</p>
-                    </fieldset>
 
                     <fieldset class="topo-action-group">
                         <legend>Línea</legend>
