@@ -703,13 +703,32 @@ function createEditor(root, data) {
     root.querySelectorAll('[data-editor-zoom]').forEach((button) => button.addEventListener('click', () => {
         const action = button.dataset.editorZoom;
         if (action === 'fit') setView({ x: 0, y: 0, w: W, h: H });
-        else zoomTo(view.w * (action === 'in' ? 1 / 1.5 : 1.5));
+        else {
+            zoomTo(view.w * (action === 'in' ? 1 / 1.5 : 1.5));
+            centerOnSelected();
+        }
         if (view.w < W) {
             ui.hint.textContent = coarsePointer.matches
                 ? 'Con zoom, muévete por la foto arrastrando con dos dedos.'
                 : 'Con zoom, muévete por la foto manteniendo la barra espaciadora y arrastrando (o con el botón central del mouse).';
         }
     }));
+
+    // Con botones no hay un punto de pantalla que fijar: se acerca al punto o a la línea en edición, no al centro de la foto
+    function centerOnSelected() {
+        const points = selected !== null ? lines.get(selected)?.points : null;
+        if (!points?.length) return;
+        if (selectedPoint !== null && points[selectedPoint]) {
+            const [px, py] = toPx(points[selectedPoint]);
+            setView({ ...view, x: px - view.w / 2, y: py - view.h / 2 });
+            return;
+        }
+        const xs = points.map((p) => p[0] * W);
+        const ys = points.map((p) => p[1] * H);
+        const cx = (Math.min(...xs) + Math.max(...xs)) / 2;
+        const cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+        setView({ ...view, x: cx - view.w / 2, y: cy - view.h / 2 });
+    }
 
     listen(window, 'resize', renderHandles);
 
